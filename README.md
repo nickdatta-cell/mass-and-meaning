@@ -44,3 +44,11 @@ Söhne for everything people read. Söhne Mono for labels and measurements. Söh
 - Fill in domain, email and social links in `src/data/content.js`.
 - Confirm the three ways to start (scope, length, price).
 - Remove the noindex settings in `vercel.json`, `index.html` and `scripts/postbuild.mjs`.
+
+## Live 3D
+`src/three/` holds two real-time scenes, loaded only when they come near the screen.
+- `pieces.js`: small folded pieces that build shapes. Used in What we do (home) and on Contact, where the mark gathers with each answer and a bigger budget makes it thicker.
+- `sheets.js`: the folded sheets in the footer.
+
+`src/ui/ink.js` lets the header read what is behind it, so the logo and links switch between white and ink one by one.
+Client marks are in `src/data/logos.js`. The contact steps and budget ranges are at the top of `src/pages/contact.js`.

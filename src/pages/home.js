@@ -6,6 +6,8 @@ import { heroFilm } from '../ui/film.js'
 import { Pleat } from '../ui/pleat.js'
 import { scroll } from '../scroll.js'
 import { rise, read, fit, track, reduced, clamp, ease, lerp } from '../ui/fx.js'
+import { live as scene3d } from '../ui/live.js'
+import { clientsHTML } from '../ui/clients.js'
 import { edge } from '../ui/folds.js'
 import { navigate } from '../router.js'
 
@@ -41,6 +43,7 @@ export default {
     </section>
     <section class="more" data-tone="dark"><a href="/work" data-link class="big"><span data-fit="420">All seven projects</span></a>
       <p class="note">Earlier work by people on our team.</p></section>
+    ${clientsHTML()}
 
     <section class="ind" id="industries" data-tone="light" aria-label="Industries">
       <div class="ind__stage">
@@ -51,9 +54,9 @@ export default {
       </div>
     </section>
 
-    <section class="do" data-tone="dark" aria-label="What we do">
-      <h2 class="lab">What we do</h2>
-      ${services.map((s) => `<a class="do__row" href="/expertise#${s.id}" data-link><span class="do__n">${s.name}</span><span class="do__q">${s.short}</span></a>`).join('')}
+    <section class="do" id="do" data-tone="dark" aria-label="What we do">
+      <div class="do__st"><canvas aria-hidden="true"></canvas><h2 class="lab">What we do</h2>
+      <ol>${services.map((s, i) => `<li${i ? '' : ' class="is-on"'}><a href="/expertise#${s.id}" data-link><span class="do__n">${s.name}</span><span class="do__q"><i>${s.short}</i></span></a></li>`).join('')}</ol></div>
     </section>
 
     <section class="ask" data-tone="dark">
@@ -149,12 +152,13 @@ export default {
       if (!swipe) st.addEventListener('focusin', (e) => { const i = e.target.dataset?.i; if (i != null) show(+i) })
     } else if (!swipe) { ind.classList.add('is-still'); as.forEach((a) => { a.addEventListener('pointerenter', () => show(+a.dataset.i)); a.addEventListener('focus', () => show(+a.dataset.i)) }) }
 
-    // ---------------------------------------------------------------- what we do: weight follows your position
+    // ---------------------------------------------------------------- what we do: the same pieces build four different things
+    const doo = $('#do'), dc = doo.querySelector('canvas'), li = [...doo.querySelectorAll('li')]; let at = 0
+    const lv = scene3d(dc, async () => { const { Pieces } = await import('../three/pieces.js'); const p = new Pieces(dc, { shapes: ['field', 'mark', 'screen', 'globe'], n: phone ? 760 : 1500, bias: phone ? [0, 0.12] : [0.2, 0], zoom: phone ? 0.84 : 1 }); p.to = red ? 1 : at; p.t = p.to; return p }); off.push(() => lv.destroy())
     if (!red) {
-      const rows = [...root.querySelectorAll('.do__row')]
-      const w = () => { rows.forEach((r) => { const b = r.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - innerHeight * 0.52) / (innerHeight * 0.42), k = clamp(1 - d); r.firstElementChild.style.fontWeight = [200, 300, 400, 500, 600, 700, 800, 900][Math.round(k * 7)]; r.style.setProperty('--k', k.toFixed(3)) }) }
-      ScrollTrigger.create({ trigger: '.do', start: 'top bottom', end: 'bottom top', onUpdate: w, onRefresh: w })
-    }
+      track(doo, (p) => { const x = p * 3.999, i = Math.floor(x), f = x - i; at = i + ease(0.62, 1, f) * (i < 3 ? 1 : 0); if (lv.scene) lv.scene.to = at; const on = Math.min(3, Math.round(at)); li.forEach((l, k) => l.classList.toggle('is-on', k === on)) }, { scrub: true })
+      const mv = (e) => { if (e.pointerType === 'mouse') lv.scene?.point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) }; doo.addEventListener('pointermove', mv)
+    } else doo.classList.add('is-still')
 
     // ---------------------------------------------------------------- the question
     const form = $('#ask'), input = $('#askIn'), ph = $('#askPh'); let n = 0, timer = 0

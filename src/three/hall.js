@@ -16,7 +16,7 @@ function dim(r) { // what the steel sees: a dark room with a few long lamps
   const g = new PMREMGenerator(r), t = g.fromScene(s, 0.03).texture; g.dispose(); return t
 }
 // a few things lie flat by nature; here they stand up so you can see what they are
-const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0], corn: [0, 0, 1.35], pan: [1, 0, 0] }
+const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0], corn: [-1.4, 0, 0] }
 /** The objects of one industry, each standing on the floor and measured. */
 export async function things(url, names) {
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)

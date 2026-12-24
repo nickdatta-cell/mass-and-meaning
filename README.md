@@ -73,3 +73,10 @@ Edit at https://mass-and-meaning.sanity.studio (project `jxk2v0ui`, dataset `pro
 - `src/three/crowd.js`: What we do, acted out by the crowd.
 - `src/three/pile.js`: sixteen industries as objects with real physics. Models: `public/things/things.glb`, made by `render/things.py`.
 - `src/ui/clients.js`: client marks in the restless grid.
+
+## Industry and expertise pictures, films and 3D objects
+All in Sanity (dataset `production`), fetched at build time by `scripts/content.mjs`:
+- `in-<industry>.png` big picture per industry; four reuse the studio pictures (`tr-*.png`).
+- `things.tar` holds sixteen `in-<industry>.glb` files with four named objects each (names in `src/data/industries.js`, `THINGS`). Colors are baked to #FF501E and gray.
+- `ex-<practice>.png` and `ex-<practice>.mp4`: first frame and six-second loop for the expertise page.
+Upload a file under the same name to replace it, then deploy. `src/three/hall.js` is the hall; `Pile.of` in `src/three/pile.js` is the fall at the end.

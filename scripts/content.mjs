@@ -9,7 +9,7 @@ const q = `{
     "blocks": blocks[]{ "type": _type, label, title, body, tone, size, columns, shape, beforeLabel, afterLabel, alt, url, mode, caption, device, text, by, points, colors, "file": file.asset->url, "media": media{${MD}}, "items": items[]{ value, label, ${MD} }, "steps": steps[]{ title, text, "media": media{${MD}} }, "before": before{${IM}}, "after": after{${IM}}, "poster": poster{${IM}} } },
   "featured": *[_type == "homepage"][0].highlighted[]->slug.current,
   "clients": *[_type == "client"] | order(coalesce(order, 999) asc, title asc) { title, "logo": logo.asset->url },
-  "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png","tr-film.png","tr-consumer.png","tr-digital.png","tr-defense.png"]] { "name": originalFilename, url },
+  "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png","tr-film.png","tr-consumer.png","tr-digital.png","tr-defense.png"] || originalFilename match "in-*"] { "name": originalFilename, url },
   "settings": *[_type == "settings"][0] { email, linkedin, instagram }
 }`
 const save = async (url, name) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); fs.writeFileSync(path.join(dir, name), Buffer.from(await r.arrayBuffer())); return `/cms/${name}` }
@@ -27,6 +27,8 @@ try {
   }
   for (const c of d.clients) if (c.logo) { const svg = await (await fetch(c.logo)).text(), vb = svg.match(/viewBox="([^"]+)"/)?.[1], paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]); delete c.logo; if (vb && paths.length) c.mark = { vb: vb.replace(/,/g, ' ').trim().split(/\s+/).join(' '), d: paths.map((p) => `M0 0${p}`).join(' ') }; else console.warn(`content: ${c.title} needs a simpler SVG, made of paths`) }
   // what lies behind the client logos
-  await Promise.all((d.backs || []).map((b) => save(`${b.url}?w=${b.name.includes('tall') ? 1100 : b.name.startsWith('tr') ? 1800 : 2200}&fm=webp&q=70`, b.name.replace('.png', '.webp')))); console.log(`content: ${d.backs?.length || 0} backgrounds`); delete d.backs
+  await Promise.all((d.backs || []).map((b) => save(`${b.url}?w=${b.name.includes('tall') ? 1100 : /^(tr|in)-/.test(b.name) ? 1800 : 2200}&fm=webp&q=70`, b.name.replace('.png', '.webp')))); console.log(`content: ${d.backs?.length || 0} backgrounds`); // four of the sixteen industry pictures are the sector pictures from the studio page, cut wide; the projector turns to face the type
+  const by = (n) => d.backs.find((b) => b.name === n)?.url
+  await Promise.all([['tr-defense.png', 'defense'], ['tr-digital.png', 'technology'], ['tr-consumer.png', 'cpg'], ['tr-film.png', 'arts', '&flip=h']].map(([f, id, q = '']) => by(f) && save(`${by(f)}?w=1800&h=1012&fit=crop&fm=webp&q=70${q}`, `in-${id}.webp`))); delete d.backs
   d.featured = (d.featured || []).filter(Boolean); fs.writeFileSync(out, JSON.stringify(d)); console.log(`content: ${d.projects.length} projects and ${d.clients.length} clients from Sanity`)
 } catch (e) { if (!fs.existsSync(out)) fs.writeFileSync(out, '{}'); console.warn('content: using the built-in projects.', e.message) }

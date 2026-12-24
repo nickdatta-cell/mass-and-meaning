@@ -1,5 +1,24 @@
-// Sixteen industries, one picture each in public/img/<id>.webp. bg is taken from the picture's own edge, so keep them together.
+// Sixteen industries. The object that lies in the pile on the homepage is public/img/<id>.webp, with bg taken from its edge;
+// the big picture is /cms/in-<id>.webp (from Sanity), `x` is where its subject stands from left to right, `picks` adds clients to the work.
 const DARK = ['defense', 'automotive', 'technology', 'manufacturing', 'healthcare', 'fashion', 'travel', 'impact']
+const MORE = {
+  defense: [0.52, 'A satellite wrapped in orange foil hangs in a dark hangar above five technicians', ['Spire']],
+  automotive: [0.6, 'A car wheel as tall as a building with an orange brake caliper, four people beside it', ['Mercedes-Benz', 'Hyundai', 'Land Rover']],
+  technology: [0.5, 'A field of keys as big as a city square, one person standing on the only orange one', ['Microsoft', 'Cisco']],
+  finance: [0.69, 'A blank steel coin ten floors high with a glowing orange edge', []],
+  manufacturing: [0.68, 'Two gears taller than a house with one orange tooth, four workers on the floor', []],
+  energy: [0.64, 'A light bulb the size of a building lies on its side, its orange coil glowing', []],
+  healthcare: [0.64, 'A medicine capsule as large as a building, half steel and half orange', []],
+  food: [0.71, 'A carrot as tall as a tower is lifted out of a dark field by a crane', ['PepsiCo', 'McDonald\u2019s']],
+  cpg: [0.52, 'A running shoe the size of a building with an orange sole, people walking past it', ['Nike', 'PepsiCo']],
+  retail: [0.68, 'A black shopping bag as tall as a building with orange tissue paper on top', []],
+  fashion: [0.7, 'A steel needle as tall as a tower, its orange thread lying across the floor', ['Nike']],
+  travel: [0.66, 'A suitcase as big as an apartment block with an orange strap, travelers walking past', ['American Airlines']],
+  arts: [0.7, 'A giant film projector throws an orange beam through a dark hall while four people look up', ['Warner Bros.']],
+  family: [0.64, 'A tower of toy blocks as big as houses with one orange block in the middle', []],
+  public: [0.58, 'An open book as large as a building with an orange ribbon, people walking on its pages', ['United Nations']],
+  impact: [0.65, 'A seedling as tall as a tower breaks through a concrete floor, one of its leaves orange', ['United Nations']],
+}
 export const industries = [
   { id: 'defense', name: 'Defense & Aerospace', bg: '#121211', line: 'Show what it does without showing what you can\u2019t.', body: 'The buyer, the operator and the public each need a different version of the same truth. We agree what can be disclosed first, then make that part impossible to misread.', make: ['Brand and launch', 'Trade show stands', 'Technical 3D and film', 'Proposal design'], work: ['m-pact', 'artemis'] },
   { id: 'automotive', name: 'Automotive', bg: '#0E0E0E', line: 'The best feature is often the one nobody notices.', body: 'Software, range and safety are hard to photograph. We find the moment a driver feels the difference and build the film, the interface or the campaign around it.', make: ['Launch films', 'In-car interfaces', 'Configurators', 'Dealer material'], work: [] },
@@ -11,10 +30,10 @@ export const industries = [
   { id: 'food', name: 'Food & Agriculture', bg: '#FDFEFE', line: 'It started in a field. Say so.', body: 'Growers have the story and shoppers have three seconds at the shelf. We connect the two without the usual pictures of sunrise.', make: ['Packaging', 'Origin films', 'Brand identity', 'Retail campaigns'], work: [] },
   { id: 'cpg', name: 'Consumer Goods', bg: '#FD5702', line: 'Three seconds, one shelf, forty rivals.', body: 'Packaging is the smallest billboard you will ever buy. We test it at arm\u2019s length, at thumbnail size and in a bad store before anyone calls it done.', make: ['Packaging systems', 'Brand identity', 'Campaigns', 'E-commerce assets'], work: [] },
   { id: 'retail', name: 'Retail & Commerce', bg: '#D4D4D3', line: 'Make the last step the easy one.', body: 'Window, website, basket, bag. We look for the point where people hesitate and design that first.', make: ['Online stores', 'Campaigns', 'Store design', 'Loyalty'], work: ['samba'] },
-  { id: 'fashion', name: 'Fashion', bg: '#010002', line: 'Everyone has seen the lookbook.', body: 'A collection needs an idea people can repeat, not another walk past a concrete wall. We shape the idea, then the film, the site and the show.', make: ['Art direction', 'Campaign films', 'Web experiences', 'Launches'], work: ['samba'] },
+  { id: 'fashion', name: 'Fashion', bg: '#010002', line: 'Everyone has seen the lookbook.', body: 'A collection needs an idea people can repeat, not another walk down an empty street. We shape the idea, then the film, the site and the show.', make: ['Art direction', 'Campaign films', 'Web experiences', 'Launches'], work: ['samba'] },
   { id: 'travel', name: 'Travel', bg: '#121211', line: 'Sell the first ten minutes there.', body: 'A list of features never moved anyone. We put people in the place, then get the booking out of their way.', make: ['Destination brands', 'Booking journeys', 'Campaigns', 'Signage'], work: [] },
   { id: 'arts', name: 'Arts & Culture', bg: '#FD4E00', line: 'One image, before anyone buys a ticket.', body: 'A film, a show or a museum gets one chance at a poster. We look for the picture that carries the story and leaves the door open.', make: ['Key art', 'Titles and trailers', 'Exhibition identity', 'Websites'], work: ['dunkirk', 'weapon-hunter'] },
   { id: 'family', name: 'Family & Kids', bg: '#E0DBD9', line: 'Made for children, chosen by adults.', body: 'You have two audiences and one of them can\u2019t read yet. We design for small hands and tired parents at the same time.', make: ['Characters and worlds', 'Apps and games', 'Packaging', 'Learning material'], work: [] },
   { id: 'public', name: 'Public Service & Education', bg: '#D9D9D9', line: 'It belongs to everyone, so everyone has to get it.', body: 'Policy and learning material often speaks to the people who wrote it. We rewrite, restructure and test it with the people who need it.', make: ['Information design', 'Accessible websites', 'Campaigns', 'Learning tools'], work: ['cop28', 'boyd-institute'] },
   { id: 'impact', name: 'Impact', bg: '#0A0A09', line: 'Good intentions still need a good story.', body: 'Donors ask where it goes, partners ask what it changes. We show both, with evidence people can check.', make: ['Campaigns', 'Impact reports', 'Brand identity', 'Films'], work: ['cop28'] },
-].map((d) => ({ ...d, tone: DARK.includes(d.id) ? 'light' : 'dark' }))
+].map((d) => ({ ...d, x: MORE[d.id][0], alt: MORE[d.id][1], picks: [...d.work, ...MORE[d.id][2]], tone: DARK.includes(d.id) ? 'light' : 'dark' }))

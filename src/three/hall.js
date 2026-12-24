@@ -15,10 +15,12 @@ function dim(r) { // what the steel sees: a dark room with a few long lamps
   add('#1b1b1a', 1, [24, 16, 24], [0, 0, 0], BackSide); add('#ffffff', 9, [9, 0.2, 3], [-2, 7.4, 2]); add('#ffffff', 7, [0.2, 8, 1.6], [-11, 1, 4]); add('#dfe6ee', 4, [0.2, 8, 1], [11, 1, -2]); add('#ffffff', 1.6, [6, 3, 0.2], [2, 3, 11])
   const g = new PMREMGenerator(r), t = g.fromScene(s, 0.03).texture; g.dispose(); return t
 }
+// a few things lie flat by nature; here they stand up so you can see what they are
+const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0], corn: [0, 0, 1.35], pan: [1, 0, 0] }
 /** The objects of one industry, each standing on the floor and measured. */
 export async function things(url, names) {
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
-  return names.map((n) => { const src = g.scene.getObjectByName(n); if (!src) return null; src.traverse((m) => { if (!m.isMesh) return; const o = m.material; m.material = new MeshStandardMaterial({ map: o.map, vertexColors: !!m.geometry.attributes.color && !o.map, roughness: 0.5, metalness: 0.22, side: o.side }); if (o.map) o.map.anisotropy = 4; m.castShadow = m.receiveShadow = true }); return { n, src } }).filter(Boolean)
+  return names.map((n) => { const src = g.scene.getObjectByName(n); if (!src) return null; src.traverse((m) => { if (!m.isMesh) return; const o = m.material; m.material = new MeshStandardMaterial({ map: o.map, vertexColors: !!m.geometry.attributes.color && !o.map, roughness: 0.5, metalness: 0.22, side: o.side }); if (o.map) o.map.anisotropy = 4; m.castShadow = m.receiveShadow = true }); if (!POSE[n]) return { n, src }; const g = new Group(); g.add(src); g.rotation.set(...POSE[n]); const o = new Group(); o.add(g); o.updateMatrixWorld(true); return { n, src: o } }).filter(Boolean)
 }
 export class Hall {
   static async make(canvas, url, names, o) { return new Hall(canvas, await things(url, names), o) }
@@ -29,7 +31,7 @@ export class Hall {
     const stone = new MeshStandardMaterial({ color: '#4a4947', roughness: 0.86, map: cast(), envMapIntensity: 0.22 }), w = new Mesh(wall(Math.ceil(len / 3.2) + 6, 3.2, 2.4, 19), stone); w.position.set(-GAP, 0, -10.5); w.receiveShadow = true; s.add(w)
     const f = new Mesh(new PlaneGeometry(len + 70, 60), new MeshStandardMaterial({ color: '#1c1b1b', roughness: 0.62, metalness: 0.1, envMapIntensity: 0.3 })); f.rotation.x = -Math.PI / 2; f.position.set((N - 1) * GAP / 2, 0, 4); f.receiveShadow = true; s.add(f)
     const b = new Box3(), z = new Vector3(), c = new Vector3()
-    this.q = list.map(({ n, src }, i) => { b.setFromObject(src).getSize(z); b.getCenter(c); const k = Math.min(H / z.y, 7.4 / Math.hypot(z.x, z.z)), g = new Group(), t = new Group(), up = fly.includes(n) ? 1.5 : 0; src.position.x -= c.x; src.position.y -= b.min.y; src.position.z -= c.z; t.add(src); t.scale.setScalar(k); g.add(t); g.position.set(i * GAP, up, 0); s.add(g); return { n, g, t, up, h: z.y * k, a: -0.45, r: Math.hypot(z.x, z.z) * k / 2 } })
+    this.q = list.map(({ n, src }, i) => { b.setFromObject(src, true).getSize(z); b.getCenter(c); const k = Math.min(H / z.y, 7.4 / Math.hypot(z.x, z.z)), g = new Group(), t = new Group(), up = fly.includes(n) ? 1.5 : 0; src.position.x -= c.x; src.position.y -= b.min.y; src.position.z -= c.z; t.add(src); t.scale.setScalar(k); g.add(t); g.position.set(i * GAP, up, 0); s.add(g); return { n, g, t, up, h: z.y * k, a: -0.45, r: Math.hypot(z.x, z.z) * k / 2 } })
     this.key = new SpotLight('#ffffff', 900, 40, 0.5, 0.75, 1.75); this.key.castShadow = true; this.key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.04; this.key.shadow.radius = 5; this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 34
     this.rim = new SpotLight('#ffffff', 420, 34, 0.6, 0.9, 1.8); s.add(this.key, this.key.target, this.rim, this.rim.target)
     // few people per thing, some of them just looking up

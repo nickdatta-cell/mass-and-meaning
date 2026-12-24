@@ -60,3 +60,12 @@ Add `?dbg` to the address to reach the scene as `window.__w`. Without WebGL or w
 
 `src/ui/ink.js` lets the header read what is behind it, so the logo and links switch between white and ink one by one.
 Client marks are in `src/data/logos.js`. The contact steps and budget ranges are at the top of `src/pages/contact.js`.
+
+## Content (Sanity)
+Edit at https://mass-and-meaning.sanity.studio (project `jxk2v0ui`, dataset `production`). `scripts/content.mjs` runs before every build and copies published projects, client logos and settings into `src/data/projects.json` and `public/cms`. The homepage shows Homepage > Highlighted projects, in that order, any number. If Sanity can't be reached the list in `src/data/content.js` is used.
+
+## Homepage sections
+- World: opening and highlighted projects, ends on More projects.
+- `src/three/crowd.js`: What we do, acted out by the crowd.
+- `src/three/pile.js`: sixteen industries as objects with real physics. Models: `public/things/things.glb`, made by `render/things.py`.
+- `src/ui/clients.js`: client marks in the restless grid.

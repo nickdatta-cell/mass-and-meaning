@@ -5,3 +5,5 @@ dist-offline
 .env
 .env.local
 .DS_Store
+public/cms
+src/data/projects.json

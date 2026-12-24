@@ -1,3 +1,4 @@
+import live from './projects.json'
 /* ------------------------------------------------------------------
    MASS & MEANING content model.
    Everything the site displays lives here. Items marked CONFIRM need
@@ -6,9 +7,9 @@
 export const site = {
   name: 'Mass & Meaning',
   domain: '',            // CONFIRM: set once the domain is chosen. Used for canonical links and the sitemap.
-  email: '',             // CONFIRM: shown on Contact and in the footer once filled in.
-  linkedin: '',          // CONFIRM: company page. The footer link appears once filled in.
-  instagram: '',
+  email: live.settings?.email || '',             // CONFIRM: shown on Contact and in the footer once filled in.
+  linkedin: live.settings?.linkedin || '',          // CONFIRM: company page. The footer link appears once filled in.
+  instagram: live.settings?.instagram || '',
   // Paste a form endpoint (Formspree, Getform or your own) to receive messages.
   formEndpoint: import.meta.env?.VITE_FORM_ENDPOINT || '',
   intro: 'Mass & Meaning is a global design, creative and consultancy agency based in the US, Europe and Asia. We take things that are hard to explain and make them easy to see, hold and remember.',
@@ -25,7 +26,7 @@ export const nav = [
 /* ---------------- WORK ----------------
    Every entry is earlier work by people on the team. Pictures are in public/work/<slug>.webp.
    CONFIRM credits, permissions and exact roles before launch.          */
-export const work = [
+const local = [
   {
     slug: 'artemis', title: 'Artemis', line: 'For All Humanity', client: 'NASA', sector: 'Defense and aerospace',
     tags: ['Campaign', 'Outdoor', 'Web'], 
@@ -63,6 +64,13 @@ export const work = [
     summary: 'An identity and a mobile-first website brought a strategy institute\u2019s ideas to a policy audience. The smallest screen gave the team a useful test of how the identity would carry a substantial argument.',
   },
 ]
+
+// Projects come from Sanity (scripts/content.mjs writes projects.json before every build).
+// The list above is only used when Sanity has none or can't be reached.
+const MORE = { artemis: [{ src: '/work/artemis-2.webp', alt: 'Artemis campaign wall with portraits of the crew' }], 'm-pact': [{ src: '/work/m-pact-2.webp', alt: 'Trade show advertisement for Ultra Defense Corp ammunition' }] }
+export const work = (live.projects?.length ? live.projects : local).map((w) => ({ image: `/work/${w.slug}.webp`, thumb: `/work/${w.slug}-s.webp`, gallery: MORE[w.slug] || [], ...w }))
+const order = live.featured?.length ? live.featured : live.projects?.length ? work.slice(0, 7).map((w) => w.slug) : ['dunkirk', 'm-pact', 'artemis', 'weapon-hunter', 'samba', 'cop28', 'boyd-institute']
+export const featured = order.map((s) => work.find((w) => w.slug === s)).filter(Boolean)
 
 /* ---------------- EXPERTISE ---------------- */
 export const services = [
@@ -141,4 +149,6 @@ export const story = [
   'We call the substance behind an idea its mass. It\u2019s the engineering, the research, the judgment and the hours that went into making it real. Meaning is what someone else takes away. Sometimes that\u2019s a picture they can\u2019t forget. Sometimes it\u2019s the quiet certainty that a payment is still processing and they can safely close the app.',
 ]
 /* Names from the team\u2019s earlier work. CONFIRM permission for each name and logo. */
-export const roster = ['NASA', 'Spire', 'Microsoft', 'Nike', 'United Nations', 'adidas', 'Cisco', 'Mercedes-Benz', 'American Airlines', 'NBA', 'LinkedIn', 'Hyundai', 'Land Rover', 'Workday', 'CBS', 'Warner Bros.', 'McDonald\u2019s', 'PepsiCo']
+const names = ['NASA', 'Spire', 'Microsoft', 'Nike', 'United Nations', 'adidas', 'Cisco', 'Mercedes-Benz', 'American Airlines', 'NBA', 'LinkedIn', 'Hyundai', 'Land Rover', 'Workday', 'CBS', 'Warner Bros.', 'McDonald\u2019s', 'PepsiCo']
+export const roster = live.clients?.length ? live.clients.map((c) => c.title) : names
+export const liveMarks = Object.fromEntries((live.clients || []).filter((c) => c.mark).map((c) => [c.title, c.mark]))

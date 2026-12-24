@@ -1,0 +1,24 @@
+// Runs before every build: copies published content out of Sanity, pictures included, so the site itself never waits for it.
+// If Sanity can't be reached the build carries on with the projects in src/data/content.js.
+import fs from 'node:fs'
+import path from 'node:path'
+const id = process.env.SANITY_PROJECT_ID || 'jxk2v0ui', set = process.env.SANITY_DATASET || 'production', out = 'src/data/projects.json', dir = 'public/cms'
+const q = `{
+  "projects": *[_type == "project" && hidden != true && defined(slug.current) && defined(cover.asset)] | order(coalesce(date, "1900-01-01") desc, title asc) { title, "slug": slug.current, client, line, summary, tags, sector, "cover": cover.asset->url, "w": cover.asset->metadata.dimensions.width, "h": cover.asset->metadata.dimensions.height, "crop": cover.crop, "spot": cover.hotspot, "gallery": gallery[defined(asset)]{ "url": asset->url, alt } },
+  "featured": *[_type == "homepage"][0].highlighted[]->slug.current,
+  "clients": *[_type == "client"] | order(coalesce(order, 999) asc, title asc) { title, "logo": logo.asset->url },
+  "settings": *[_type == "settings"][0] { email, linkedin, instagram }
+}`
+const save = async (url, name) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); fs.writeFileSync(path.join(dir, name), Buffer.from(await r.arrayBuffer())); return `/cms/${name}` }
+// a 16:9 cut around the point chosen in the studio
+const cut = (p, w) => { const f = p.spot ? `&fit=crop&crop=focalpoint&fp-x=${p.spot.x.toFixed(3)}&fp-y=${p.spot.y.toFixed(3)}` : '&fit=crop'; return `${p.cover}?w=${w}&h=${Math.round(w / 1.76)}${f}&fm=webp&q=82` }
+try {
+  const r = await fetch(`https://${id}.apicdn.sanity.io/v2025-02-19/data/query/${set}?perspective=published&query=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)
+  const d = (await r.json()).result; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true })
+  for (const p of d.projects) {
+    p.image = await save(cut(p, Math.min(2400, p.w || 2000)), `${p.slug}.webp`); p.thumb = await save(cut(p, 1000), `${p.slug}-s.webp`)
+    p.gallery = await Promise.all((p.gallery || []).map(async (g, i) => ({ src: await save(`${g.url}?w=2000&fit=max&fm=webp&q=82`, `${p.slug}-${i + 1}.webp`), alt: g.alt || '' }))); p.tags ||= []; p.line ||= ''; p.summary ||= ''; for (const k of ['cover', 'w', 'h', 'crop', 'spot']) delete p[k]
+  }
+  for (const c of d.clients) if (c.logo) { const svg = await (await fetch(c.logo)).text(), vb = svg.match(/viewBox="([^"]+)"/)?.[1], paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]); delete c.logo; if (vb && paths.length) c.mark = { vb: vb.replace(/,/g, ' ').trim().split(/\s+/).join(' '), d: paths.join(' ') }; else console.warn(`content: ${c.title} needs a simpler SVG, made of paths`) }
+  d.featured = (d.featured || []).filter(Boolean); fs.writeFileSync(out, JSON.stringify(d)); console.log(`content: ${d.projects.length} projects and ${d.clients.length} clients from Sanity`)
+} catch (e) { if (!fs.existsSync(out)) fs.writeFileSync(out, '{}'); console.warn('content: using the built-in projects.', e.message) }

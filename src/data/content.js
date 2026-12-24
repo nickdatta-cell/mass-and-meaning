@@ -144,9 +144,31 @@ export const process = [
 ]
 export const regions = ['US', 'Europe', 'Asia']
 export const story = [
+  'Some of the hardest companies to understand have the most interesting things to show. That\u2019s where Mass & Meaning begins.',
   'Someone walking past a trade show stand gives you a couple of seconds. The engineer who takes the document back to the office might spend half an hour on a single page. Chances are, you need both of them.',
   'We work with people who have spent years getting something right. By the time we meet them, they often have a product, a room full of expertise and several perfectly reasonable ways of describing what they do. Ask the founder, the engineer and the person who speaks to customers every day and you\u2019ll hear three different stories. We want to hear all three. Then we ask them to show us.',
-  'We call the substance behind an idea its mass. It\u2019s the engineering, the research, the judgment and the hours that went into making it real. Meaning is what someone else takes away. Sometimes that\u2019s a picture they can\u2019t forget. Sometimes it\u2019s the quiet certainty that a payment is still processing and they can safely close the app.',
+  'Before this we spent years in film and music, consumer brands, digital products and defense. Put those people at one table and the conversation changes. A question about positioning can change the first screen of a product. An editor can find the sentence that should have been on the homepage all along.',
+  'We care about what happens after launch, too. Can the sales team explain it? Can the customer use it? Can the next person to make something for the company tell what belongs?',
+  'That\u2019s what we mean by giving weight to ideas.',
+]
+/* What each earlier trade taught us, next to a project that shows it. */
+export const trades = [
+  { h: 'Film and music', p: 'Taught us how much a change in timing can do, and how much of a story one image can carry before anyone has heard a word of it.', work: 'dunkirk' },
+  { h: 'Consumer brands', p: 'Taught us how little you need to recognize something familiar. The outline of a shoe can be enough.', work: 'samba' },
+  { h: 'Digital products', p: 'Taught us to look closely at what people actually do next. Three visitors can land on the same page with three different questions.', work: 'cop28' },
+  { h: 'Defense and aerospace', p: 'Taught us to ask early which details can be shown, who can check them and where they belong.', work: 'm-pact' },
+]
+/* Roles, never names (Nick, 24 December 2026). */
+export const roles = [
+  { h: 'Brand and strategy', p: 'Works with your leadership on what the company needs to stand for and how people should meet it. More than fifteen years of creative direction across identity, digital, motion and print.' },
+  { h: 'Creative', p: 'Takes the idea from the first sketch to the finished identity, website or frame, and looks after how it all holds together.' },
+  { h: 'Client services', p: 'Agrees the scope, brings the right people into the room and keeps reviews and delivery on track. You always know what happens next and who is responsible for it.' },
+  { h: 'The people around them', p: 'Directors, editors, composers, 3D artists, engineers and media buyers join for the briefs that need them.' },
+]
+export const continents = [
+  { h: 'Americas', c: 'United States', zone: 'America/New_York', t: 'Eastern time', p: 'Where much of our work has gone out into the world: a campaign for NASA, a launch at SHOT Show, a series for the Smithsonian Channel. America taught us to get to the point, and to make it big enough to read from across a hall.' },
+  { h: 'Europe', c: 'The Netherlands', zone: 'Europe/Amsterdam', t: 'Local time', p: 'The Dutch design tradition is close to home: clear forms, strong grids and the habit of asking why something is there at all. We bring that question to every brief.' },
+  { h: 'Asia', c: 'Thailand', zone: 'Asia/Bangkok', t: 'Local time', p: 'The first of us to see the morning. When America closes its laptops, Thailand is starting the next day, so a question asked in the evening can have an answer by breakfast.' },
 ]
 /* Names from the team\u2019s earlier work. CONFIRM permission for each name and logo. */
 const names = ['NASA', 'Spire', 'Microsoft', 'Nike', 'United Nations', 'adidas', 'Cisco', 'Mercedes-Benz', 'American Airlines', 'NBA', 'LinkedIn', 'Hyundai', 'Land Rover', 'Workday', 'CBS', 'Warner Bros.', 'McDonald\u2019s', 'PepsiCo']

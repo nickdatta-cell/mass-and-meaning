@@ -4,7 +4,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t)
 const U = 4.3 / 128, BACK = `varying vec2 v;uniform float t,p,a;uniform vec2 m;
 float tri(float x){return abs(fract(x)-.5)*2.;}
 void main(){vec2 q=(v-.5)*vec2(a,1.);vec3 c=vec3(.0055);
- float d=length(q-vec2(m.x*.03,-.2+p*.16));c+=vec3(1.,.075,.01)*(smoothstep(.2,.192,d)*.72+exp(-d*d*9.)*.24);
+ float d=length(q-vec2(m.x*.03,-.2+p*.16));c+=vec3(1.,.075,.01)*(smoothstep(.2,.192,d)*.72+exp(-d*d*4.6)*.27);
  float z=q.y*9.-tri(q.x*1.6+.25)*1.2+t*.06;float l=smoothstep(.012,.0,abs(fract(z)-.5)-.012);c+=vec3(.5,.5,.48)*l*.055*(1.-smoothstep(.2,.95,length(q)));
  c*=1.-smoothstep(.55,1.25,length(q*vec2(.8,1.)))*.9;gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
@@ -21,7 +21,7 @@ export class Glass {
     const r = (this.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.transmissionResolutionScale = phone ? 0.5 : 0.75
     this.s = new Scene(); this.s.environment = light(r); this.cam = new PerspectiveCamera(32, 1, 0.05, 60)
     this.back = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: BACK, uniforms: { t: { value: 0 }, p: { value: 0 }, a: { value: 1.7 }, m: { value: this.mm } }, depthWrite: false })); this.back.position.z = -7; this.s.add(this.back)
-    const mat = new MeshPhysicalMaterial({ color: '#ffffff', transmission: 1, thickness: 1.5, roughness: 0.035, ior: 1.46, attenuationColor: new Color('#ff8a48'), attenuationDistance: 2.6, dispersion: phone ? 0 : 2.4, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.25, specularIntensity: 1 })
+    const mat = new MeshPhysicalMaterial({ color: '#ffffff', transmission: 1, thickness: 1.5, roughness: 0.035, ior: 1.46, attenuationColor: new Color('#ff8a48'), attenuationDistance: 2.6, dispersion: phone ? 0 : 2.4, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.5, specularIntensity: 1, emissive: new Color('#ff3d0c'), emissiveIntensity: 0.075 })
     this.g = new Group(); this.s.add(this.g); this.folds = [32, 0, -32].map((y) => { const s = new Shape(), P = [[-64, 0], [-32, 24], [0, 0], [32, 24], [64, 0], [64, -24], [32, 0], [0, -24], [-32, 0], [-64, -24]]; P.forEach(([a, b], i) => (i ? s.lineTo(a, b) : s.moveTo(a, b))); const g = new ExtrudeGeometry(s, { depth: 22, bevelEnabled: true, bevelThickness: 2.2, bevelSize: 1.5, bevelOffset: -1.5, bevelSegments: 5 }); g.translate(0, 0, -11); g.scale(U, U, U); const m = new Mesh(g, mat); m.userData.y = y * U; this.g.add(m); return m })
     this.lamp = new PointLight('#ffd9c9', 9, 14); this.lamp.position.set(0, 2, 4); this.s.add(this.lamp); this.fit()
   }

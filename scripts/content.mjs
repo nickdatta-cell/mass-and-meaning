@@ -3,8 +3,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 const id = process.env.SANITY_PROJECT_ID || 'jxk2v0ui', set = process.env.SANITY_DATASET || 'production', out = 'src/data/projects.json', dir = 'public/cms'
+const IM = `"url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height, hotspot`, MD = `"image": image{${IM}}, "video": video.asset->url, alt, caption`
 const q = `{
-  "projects": *[_type == "project" && hidden != true && defined(slug.current) && defined(cover.asset)] | order(coalesce(date, "1900-01-01") desc, title asc) { title, "slug": slug.current, client, line, summary, tags, sector, "cover": cover.asset->url, "w": cover.asset->metadata.dimensions.width, "h": cover.asset->metadata.dimensions.height, "crop": cover.crop, "spot": cover.hotspot, "gallery": gallery[defined(asset)]{ "url": asset->url, alt } },
+  "projects": *[_type == "project" && hidden != true && defined(slug.current) && defined(cover.asset)] | order(coalesce(date, "1900-01-01") desc, title asc) { title, "slug": slug.current, client, line, summary, tags, sector, "cover": cover.asset->url, "w": cover.asset->metadata.dimensions.width, "h": cover.asset->metadata.dimensions.height, "crop": cover.crop, "spot": cover.hotspot, "gallery": gallery[defined(asset)]{ "url": asset->url, alt }, unlisted, earlier,
+    "blocks": blocks[]{ "type": _type, label, title, body, tone, size, columns, shape, beforeLabel, afterLabel, alt, url, mode, caption, device, text, by, points, colors, "file": file.asset->url, "media": media{${MD}}, "items": items[]{ value, label, ${MD} }, "steps": steps[]{ title, text, "media": media{${MD}} }, "before": before{${IM}}, "after": after{${IM}}, "poster": poster{${IM}} } },
   "featured": *[_type == "homepage"][0].highlighted[]->slug.current,
   "clients": *[_type == "client"] | order(coalesce(order, 999) asc, title asc) { title, "logo": logo.asset->url },
   "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png"]] { "name": originalFilename, url },
@@ -19,6 +21,9 @@ try {
   for (const p of d.projects) {
     p.image = await save(cut(p, Math.min(2400, p.w || 2000)), `${p.slug}.webp`); p.thumb = await save(cut(p, 1000), `${p.slug}-s.webp`)
     p.gallery = await Promise.all((p.gallery || []).map(async (g, i) => ({ src: await save(`${g.url}?w=2000&fit=max&fm=webp&q=82`, `${p.slug}-${i + 1}.webp`), alt: g.alt || '' }))); p.tags ||= []; p.line ||= ''; p.summary ||= ''; for (const k of ['cover', 'w', 'h', 'crop', 'spot']) delete p[k]
+    // case study blocks: every picture comes along in two sizes, films stay where they are
+    let n = 0; const pic = async (i) => { if (!i?.url) return null; const k = `${p.slug}-b${++n}`, svg = i.url.endsWith('.svg'); return { src: await save(svg ? i.url : `${i.url}?w=2400&fit=max&fm=webp&q=82`, `${k}.${svg ? 'svg' : 'webp'}`), small: svg ? null : await save(`${i.url}?w=1000&fit=max&fm=webp&q=80`, `${k}-s.webp`), w: i.w, h: i.h, at: i.hotspot ? `${Math.round(i.hotspot.x * 100)}% ${Math.round(i.hotspot.y * 100)}%` : null } }, med = async (m) => { if (m) m.image = await pic(m.image); return m }
+    p.blocks ||= []; for (const b of p.blocks) { await med(b.media); for (const i of b.items || []) await med(i); for (const s of b.steps || []) await med(s.media); for (const k of ['before', 'after', 'poster']) b[k] = await pic(b[k]); if (b.type === 'blockModel' && b.file) b.file = await save(b.file, `${p.slug}-m${++n}.glb`) }
   }
   for (const c of d.clients) if (c.logo) { const svg = await (await fetch(c.logo)).text(), vb = svg.match(/viewBox="([^"]+)"/)?.[1], paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]); delete c.logo; if (vb && paths.length) c.mark = { vb: vb.replace(/,/g, ' ').trim().split(/\s+/).join(' '), d: paths.map((p) => `M0 0${p}`).join(' ') }; else console.warn(`content: ${c.title} needs a simpler SVG, made of paths`) }
   // what lies behind the client logos

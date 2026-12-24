@@ -5,13 +5,13 @@ import { curtainOut, curtainIn } from './ui/transition.js'
 import { setActiveNav } from './ui/nav.js'
 import { footerHTML, mountFooter } from './ui/footer.js'
 import { tidyText } from './ui/fx.js'
-import { work, site, industries } from './data/content.js'
+import { cases, site, industries } from './data/content.js'
 
 const MOVED = { '/services': '/expertise', '/about': '/studio', '/lab': '/studio', '/sectors': '/industries', '/sectors/defense': '/industries/defense', '/sectors/technology': '/industries/technology', '/sectors/fintech': '/industries/finance' }
 const routes = [
   { re: /^\/$/, load: () => import('./pages/home.js') },
   { re: /^\/work$/, load: () => import('./pages/work.js') },
-  { re: /^\/work\/([\w-]+)$/, load: () => import('./pages/project.js'), meta: (m) => { const w = work.find((x) => x.slug === m[1]); return w && { title: `${w.title}, ${w.client}`, description: w.summary } } },
+  { re: /^\/work\/([\w-]+)$/, load: () => import('./pages/project.js'), meta: (m) => { const w = cases.find((x) => x.slug === m[1]); return w && { title: `${w.title}, ${w.client}`, description: w.summary } } },
   { re: /^\/expertise$/, load: () => import('./pages/expertise.js') },
   { re: /^\/industries$/, load: () => import('./pages/industries.js') },
   { re: /^\/industries\/([\w-]+)$/, load: () => import('./pages/industry.js'), meta: (m) => { const d = industries.find((x) => x.id === m[1]); return d && { title: d.name, description: d.line } } },

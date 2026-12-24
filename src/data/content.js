@@ -68,7 +68,9 @@ const local = [
 // Projects come from Sanity (scripts/content.mjs writes projects.json before every build).
 // The list above is only used when Sanity has none or can't be reached.
 const MORE = { artemis: [{ src: '/work/artemis-2.webp', alt: 'Artemis campaign wall with portraits of the crew' }], 'm-pact': [{ src: '/work/m-pact-2.webp', alt: 'Trade show advertisement for Ultra Defense Corp ammunition' }] }
-export const work = (live.projects?.length ? live.projects : local).map((w) => ({ image: `/work/${w.slug}.webp`, thumb: `/work/${w.slug}-s.webp`, gallery: MORE[w.slug] || [], ...w }))
+/** Every project page, also the ones only people with the link can open. */
+export const cases = (live.projects?.length ? live.projects : local).map((w) => ({ image: `/work/${w.slug}.webp`, thumb: `/work/${w.slug}-s.webp`, gallery: MORE[w.slug] || [], ...w }))
+export const work = cases.filter((w) => !w.unlisted)
 const order = live.featured?.length ? live.featured : live.projects?.length ? work.slice(0, 7).map((w) => w.slug) : ['dunkirk', 'm-pact', 'artemis', 'weapon-hunter', 'samba', 'cop28', 'boyd-institute']
 export const featured = order.map((s) => work.find((w) => w.slug === s)).filter(Boolean)
 

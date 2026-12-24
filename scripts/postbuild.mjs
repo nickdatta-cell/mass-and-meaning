@@ -8,13 +8,13 @@ const dist = path.resolve('dist')
 const tpl = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 const load = async (p) => (await vite.ssrLoadModule(p))
-const { site, work, industries } = await load('/src/data/content.js')
+const { site, cases, industries } = await load('/src/data/content.js')
 const { footerHTML } = await load('/src/ui/footer.js')
 const esc = (s) => String(s).replace(/&(?!amp;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 const routes = [
   ['/', '/src/pages/home.js', []], ['/work', '/src/pages/work.js', []],
-  ...work.map((w) => [`/work/${w.slug}`, '/src/pages/project.js', [w.slug], `${w.title}, ${w.client}`, w.summary]),
+  ...cases.map((w) => [`/work/${w.slug}`, '/src/pages/project.js', [w.slug], `${w.title}, ${w.client}`, w.summary]),
   ['/expertise', '/src/pages/expertise.js', []], ['/industries', '/src/pages/industries.js', []],
   ...industries.map((d) => [`/industries/${d.id}`, '/src/pages/industry.js', [d.id], d.name, d.line]),
   ['/studio', '/src/pages/studio.js', []], ['/contact', '/src/pages/contact.js', []],

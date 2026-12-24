@@ -49,6 +49,8 @@ Söhne for everything people read. Söhne Mono for labels and measurements. Söh
 The logo is a place. Three folded walls, exactly the mark seen from 35 degrees above; the two cuts are canyons you travel through.
 - `src/world/plan.js`: the geometry, worked out from the logo.
 - `src/world/drum.js`: the Work page. Three folded bands with every project, which unroll into an endless wall (`?view=wall`). The plain list sits below it.
+- `src/ui/blocks.js`: the 14 case study blocks from Sanity (text, picture, columns, slider, video, before and after, steps, points, 3D model, live embed, quote, moving line, numbers, colors). `src/three/model.js` shows the 3D files. A project without blocks shows its extra pictures on the wall.
+- `src/three/glass.js`, `src/ui/continents.js`: the glass mark and the map of people on Studio.
 - `src/world/room.js`: project pages. One long folded wall with the picture, the line, the artwork and the next project. Colors per project in `LOOK`.
 - `src/world/world.js`: walls, camera path (`path()`), pictures, people, light, color (`LOOK`).
 - `src/world/sound.js`: wind and arrival sounds, made in the browser.

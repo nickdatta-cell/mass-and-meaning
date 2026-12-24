@@ -20,7 +20,7 @@ const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0
 /** The objects of one industry, each standing on the floor and measured. */
 export async function things(url, names) {
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
-  return names.map((n) => { const src = g.scene.getObjectByName(n); if (!src) return null; src.traverse((m) => { if (!m.isMesh) return; const o = m.material; m.material = new MeshStandardMaterial({ map: o.map, vertexColors: !!m.geometry.attributes.color && !o.map, roughness: 0.5, metalness: 0.22, side: o.side }); if (o.map) o.map.anisotropy = 4; m.castShadow = m.receiveShadow = true }); if (!POSE[n]) return { n, src }; const g = new Group(); g.add(src); g.rotation.set(...POSE[n]); const o = new Group(); o.add(g); o.updateMatrixWorld(true); return { n, src: o } }).filter(Boolean)
+  return names.map((n) => { const src = g.scene.getObjectByName(n); if (!src) return null; src.traverse((m) => { if (!m.isMesh) return; const o = m.material; m.material = new MeshStandardMaterial({ map: o.map, vertexColors: !!m.geometry.attributes.color && !o.map, roughness: 0.5, metalness: 0.22, side: o.side ?? 0 }); if (o.map) o.map.anisotropy = 4; m.castShadow = m.receiveShadow = true }); if (!POSE[n]) return { n, src }; const turn = new Group(), hold = new Group(); turn.add(src); turn.rotation.set(...POSE[n]); hold.add(turn); hold.updateMatrixWorld(true); return { n, src: hold } }).filter(Boolean)
 }
 export class Hall {
   static async make(canvas, url, names, o) { return new Hall(canvas, await things(url, names), o) }

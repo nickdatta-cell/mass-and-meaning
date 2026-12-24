@@ -11,7 +11,7 @@ const q = `{
   "clients": *[_type == "client"] | order(coalesce(order, 999) asc, title asc) { title, "logo": logo.asset->url },
   "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png","tr-film.png","tr-consumer.png","tr-digital.png","tr-defense.png"] || originalFilename match "in-*" || originalFilename match "ex-*"] { "name": originalFilename, url },
   "films": *[_type == "sanity.fileAsset" && (originalFilename match "ex-*" || originalFilename match "in-*")] | order(_createdAt asc) { "name": originalFilename, url },
-  "things": *[_type == "sanity.fileAsset" && originalFilename == "things.tar"] | order(_createdAt desc)[0].url,
+  "packs": [*[_type == "sanity.fileAsset" && originalFilename == "things.tar"] | order(_createdAt desc)[0].url, *[_type == "sanity.fileAsset" && originalFilename == "films.tar"] | order(_createdAt desc)[0].url],
   "settings": *[_type == "settings"][0] { email, linkedin, instagram }
 }`
 const save = async (url, name) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); fs.writeFileSync(path.join(dir, name), Buffer.from(await r.arrayBuffer())); return `/cms/${name}` }
@@ -33,7 +33,9 @@ try {
   const by = (n) => d.backs.find((b) => b.name === n)?.url
   await Promise.all([['tr-defense.png', 'defense'], ['tr-digital.png', 'technology'], ['tr-consumer.png', 'cpg'], ['tr-film.png', 'arts', '&flip=h']].map(([f, id, q = '']) => by(f) && save(`${by(f)}?w=1800&h=1012&fit=crop&fm=webp&q=70${q}`, `in-${id}.webp`))); delete d.backs
   const films = Object.values(Object.fromEntries((d.films || []).filter((f) => f.name.endsWith('.mp4')).map((f) => [f.name, f]))); await Promise.all(films.map((f) => save(f.url, f.name))); console.log(`content: ${films.length} films`); delete d.films
-  // the 3D objects of the industry pages: sixteen .glb files in one archive
-  if (d.things) { await save(d.things, 'things.tar'); const { execFileSync } = await import('node:child_process'), f = path.join(dir, 'things.tar'); execFileSync('tar', ['-xf', f, '-C', dir]); fs.unlinkSync(f); console.log('content: 3D objects unpacked') } delete d.things
+  // two archives: the 3D objects and the films of the industry pages
+  const { execFileSync } = await import('node:child_process'), packs = (d.packs || []).filter(Boolean)
+  for (const [i, u] of packs.entries()) { const f = path.join(dir, `pack${i}.tar`); await save(u, `pack${i}.tar`); execFileSync('tar', ['-xf', f, '-C', dir]); fs.unlinkSync(f) }
+  console.log(`content: ${packs.length} archives unpacked`); delete d.packs
   d.featured = (d.featured || []).filter(Boolean); fs.writeFileSync(out, JSON.stringify(d)); console.log(`content: ${d.projects.length} projects and ${d.clients.length} clients from Sanity`)
 } catch (e) { if (!fs.existsSync(out)) fs.writeFileSync(out, '{}'); console.warn('content: using the built-in projects.', e.message) }

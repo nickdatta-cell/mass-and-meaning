@@ -78,5 +78,6 @@ Edit at https://mass-and-meaning.sanity.studio (project `jxk2v0ui`, dataset `pro
 All in Sanity (dataset `production`), fetched at build time by `scripts/content.mjs`:
 - `in-<industry>.png` big picture per industry; four reuse the studio pictures (`tr-*.png`).
 - `things.tar` holds sixteen `in-<industry>.glb` files with four named objects each (names in `src/data/industries.js`, `THINGS`). Colors are baked to #FF501E and gray.
+- `films.tar` holds the sixteen `in-<industry>.mp4` loops (four are reused on the studio page); `in-all.glb` in `things.tar` is the overview.
 - `ex-<practice>.png` and `ex-<practice>.mp4`: first frame and six-second loop for the expertise page.
 Upload a file under the same name to replace it, then deploy. `src/three/hall.js` is the hall; `Pile.of` in `src/three/pile.js` is the fall at the end.

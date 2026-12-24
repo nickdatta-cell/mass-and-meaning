@@ -1,5 +1,9 @@
 /* ============ FONTS ============ */
 /* Söhne, by Klim. Eight upright cuts, subset to Latin. */
+@font-face{font-family:"Söhne Mono";font-weight:400;font-display:swap;src:url("/fonts/soehne-mono-400.woff2") format("woff2")}
+@font-face{font-family:"Söhne Mono";font-weight:700;font-display:swap;src:url("/fonts/soehne-mono-700.woff2") format("woff2")}
+@font-face{font-family:"Söhne Breit";font-weight:200;font-display:swap;src:url("/fonts/soehne-breit-200.woff2") format("woff2")}
+@font-face{font-family:"Söhne Breit";font-weight:900;font-display:swap;src:url("/fonts/soehne-breit-900.woff2") format("woff2")}
 @font-face{font-family:"Söhne";font-weight:200;font-display:swap;src:url("/fonts/soehne-200.woff2") format("woff2")}
 @font-face{font-family:"Söhne";font-weight:300;font-display:swap;src:url("/fonts/soehne-300.woff2") format("woff2")}
 @font-face{font-family:"Söhne";font-weight:400;font-display:swap;src:url("/fonts/soehne-400.woff2") format("woff2")}
@@ -80,7 +84,7 @@ ul{list-style:none}
 .lead{font-size:clamp(19px,1.9vw,30px);line-height:1.38;letter-spacing:-.008em;font-weight:400}
 .body{font-size:clamp(16px,1.15vw,19px);line-height:1.6;color:var(--mute);max-width:56ch}
 .body b,.lead b{color:var(--fg);font-weight:600}
-.mono{font-family:var(--disp);font-size:15px;font-weight:500}
+.mono{font-size:15px;font-weight:500}
 .mute{color:var(--mute)}
 .red{color:var(--signal)}
 .split-line-mask,.line-mask{padding-bottom:.08em;margin-bottom:-.08em}

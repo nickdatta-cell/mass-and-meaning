@@ -20,12 +20,13 @@ Every push to `main` goes live at https://mass-and-meaning.vercel.app. Vercel ru
 | Söhne web fonts | `public/fonts/` |
 | Logo artwork from the brand kit | `src/ui/marks.js`, `public/favicon.svg` |
 | Hero lines that settle into folds | `src/gl/ridge.js` |
+| The held mark, its ten scenes and the mosaic | `src/ui/reel.js` |
 | Drawing to object sequence | `src/gl/build.js`, objects in `src/gl/models.js` |
 | Pages | `src/pages/` |
 
 ## Brand rules in the code
 - Ember leads. White on Ember only for the logo and large headlines. Small text on Ember is Ink.
-- Söhne throughout. The full rise from 200 to 900 belongs to one statement, the hero.
+- Söhne throughout. Söhne Mono sets labels and measurements. Söhne Breit is for a few very large words. The full rise from 200 to 900 belongs to one statement, the hero.
 - Photographs are black and white. Ember is the only color on them.
 - Folds and gaps stay 3 to 1. Diagonals rise 3 for a run of 4.
 

@@ -8,6 +8,7 @@ import { symbol } from '../ui/marks.js'
 import { GL, addRidge, addPlane } from '../gl/index.js'
 import { revealLines, fadeUps, hairs, wordFill, magnetic, bindThemes } from '../ui/fx.js'
 import { miniWave } from '../ui/wave.js'
+import { reelHTML, mountReel } from '../ui/reel.js'
 
 const BEFORE = 'Innovative, trusted partner delivering next-generation solutions at the edge.'
 const AFTER = 'We make the radar that lets a ship see the missile before the missile sees it.'
@@ -91,16 +92,7 @@ export default {
       </div>
     </section></div>
 
-    <div data-theme="dark" id="film"><section class="reel" id="reel">
-      <div class="reel__sticky">
-        <div class="reel__frame" id="reelFrame">
-          <video id="reelVideo" muted loop playsinline preload="none" poster="/media/film-poster.jpg" aria-label="Black and white film with the Mass and Meaning symbol held still"><source src="/media/film.mp4" type="video/mp4"></video>
-          <div class="reel__shade"></div>
-        </div>
-        <div class="reel__ui"><span class="mono">Art direction study. Generated imagery.</span><button type="button" class="mono" id="reelBtn">Pause</button></div>
-        <h2 class="reel__title display t-1" id="reelTitle">Hold one<br>detail still.</h2>
-      </div>
-    </section></div>
+    ${reelHTML()}
 
     <section class="hsvc sec" data-theme="ember" id="what">
       <div class="wrap">
@@ -252,20 +244,8 @@ export default {
         })
       })
 
-      // --- reel expand
-      const frame = root.querySelector('#reelFrame'), vid = root.querySelector('#reelVideo'), btn = root.querySelector('#reelBtn')
-      let held = reduced
-      if (reduced) { gsap.set(frame, { clipPath: 'none' }); gsap.set('#reelTitle', { opacity: 1 }) }
-      else gsap.timeline({ scrollTrigger: { trigger: '#reel', start: 'top top', end: '+=80%', pin: true, scrub: 0.7, refreshPriority: 5 } })
-        .fromTo(frame, { clipPath: 'inset(24% 32% 24% 32%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', duration: 1 }, 0)
-        .fromTo(vid, { scale: 1.3 }, { scale: 1, ease: 'none', duration: 1 }, 0)
-        .fromTo('#reelTitle', { opacity: 0, y: 60 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.5 }, 0.5)
-      ScrollTrigger.create({
-        trigger: '#reel', start: 'top 80%', end: 'bottom 10%',
-        onToggle: (s) => { s.isActive && !held ? vid.play().catch(() => {}) : vid.pause() },
-      })
-      const lab = () => { btn.textContent = held ? 'Play' : 'Pause' }; lab()
-      btn.addEventListener('click', () => { held = !held; held ? vid.pause() : vid.play().catch(() => {}); lab() })
+      // --- the mark holds still, then the view pulls back
+      cleanups.push(mountReel(root, { reduced }))
 
       // --- services: cursor-follow video preview
       if (!matchMedia('(hover: none)').matches) {

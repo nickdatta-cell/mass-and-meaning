@@ -141,4 +141,4 @@ export const story = [
   'We call the substance behind an idea its mass. It\u2019s the engineering, the research, the judgment and the hours that went into making it real. Meaning is what someone else takes away. Sometimes that\u2019s a picture they can\u2019t forget. Sometimes it\u2019s the quiet certainty that a payment is still processing and they can safely close the app.',
 ]
 /* Names from the team\u2019s earlier work. CONFIRM permission for each name and logo. */
-export const roster = ['NASA', 'Microsoft', 'Nike', 'United Nations', 'adidas', 'Cisco', 'Mercedes-Benz', 'American Airlines', 'NBA', 'LinkedIn', 'Hyundai', 'Land Rover', 'Workday', 'CBS', 'Warner Bros.', 'McDonald\u2019s', 'PepsiCo']
+export const roster = ['NASA', 'Spire', 'Microsoft', 'Nike', 'United Nations', 'adidas', 'Cisco', 'Mercedes-Benz', 'American Airlines', 'NBA', 'LinkedIn', 'Hyundai', 'Land Rover', 'Workday', 'CBS', 'Warner Bros.', 'McDonald\u2019s', 'PepsiCo']

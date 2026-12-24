@@ -322,3 +322,5 @@ html.reduce .tl-folds svg{animation:none}
   .rl__wide{font-size:min(38svh,72vw)}
   .rl__strip{top:22%;bottom:22%}
 }
+.rl__col li{white-space:nowrap;text-wrap:nowrap;font-weight:200;opacity:.5}
+@media (max-width:820px){.rl__words{font-size:5vw;line-height:1.3}}

@@ -2,7 +2,6 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { symbol, lockup } from './marks.js'
 import { folds } from './folds.js'
-import { work } from '../data/content.js'
 
 // The mark holds still in the middle while everything behind it changes.
 // Scrolling pulls back until the film is one tile among the pieces it was made from.
@@ -30,13 +29,13 @@ const SCENES = [
   { n: 'Pattern', bg: 'e', mark: '#fff', h: () => `<svg class="rl__svg rl__field" ${box} aria-hidden="true"><path fill="#121211" d="${field()}"/></svg>` },
   { n: 'Construction', bg: 'i', mark: '#fff', h: plan },
   { n: 'Words', bg: 'a', mark: '#FF501E', h: () => `<div class="rl__words">${words(LEFT, 'l')}${words(RIGHT, 'r')}</div>` },
-  { n: 'Photograph, generated', bg: 'i', mark: '#fff', h: () => '<img class="rl__img" src="/img/study-concrete.webp" alt="" loading="lazy" style="object-position:62% 50%">' },
+  { n: 'Stone', bg: 'i', mark: '#121211', h: () => '<img class="rl__img" src="/img/x-statue.webp" alt="" loading="lazy">' },
   { n: 'Points', bg: 'i', mark: '#FF501E', h: () => '<canvas class="rl__pts"></canvas>' },
   { n: 'Sizes', bg: 'w', mark: '#121211', h: () => `<div class="rl__sizes">${[16, 32, 64, 0, 256, 512].map((s) => s ? `<span style="--s:${s}">${symbol}<i>${s}</i></span>` : '<b><i>128</i></b>').join('')}</div>` },
   { n: 'Wide', bg: 'e', mark: '#fff', h: () => '<div class="rl__wide"><p>Mass&nbsp;Mass&nbsp;Mass&nbsp;Mass</p><p>Meaning&nbsp;Meaning&nbsp;Meaning</p></div>' },
   { n: 'Screen', bg: 'a', mark: '#fff', h: () => `<div class="rl__phone"><i class="cam"></i><span class="t">16:32</span><div class="lk">${lockup}</div><span class="u">Giving weight to ideas.</span></div>` },
-  { n: 'Portrait, generated', bg: 'i', mark: '#FF501E', h: () => '<img class="rl__img" src="/img/study-portrait.webp" alt="" loading="lazy" style="object-position:50% 40%">' },
-  { n: 'Projects', bg: 'o', mark: '#fff', h: () => `<div class="rl__strip">${work.concat(work).map((w) => `<img src="${w.cover}" alt="" loading="lazy">`).join('')}</div>` },
+  { n: 'Launch', bg: 'i', mark: '#fff', h: () => '<img class="rl__img" src="/img/x-launch.webp" alt="" loading="lazy">' },
+  { n: 'Fields', bg: 'o', mark: '#fff', h: () => `<div class="rl__strip">${['defense','healthcare','cpg','public','family','impact','fashion','travel'].map((k) => `<img src="/img/${k}.webp" alt="" loading="lazy">`).join('')}</div>` },
 ]
 const HOLD = 0.82
 
@@ -44,14 +43,14 @@ const WEIGHTS = [['Extraleicht', 200], ['Leicht', 300], ['Buch', 400], ['Kräfti
 const COLORS = [['Ember', '#FF501E', '#121211'], ['Ink', '#121211', '#fff'], ['Alloy', '#BDBEB8', '#121211'], ['White', '#FFFFFF', '#121211'], ['Oxide', '#3D1008', '#fff']]
 
 export const reelHTML = () => /* html */ `
-  <div data-theme="dark" id="film"><section class="rl" id="rl" aria-label="The Mass & Meaning identity in use">
+  <div data-tone="light"><section class="rl" id="rl" aria-label="The Mass & Meaning identity in use">
     <div class="rl__stage">
-      <div class="tile tl-photo" data-from="l"><img src="/img/study-concrete.webp" alt="" loading="lazy">${symbol}<span class="cap">Generated study</span></div>
+      <div class="tile tl-photo" data-from="l"><img src="/img/x-ship.webp" alt="" loading="lazy"></div>
       <div class="tile tl-ratio" data-from="l"><b>3:4</b><span class="cap">Every diagonal rises 3 for a run of 4</span></div>
       <div class="tile tl-plan" data-from="t"><svg viewBox="-60 -28 248 168" aria-hidden="true"><g fill="none" stroke="#121211" stroke-width=".7"><path pathLength="1" class="dr" d="M0 -28V140M32 -28V140M64 -28V140M96 -28V140M128 -28V140M-60 0H188M-60 24H188M-60 48H188M-60 80H188M-60 112H188"/><path pathLength="1" class="dr" stroke="#FF501E" stroke-width="1.6" d="M0 24L32 0L64 24L96 0L128 24L128 48L96 24L64 48L32 24L0 48ZM0 56L32 32L64 56L96 32L128 56L128 80L96 56L64 80L32 56L0 80ZM0 88L32 64L64 88L96 64L128 88L128 112L96 88L64 112L32 88L0 112Z"/></g></svg><span class="cap">Symbol</span></div>
       <div class="tile tl-colors" data-from="t">${COLORS.map((c) => `<span style="background:${c[1]};color:${c[2]}"><i>${c[0]}</i><i>${c[1]}</i></span>`).join('')}</div>
       <div class="tile tl-type" data-from="r"><ul>${WEIGHTS.map((w) => `<li style="font-weight:${w[1]}">${w[0]}</li>`).join('')}</ul><span class="cap">Söhne</span></div>
-      <div class="tile tl-face" data-from="r"><img src="/img/study-portrait.webp" alt="" loading="lazy"><span class="cap">Generated study</span></div>
+      <div class="tile tl-face" data-from="r"><img src="/img/fashion.webp" alt="" loading="lazy"></div>
       <div class="tile tl-line" data-from="b"><h2>Hold one detail still. Change everything around it.</h2></div>
       <div class="tile tl-folds" data-from="b">${folds({ w: 1280, h: 480, half: 160, fill: '#121211' })}</div>
       <div class="rl__slot" aria-hidden="true"></div>
@@ -66,7 +65,7 @@ export const reelHTML = () => /* html */ `
 export function mountReel(root, { reduced }) {
   const $ = (q) => root.querySelector(q), sec = $('#rl'), stage = $('.rl__stage'), win = $('.rl__win'), cam = $('.rl__cam'), slot = $('.rl__slot')
   const scs = [...root.querySelectorAll('.sc')], mark = $('.rl__mark'), name = $('#rlName'), btn = $('#rlBtn')
-  const tiles = [...root.querySelectorAll('.tile')], html = document.documentElement
+  const tiles = [...root.querySelectorAll('.tile')]
   const L = $('.rl__col.l'), R = $('.rl__col.r'), pts = $('.rl__pts'), px = pts.getContext('2d')
   let held = reduced, live = false, t = 0, cur = 0, p = 0, W = 1, H = 1, s = { x: 0, y: 0, w: 1, h: 1 }
   let li = [], ri = [], rowH = 1
@@ -80,7 +79,7 @@ export function mountReel(root, { reduced }) {
   }
   // the window closes from the full screen to its slot, and pushes the tiles in as it goes
   const place = (q) => {
-    p = q
+    p = q; tone()
     const e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2
     const l = s.x * e, tp = s.y * e, r = (W - s.x - s.w) * e, b = (H - s.y - s.h) * e
     win.style.clipPath = `inset(${tp}px ${r}px ${b}px ${l}px)`
@@ -90,10 +89,11 @@ export function mountReel(root, { reduced }) {
     tiles.forEach((x) => { x.style.transform = off[W <= 820 ? (x.offsetTop < s.y ? 't' : 'b') : x.dataset.from] })
     sec.classList.toggle('is-open', q > 0.55)
   }
+  const tone = () => { sec.parentElement.dataset.tone = p < 0.5 && 'eaw'.includes(SCENES[cur].bg) ? 'dark' : 'light' }
   const show = (i) => {
     if (i === cur) return
     scs[cur].classList.remove('is-on'); scs[i].classList.add('is-on'); cur = i
-    mark.style.color = SCENES[i].mark; name.textContent = String(i + 1).padStart(2, '0') + ' ' + SCENES[i].n
+    tone(); mark.style.color = SCENES[i].mark; name.textContent = String(i + 1).padStart(2, '0') + ' ' + SCENES[i].n
   }
   const column = (ul, items, n, pos) => {
     const y = -(((pos % n) + n) % n + n) * rowH
@@ -130,10 +130,9 @@ export function mountReel(root, { reduced }) {
   measure(); document.fonts?.ready.then(measure)
   addEventListener('resize', measure)
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (x) => { live = x.isActive } })
-  ScrollTrigger.create({ trigger: sec, start: 'top 90px', end: 'bottom 90px', onToggle: (x) => html.classList.toggle('on-reel', x.isActive) })
   if (!reduced) ScrollTrigger.create({
     trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.5,
     onUpdate: (x) => place(Math.min(1, Math.max(0, (x.progress - 0.34) / 0.5))),
   })
-  return () => { gsap.ticker.remove(tick); removeEventListener('resize', measure); html.classList.remove('on-reel') }
+  return () => { gsap.ticker.remove(tick); removeEventListener('resize', measure);  }
 }

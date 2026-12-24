@@ -1,300 +1,174 @@
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
-import { work, services, regions, site } from '../data/content.js'
-import { Build, PHASES } from '../gl/build.js'
-import { folds } from '../ui/folds.js'
-import { symbol } from '../ui/marks.js'
-import { GL, addRidge, addPlane } from '../gl/index.js'
-import { revealLines, fadeUps, hairs, wordFill, magnetic, bindThemes } from '../ui/fx.js'
-import { miniWave } from '../ui/wave.js'
-import { reelHTML, mountReel } from '../ui/reel.js'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { work, services, industries } from '../data/content.js'
+import { heroFilm } from '../ui/film.js'
+import { Pleat } from '../ui/pleat.js'
+import { scroll } from '../scroll.js'
+import { rise, read, fit, track, reduced, clamp, ease, lerp } from '../ui/fx.js'
+import { edge } from '../ui/folds.js'
+import { navigate } from '../router.js'
 
-const BEFORE = 'Innovative, trusted partner delivering next-generation solutions at the edge.'
-const AFTER = 'We make the radar that lets a ship see the missile before the missile sees it.'
-const GLYPH = '\u2571\u2572\u2571\u2572\u2015\u2571\u2572'
-const esc = (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c)
-
-const previewMap = { strategy: '/media/radar.mp4', brand: '/media/flow.mp4', production: '/media/orbit.mp4', distribution: '/media/signal.mp4' }
-const arrow = '<span class="btn__a" aria-hidden="true">\u2192</span>'
-const ACTS = [
-  { model: 'satellite', tag: 'Defense and aerospace', line: 'Six years as a drawing. Six seconds to explain it.' },
-  { model: 'drone', tag: 'Technology', line: 'Show us the part that makes people lean in.' },
-  { model: 'card', tag: 'Fintech', line: 'It says sent. Has the money arrived yet?' },
-]
+const picks = ['m-pact', 'artemis', 'dunkirk', 'weapon-hunter'].map((s) => work.find((w) => w.slug === s))
+const STEPS = ['One sheet.', 'Two cuts.', 'Three folds.', 'One idea with weight.']
+const HARD = ['a radar the size of a shoebox', 'a bank account that waits for you', 'forty pages of test results', 'a machine nobody is allowed to see', 'why the grid needs a battery']
+// The mark, in its own units
+const BANDS = [0, 32, 64].map((y) => [[0, 24], [32, 0], [64, 24], [96, 0], [128, 24], [128, 48], [96, 24], [64, 48], [32, 24], [0, 48]].map(([a, b]) => [a - 64, b + y - 56]))
 
 export default {
   title: '',
-  description: site.intro,
-
   render() {
-    const feat = work.slice(0, 5)
     return /* html */ `
-    <section class="hero" data-theme="signal" id="top">
-      <div class="hero__inner">
-        <h1 class="hero__title display" data-hero-title aria-label="Giving weight to ideas."><span class="ln wA" aria-hidden="true">Giving</span><span class="ln wB" aria-hidden="true">weight</span><span class="ln wC" aria-hidden="true">to ideas.</span></h1>
-        <div class="hero__aside">
-          <p class="hero__sub" data-intro>${site.intro}</p>
-          <div class="hero__cta" data-intro>
-            <a class="btn btn--solid" href="/work" data-link><span class="btn__t">Explore our work</span></a>
-            <a class="btn" href="/contact" data-link><span class="btn__t">Start a project</span></a>
-          </div>
-        </div>
+    <section class="hero" id="hero" data-tone="dark">
+      <div class="hero__stage">
+        <h1 class="hero__h" aria-label="Giving weight to ideas."><span aria-hidden="true">Giving weight</span><span aria-hidden="true">to ideas.</span></h1>
+        <canvas class="hero__film" id="heroFilm" aria-hidden="true"></canvas>
+        <div class="hero__steps" aria-hidden="true">${STEPS.map((s) => `<p>${s}</p>`).join('')}</div>
+        <p class="hero__intro">Mass &amp; Meaning is a global design, creative and consultancy agency.</p>
+        <p class="hero__cue" aria-hidden="true"><span>Scroll to fold</span></p>
       </div>
     </section>
 
-    <div data-theme="dark"><section class="hwork" id="hwork">
-      <div class="hwork__head">
-        <h2 class="display t-2" data-lines>Selected work by our team</h2>
-        <div class="hwork__right"><span class="hwork__now mono" id="hworkNow"></span><a class="link mono" href="/work" data-link>All seven projects</a></div>
-      </div>
-      <div class="hwork__track" id="hworkTrack">
-        ${feat.map((w, i) => `
-        <a class="wcard" href="/work/${w.slug}" data-link data-i="${i}">
-          <div class="wcard__media media" data-src="${w.cover}"><img src="${w.cover}" alt="" width="1600" height="1102" ${i ? 'loading="lazy"' : ''}></div>
-          <div class="wcard__meta"><h3 class="wcard__title">${w.title}</h3><span class="mono mute">${w.client}</span></div>
-        </a>`).join('')}
-        <a class="wcard wcard--end" href="/work" data-link><span class="display t-2">All seven projects</span><span class="wcard__arrow" aria-hidden="true">\u2192</span></a>
-      </div>
-      <div class="hwork__bar" aria-hidden="true"><i id="hworkBar"></i></div>
-    </section></div>
+    <section class="say" data-tone="light">
+      <p class="say__p" data-read>You have something that took years to get right. Most people will give it a few seconds. We make those seconds count, with strategy, design, film and products that are easy to see, hold and remember.</p>
+    </section>
 
-    <section class="stmt sec" data-theme="bone">
-      <div class="wrap">
-        <p class="stmt__text" data-wordfill>Someone walking past a trade show stand gives you a couple of seconds. The engineer who takes the document back to the office might spend half an hour on a single page. Chances are, you need <b>both of them.</b></p>
+    <section class="stack" id="work" aria-label="Selected work">
+      ${picks.map((w, i) => `<a class="panel" href="/work/${w.slug}" data-link data-tone="light" data-slug="${w.slug}" style="z-index:${i + 1}">
+        <canvas aria-hidden="true"></canvas>
+        <span class="panel__c">${w.client}</span><span class="panel__t">${w.tags.join(', ')}</span>
+        <h2>${w.title}</h2></a>`).join('')}
+    </section>
+    <section class="more" data-tone="dark"><a href="/work" data-link class="big"><span data-fit="420">All seven projects</span></a>
+      <p class="note">Earlier work by people on our team.</p></section>
+
+    <section class="ind" id="industries" data-tone="light" aria-label="Industries">
+      <div class="ind__stage">
+        <canvas aria-hidden="true"></canvas>
+        <div class="ind__mask"><ol class="ind__list">${industries.map((d, i) => `<li><a href="/industries/${d.id}" data-link data-i="${i}">${d.name}</a></li>`).join('')}</ol></div>
+        <p class="ind__line" aria-hidden="true"></p>
       </div>
     </section>
 
-    <div data-theme="dark"><section class="resolve" id="resolve" aria-label="A sentence, before and after">
-      <div class="resolve__stage">
-        <div class="resolve__top"><span class="mono">The same company, described twice</span><span class="mono resolve__pct" id="resolvePct">Before</span></div>
-        <p class="sr">Before: ${BEFORE} After: ${AFTER}</p>
-        <p class="resolve__text" id="resolveText" aria-hidden="true">${AFTER}</p>
-        <div class="resolve__bottom">
-          <canvas class="resolve__wave" id="resolveWave" aria-hidden="true"></canvas>
-          <p class="mono mute resolve__hint">An example we wrote. Not a client.</p>
-        </div>
-      </div>
-    </section></div>
-
-    <div data-theme="dark"><section class="build" id="build" aria-label="From drawing to the real thing">
-      <div class="build__stage">
-        <canvas class="build__cv" id="buildCv" aria-hidden="true"></canvas>
-        <div class="build__ui">
-          <div class="build__top"><span class="mono">From drawing to the real thing</span><a class="mono" href="#film">Skip</a></div>
-          <div class="build__copy" aria-hidden="true">
-            <p class="mono build__tag" id="buildTag">${ACTS[0].tag}</p>
-            <p class="display build__line" id="buildLine">${ACTS[0].line}</p>
-            <ol class="build__steps mono">${PHASES.map((x, i) => `<li data-s="${i}">${x[0]}</li>`).join('')}</ol>
-          </div>
-          <ul class="sr">${ACTS.map((x) => `<li>${x.tag}: ${x.line}</li>`).join('')}</ul>
-        </div>
-      </div>
-    </section></div>
-
-    ${reelHTML()}
-
-    <section class="hsvc sec" data-theme="ember" id="what">
-      <div class="wrap">
-        <div class="hsvc__head"><h2 class="hsvc__lead" data-lines>What do you need people to understand, recognize or do?</h2></div>
-        <ul class="svc-list" id="svcList">
-          ${services.map((x) => `
-          <li class="svc-row" data-preview="${previewMap[x.id]}">
-            <a href="/expertise#${x.id}" data-link>
-              <span class="svc-row__name display t-2">${x.name}</span>
-              <span class="svc-row__desc">${x.short}</span>
-              <span class="svc-row__arrow" aria-hidden="true">\u2192</span>
-            </a>
-          </li>`).join('')}
-        </ul>
-        <div class="svc-preview" id="svcPreview" aria-hidden="true"><video muted loop playsinline preload="none"></video></div>
-      </div>
+    <section class="do" data-tone="dark" aria-label="What we do">
+      <h2 class="lab">What we do</h2>
+      ${services.map((s) => `<a class="do__row" href="/expertise#${s.id}" data-link><span class="do__n">${s.name}</span><span class="do__q">${s.short}</span></a>`).join('')}
     </section>
 
-    <section class="sec" data-theme="bone" id="sectors">
-      <div class="wrap">
-        <h2 class="display t-2" data-lines style="margin-bottom:clamp(32px,6vh,72px)">Defense, technology and fintech</h2>
-        <div class="posters">
-          <a class="poster poster--photo" href="/sectors/defense" data-link><img src="/img/study-concrete.webp" alt="" loading="lazy" style="object-position:72% 50%"><span class="poster__t"><span>Defense and aerospace</span><strong>What does the engineer need to see?</strong></span>${symbol.replace('<svg', '<svg class="sym"')}</a>
-          <a class="poster poster--ember" href="/sectors/technology" data-link><span class="poster__t"><span>Technology</span><strong>Show us the part that makes people lean in.</strong></span>${folds({ w: 640, h: 420, half: 160, fill: '#fff' })}</a>
-          <a class="poster poster--photo" href="/sectors/fintech" data-link><img src="/img/study-portrait.webp" alt="" loading="lazy" style="object-position:58% 50%"><span class="poster__t"><span>Fintech</span><strong>It says sent. Has the money arrived yet?</strong></span>${symbol.replace('<svg', '<svg class="sym sym--big"')}</a>
-        </div>
-        <p class="note">Photographs are generated art direction studies.</p>
-      </div>
-    </section>
-
-    <section class="where sec" data-theme="dark" id="studio">
-      <div class="wrap">
-        <h2 class="where__h" data-lines>Where we are</h2>
-        <ul class="where__list" aria-hidden="true">${regions.map((r) => `<li class="hind__word is-fill">${r}</li>`).join('')}</ul>
-        <div class="where__foot">
-          <p class="lead" data-lines>Designers, strategists, engineers and filmmakers who stay on the work from the first look at the problem through the day it goes out into the world.</p>
-          <a class="btn" href="/studio" data-link><span class="btn__t">About the studio</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta" data-theme="signal" id="cta">
-      <div class="cta__inner">
-        <h2 class="display t-mega cta__title" data-cta-title>Tell us what you\u2019re building.</h2>
-        <div class="cta__row">
-          <p class="lead cta__lead">What needs to change, who is it for, and is there a date we should know about? A few lines are enough.</p>
-          <a class="btn btn--solid cta__btn" href="/contact" data-link><span class="btn__t">Start a project</span>${arrow}</a>
-        </div>
-      </div>
+    <section class="ask" data-tone="dark">
+      <form id="ask"><label for="askIn" data-up>What are you trying to explain?</label>
+        <div class="ask__in"><input id="askIn" name="q" autocomplete="off" maxlength="240"><span id="askPh" aria-hidden="true"></span><button type="submit">Start here</button></div></form>
     </section>`
   },
 
-  mount({ root, setTheme }) {
-    const cleanups = []
-    const reduced = document.documentElement.classList.contains('reduce')
-    let heroLines = [], introDone = false
-    const ridge = addRidge()
-    if (ridge) { ridge.u.uNoise.value = 1; ridge.u.uClarity.value = 0.05; ridge.ember() }
-
-    const ctx = gsap.context(() => {
-      bindThemes(root, setTheme)
-
-      // --- hero text prep
-      const title = root.querySelector('[data-hero-title]')
-      heroLines = [...title.querySelectorAll('.ln')]
-      title.style.visibility = 'visible'
-      if (!reduced) { gsap.set(heroLines, { opacity: 0 }); heroLines.forEach((l) => { l.style.fontWeight = 200 }) }
-      if (!reduced) gsap.set(root.querySelectorAll('[data-intro]'), { opacity: 0, y: 24 })
-
-      // --- hero scroll-out
-      gsap.to('.hero__inner', {
-        yPercent: -7, ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-      })
-
-      // --- statement
-      wordFill(root.querySelector('[data-wordfill]'))
-      revealLines(root); fadeUps(root); hairs(root)
-
-      // --- noise -> signal (pinned, scrubbed)
-      const n = Math.max(BEFORE.length, AFTER.length)
-      const A = BEFORE.padEnd(n, ' '), B = AFTER.padEnd(n, ' ')
-      const th = Array.from({ length: n }, (_, i) => (i / n) * 0.72 + Math.random() * 0.22)
-      const rt = root.querySelector('#resolveText'), pct = root.querySelector('#resolvePct')
-      const state = { p: 0 }
-      const paint = (p) => {
-        let h = ''
-        for (let i = 0; i < n; i++) {
-          if (p >= th[i] + 0.05) h += B[i] === ' ' ? ' ' : `<span class="c">${esc(B[i])}</span>`
-          else if (p >= th[i] - 0.13 && p > 0.001) h += `<span class="g">${GLYPH[(i * 7 + Math.floor(p * 160)) % GLYPH.length]}</span>`
-          else h += A[i] === ' ' ? ' ' : `<span class="n">${esc(A[i])}</span>`
-        }
-        rt.innerHTML = h.trimEnd()
-        const noise = 1 - p
-        pct.textContent = noise > 0.5 ? 'Before' : 'After'
-        pct.classList.toggle('is-hot', p > 0.985)
-      }
-      paint(reduced ? 1 : 0); if (reduced) state.p = 1
-      cleanups.push(miniWave(root.querySelector('#resolveWave'), () => 1 - state.p))
-      if (!reduced) ScrollTrigger.create({
-        trigger: '#resolve', start: 'top top', end: '+=90%', pin: true, scrub: true, refreshPriority: 5,
-        onUpdate: (s) => { state.p = Math.min(1, Math.max(0, (s.progress - 0.06) / 0.82)); paint(state.p) },
-      })
-
-      // --- drawing to object: three acts, one per sector
-      {
-        const cv = root.querySelector('#buildCv'), n = ACTS.length
-        const $ = (q) => root.querySelector(q), steps = [...root.querySelectorAll('.build__steps li')]
-        let b = null, cur = -1
-        try { b = new Build(cv, ACTS.map((x) => x.model)); cleanups.push(() => b.destroy()) } catch (e) { $('#build').classList.add('is-nogl') }
-        const label = (i) => {
-          if (i === cur) return
-          const first = cur < 0; cur = i
-          const set = () => { $('#buildTag').textContent = ACTS[i].tag; $('#buildLine').textContent = ACTS[i].line }
-          if (first) return set()
-          gsap.to('#buildTag, #buildLine', { opacity: 0, duration: 0.16, overwrite: true, onComplete: () => { set(); gsap.fromTo('#buildTag, #buildLine', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' }) } })
-        }
-        const go = (p) => {
-          const v = Math.min(n - 1e-4, Math.max(0, p * n)), i = Math.floor(v), f = v - i
-          b?.set(i, f); label(i)
-          let s = 0; PHASES.forEach((x, k) => { if (f >= x[1]) s = k })
-          steps.forEach((el, k) => { el.classList.toggle('is-on', k === s); el.classList.toggle('is-done', k < s) })
-        }
-        if (reduced) { if (b) b.still = true; go(0.28) }
-        else { go(0); ScrollTrigger.create({ trigger: '#build', start: 'top top', end: () => '+=' + innerHeight * n * 0.8, pin: true, scrub: true, refreshPriority: 5, onUpdate: (s) => go(s.progress) }) }
-      }
-
-      // --- work: GL planes + horizontal scroll
-      const planes = []
-      if (GL.ok) root.querySelectorAll('.wcard .media').forEach((el) => planes.push(addPlane(el, el.dataset.src)))
-      ScrollTrigger.create({ trigger: '#hwork', start: 'top 75%', once: true, onEnter: () => planes.forEach((p, i) => p?.show(i * 0.12, 1.4)) })
-
-      const mm = gsap.matchMedia()
-      if (!reduced) mm.add('(min-width: 901px)', () => {
-        const track = root.querySelector('#hworkTrack'), bar = root.querySelector('#hworkBar'), now = root.querySelector('#hworkNow')
-        const feat = work.slice(0, 5)
-        const setNow = (p) => {
-          const i = Math.min(feat.length - 1, Math.round(p * feat.length))
-          now.innerHTML = i >= feat.length ? '<b>All work</b>' : `<b>${feat[i].title}</b>, ${feat[i].client}`
-        }
-        setNow(0)
-        const dist = () => Math.max(0, track.scrollWidth - innerWidth + parseFloat(getComputedStyle(track).paddingLeft))
-        gsap.to(track, {
-          x: () => -dist(), ease: 'none',
-          scrollTrigger: {
-            trigger: '#hwork', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, refreshPriority: 5,
-            onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress})`; setNow(s.progress * (feat.length / (feat.length + 0.6))) },
-          },
-        })
-      })
-
-      // --- the mark holds still, then the view pulls back
-      cleanups.push(mountReel(root, { reduced }))
-
-      // --- services: cursor-follow video preview
-      if (!matchMedia('(hover: none)').matches) {
-        const prev = root.querySelector('#svcPreview'), pv = prev.querySelector('video'), list = root.querySelector('#svcList')
-        const xTo = gsap.quickTo(prev, 'x', { duration: 0.7, ease: 'power3' }), yTo = gsap.quickTo(prev, 'y', { duration: 0.7, ease: 'power3' })
-        gsap.set(prev, { opacity: 0, scale: 0.7, xPercent: -50, yPercent: -50 })
-        list.addEventListener('pointermove', (e) => { xTo(e.clientX + 30); yTo(e.clientY) })
-        root.querySelectorAll('.svc-row').forEach((row) => {
-          row.addEventListener('pointerenter', () => {
-            if (pv.dataset.src !== row.dataset.preview) { pv.dataset.src = row.dataset.preview; pv.src = row.dataset.preview }
-            pv.play().catch(() => {})
-            gsap.to(prev, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out', overwrite: 'auto' })
-          })
-          row.addEventListener('pointerleave', () => gsap.to(prev, { opacity: 0, scale: 0.7, duration: 0.45, ease: 'power3.in', overwrite: 'auto' }))
-        })
-      }
-
-
-      // --- CTA
-      const ct = root.querySelector('[data-cta-title]')
-      SplitText.create(ct, {
-        type: 'lines', mask: 'lines', autoSplit: true, aria: 'none',
-        onSplit(self) {
-          gsap.set(self.lines, { yPercent: 110 })
-          return gsap.to(self.lines, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: ct, start: 'top 85%', once: true } })
-        },
-      })
-      cleanups.push(magnetic(root))
-    }, root)
-
-    return {
-      intro() {
-        introDone = true
-        const tl = gsap.timeline()
-        // the sentence gains weight, line by line
-        const W = [200, 400, 900]
-        heroLines.forEach((l, i) => {
-          const o = { w: 200 }
-          tl.to(l, { opacity: 1, duration: 0.25, ease: 'none' }, 0.1 + i * 0.16)
-          if (i) tl.to(o, { w: W[i], duration: 1.1, ease: 'expo.inOut', onUpdate: () => { l.style.fontWeight = Math.round(o.w) } }, 0.2 + i * 0.16)
-        })
-        tl.to(root.querySelectorAll('[data-intro]'), { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 }, 0.3)
-        if (ridge) {
-          gsap.to(ridge.u.uNoise, { value: 0, duration: 2.4, ease: 'power2.inOut', delay: 0.2 })
-          gsap.to(ridge.u.uClarity, { value: 1, duration: 2.6, ease: 'power2.inOut', delay: 0.2 })
-        }
-        return tl
+  mount({ root }) {
+    const off = [], films = [], red = reduced(), $ = (q) => root.querySelector(q)
+    const phone = innerWidth < 760
+    // ---------------------------------------------------------------- the sheet
+    const hero = $('#hero'), stage = $('.hero__stage'), lines = [...root.querySelectorAll('.hero__h span')], steps = [...root.querySelectorAll('.hero__steps p')], intro = $('.hero__intro'), cue = $('.hero__cue')
+    let zoom = 0, last = null, grow = 0
+    const film = heroFilm($('#heroFilm'), {
+      fit: 'cover', feather: phone ? 0.09 : 0,
+      // smaller than the screen it sits low and right, against the edge; once it fills the screen it is centered
+      focus: (W, H, w, h) => [w < W ? W - w + (1 - grow) * W * 0.05 : (W - w) / 2, h < H ? (phone ? lerp(H * 0.42, (H - h) / 2, grow) : H - h + (1 - grow) * H * 0.02) : (H - h) / 2],
+      scale: (W, H) => (W / H < 1.2 ? clamp((W * 1.3) / (Math.max(W / 16 * 9, H) / 9 * 16), 0.2, 1) * lerp(0.94, 1, grow) : lerp(0.6, 1, grow)),
+      after: (ctx, f) => {
+        if (zoom <= 0) return true
+        // the last frame is the mark seen from 35 degrees above: draw it flat, then walk into it
+        const u = f.box.w * (4 / 7.2) / 128, k = ease(0.0, 0.22, zoom), z = Math.pow(ease(0.24, 1, zoom), 2.2), need = (0.75 * f.W / 2 + f.H / 2) / 12
+        const s = lerp(u, need * 1.04, z), cx = f.box.x + f.box.w / 2, cy = f.box.y + f.box.h / 2
+        const oy = lerp(0, -12 * s, ease(0, 1, z))          // drift to the middle of the center band
+        if (k < 1) { ctx.globalAlpha = 1 - k; const im = last?.naturalWidth ? last : f.frames[f.n - 1]; if (im) ctx.drawImage(im, f.box.x, f.box.y, f.box.w, f.box.h) }
+        ctx.globalAlpha = k; ctx.fillStyle = '#121211'
+        BANDS.forEach((b) => { ctx.beginPath(); b.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](cx + x * s, cy + y * s + oy)); ctx.closePath(); ctx.fill() })
+        return false
       },
-      destroy() { ctx.revert(); cleanups.forEach((f) => f()) },
+    }); films.push(film)
+    if (!phone) { film.leftOnly = true; film.feather = 0.08; last = new Image(); last.src = '/film/hero/end.webp' }
+    const place = (p) => {
+      const play = clamp(p / 0.8); zoom = clamp((p - 0.8) / 0.2)
+      grow = ease(0, 0.17, p); if (!phone) film.feather = grow < 1 ? 0.08 : 0
+      film.f = play * (film.n - 1); film.draw()
+      const out = ease(0.03, 0.2, p)
+      lines.forEach((l, i) => { l.style.transform = `translate3d(${(i ? 1 : -1) * out * (i ? 190 : 118)}%,0,0)` })
+      const o = 1 - ease(0, 0.05, p); intro.style.opacity = cue.style.opacity = o
+      const at = [[0.13, 0.24], [0.27, 0.4], [0.43, 0.6], [0.66, 0.8]]
+      steps.forEach((s, i) => { const [a, b] = at[i], x = ease(a, a + 0.035, p), y = ease(b, b + 0.03, p); s.style.transform = `translate3d(0,${(1 - x) * 105 - y * 105}%,0)`; s.style.visibility = x > 0 && y < 1 ? 'visible' : 'hidden' })
+      hero.dataset.tone = zoom > 0.93 ? 'light' : 'dark'
+    }
+    if (red) { hero.classList.add('is-still'); film.get(film.n - 1).then(() => { film.f = film.n - 1; film.draw() }) } else { place(0); track(hero, place, { scrub: 0.6 }) }
+
+    // ---------------------------------------------------------------- the work: each sheet folds over the last
+    root.querySelectorAll('.panel').forEach((p, i) => {
+      const f = new Pleat(p.querySelector('canvas'), { n: phone ? 2 : 4 }), h = p.querySelector('h2'); films.push(f)
+      if (red) { f.show(`/work/${p.dataset.slug}.webp`); return }
+      f.fold = 1; ScrollTrigger.create({ trigger: p, start: 'top 300%', once: true, onEnter: () => f.show(`/work/${p.dataset.slug}.webp`) })
+      const s = SplitText.create(h, { type: 'chars', mask: 'chars', aria: 'none' }); gsap.set(s.chars, { yPercent: 110 })
+      const tw = gsap.to(s.chars, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.028, paused: true })
+      const slot = p, teeth = phone ? 2 : 4
+      // sticky boxes don't move, so read the position from the slot the panel sits in
+      const y0 = () => { let t = 0; const g = parseFloat(getComputedStyle(slot).marginBottom) + innerHeight; t = root.querySelector('.stack').getBoundingClientRect().top + scrollY + i * g; return t }
+      ScrollTrigger.create({ start: () => y0() - innerHeight, end: () => y0() + innerHeight * 1.6, scrub: 0.4, invalidateOnRefresh: true,
+        onUpdate: (st) => {
+          const k = st.progress * 2.6, a = clamp(1 - k); f.zoom = 1 + clamp(k / 2.6) * 0.07; f.fold = ease(0.06, 1, a); f.dirty = true; f.draw()
+          p.style.clipPath = a > 0.002 ? edge(innerWidth, ease(0, 0.9, a), teeth) : 'none'
+          k > 0.62 ? tw.play() : tw.reverse()
+        } })
+    })
+
+    // ---------------------------------------------------------------- industries: the names scroll, the picture folds between them
+    const ind = $('#industries'), st = $('.ind__stage'), list = $('.ind__list'), as = [...list.querySelectorAll('a')], line = $('.ind__line'), cv = st.querySelector('canvas')
+    const pic = new Pleat(cv, { n: phone ? 2 : 4 }); films.push(pic)
+    let cur = -1, rowH = 1, kick = 0, live = false
+    const src = (i) => `/img/${industries[i].id}.webp`
+    const measure = () => { rowH = as[0].parentElement.offsetHeight }
+    const show = (i) => {
+      if (i === cur) return; const d = industries[i]; if (cur >= 0) kick = 1; cur = i
+      st.style.background = d.bg; st.classList.toggle('on-light', d.tone === 'dark'); ind.dataset.tone = d.tone
+      as.forEach((a, k) => { a.classList.toggle('is-on', k === i); a.classList.toggle('is-near', Math.abs(k - i) === 1) })
+      line.textContent = d.line; list.style.transform = `translate3d(0,${-(i + 0.5) * rowH}px,0)`
+      pic.show(src(i)); if (i + 1 < industries.length) pic.load(src(i + 1)); if (i + 2 < industries.length) pic.load(src(i + 2))
+    }
+    // it folds while you move and lies flat when you stop
+    const tick = () => { if (!live) return; kick *= 0.9; const v = clamp(Math.abs(scroll.vel || 0) / 60, 0, 0.9), t = Math.max(kick, v); const f = pic.fold + (t - pic.fold) * (t > pic.fold ? 0.35 : 0.085); pic.set(f < 0.006 ? 0 : f); pic.draw() }
+    measure(); addEventListener('resize', measure); off.push(() => removeEventListener('resize', measure)); document.fonts?.ready.then(() => { measure(); const c = cur; cur = -1; show(Math.max(0, c)) })
+    show(0)
+    if (!red) {
+      gsap.ticker.add(tick); off.push(() => gsap.ticker.remove(tick))
+      ScrollTrigger.create({ trigger: ind, start: 'top bottom', end: 'bottom top', onToggle: (s) => { live = s.isActive } })
+      track(ind, (p) => show(Math.min(industries.length - 1, Math.floor(p * industries.length))), { scrub: true })
+      st.addEventListener('focusin', (e) => { const i = e.target.dataset?.i; if (i != null) show(+i) })
+    } else { ind.classList.add('is-still'); as.forEach((a) => { a.addEventListener('pointerenter', () => show(+a.dataset.i)); a.addEventListener('focus', () => show(+a.dataset.i)) }) }
+
+    // ---------------------------------------------------------------- what we do: weight follows your position
+    if (!red) {
+      const rows = [...root.querySelectorAll('.do__row')]
+      const w = () => { rows.forEach((r) => { const b = r.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - innerHeight * 0.52) / (innerHeight * 0.42), k = clamp(1 - d); r.firstElementChild.style.fontWeight = [200, 300, 400, 500, 600, 700, 800, 900][Math.round(k * 7)]; r.style.setProperty('--k', k.toFixed(3)) }) }
+      ScrollTrigger.create({ trigger: '.do', start: 'top bottom', end: 'bottom top', onUpdate: w, onRefresh: w })
+    }
+
+    // ---------------------------------------------------------------- the question
+    const form = $('#ask'), input = $('#askIn'), ph = $('#askPh'); let n = 0, timer = 0
+    const type = () => {
+      const t = HARD[n++ % HARD.length]; let k = 0; clearInterval(timer)
+      timer = setInterval(() => { ph.textContent = t.slice(0, ++k); if (k >= t.length) { clearInterval(timer); timer = setTimeout(type, 2200) } }, 38)
+    }
+    if (red) ph.textContent = HARD[0]; else ScrollTrigger.create({ trigger: form, start: 'top bottom', once: true, onEnter: type })
+    const sync = () => { ph.hidden = !!input.value }
+    input.addEventListener('input', sync); off.push(() => { clearInterval(timer); clearTimeout(timer) })
+    form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value.trim(); if (v) try { const d = JSON.parse(sessionStorage.getItem('mm-draft') || '{}'); d.message = v; sessionStorage.setItem('mm-draft', JSON.stringify(d)) } catch (_) {} navigate('/contact') })
+
+    off.push(fit(root)); rise(root); read(root)
+    const ready = film.get(red ? film.n - 1 : 0, true).then(() => { setTimeout(() => film.all(6), 60) })
+    return {
+      ready,
+      intro() {
+        if (red || scrollY > 40) return
+        gsap.from(lines, { yPercent: 118, duration: 1.3, ease: 'expo.out', stagger: 0.1, clearProps: 'transform' })
+        gsap.from('#heroFilm', { yPercent: 26, rotate: 9, scale: 0.86, opacity: 0, duration: 1.7, ease: 'expo.out', delay: 0.12, clearProps: 'transform,opacity' })
+        gsap.from([intro, cue], { opacity: 0, duration: 0.9, delay: 0.7, clearProps: 'opacity' })
+      },
+      destroy() { off.forEach((f) => f()); films.forEach((f) => f.destroy()) },
     }
   },
 }

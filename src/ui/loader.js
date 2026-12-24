@@ -1,17 +1,11 @@
 import gsap from 'gsap'
-import { foldClip } from './folds.js'
-
-/** Cover shown only until the first screen is ready. The mark holds still; the sheet lifts away. */
+import { edge } from './folds.js'
 export function runLoader(ready) {
-  const root = document.getElementById('loader')
-  if (!root) return Promise.resolve()
-  const s = root.firstElementChild
-  foldClip(s)
-  const cap = new Promise((r) => setTimeout(r, 1800))       // never hold the page for slow assets
-  return new Promise((resolve) => {
-    Promise.all([Promise.race([ready, cap]), new Promise((r) => setTimeout(r, 380))]).then(() => {
-      resolve()
-      gsap.to(s, { yPercent: -102, duration: 0.95, ease: 'expo.inOut', onComplete: () => root.remove() })
-    })
-  })
+  const r = document.getElementById('loader'); if (!r) return Promise.resolve()
+  const cap = new Promise((s) => setTimeout(s, 2600))
+  return Promise.race([ready, cap]).then(() => new Promise((s) => {
+    r.style.clipPath = edge(innerWidth, 0, 4, true)
+    gsap.to(r.querySelector('svg'), { opacity: 0, duration: 0.25 })
+    gsap.to(r, { opacity: 0, duration: 0.45, delay: 0.1, ease: 'power2.inOut', onStart: s, onComplete: () => r.remove() })
+  }))
 }

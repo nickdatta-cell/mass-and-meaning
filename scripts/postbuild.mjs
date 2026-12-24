@@ -8,16 +8,16 @@ const dist = path.resolve('dist')
 const tpl = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 const load = async (p) => (await vite.ssrLoadModule(p))
-const { site, work } = await load('/src/data/content.js')
+const { site, work, industries } = await load('/src/data/content.js')
 const { footerHTML } = await load('/src/ui/footer.js')
 const esc = (s) => String(s).replace(/&(?!amp;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 const routes = [
   ['/', '/src/pages/home.js', []], ['/work', '/src/pages/work.js', []],
-  ...work.map((w) => [`/work/${w.slug}`, '/src/pages/work-detail.js', [w.slug], `${w.title}, ${w.client}`, w.summary]),
-  ['/expertise', '/src/pages/services.js', []], ['/sectors', '/src/pages/industries.js', [undefined]],
-  ['/sectors/defense', '/src/pages/industries.js', ['defense'], 'Defense and aerospace'], ['/sectors/technology', '/src/pages/industries.js', ['technology'], 'Technology'], ['/sectors/fintech', '/src/pages/industries.js', ['fintech'], 'Fintech'],
-  ['/studio', '/src/pages/about.js', []], ['/lab', '/src/pages/lab.js', []], ['/contact', '/src/pages/contact.js', []],
+  ...work.map((w) => [`/work/${w.slug}`, '/src/pages/project.js', [w.slug], `${w.title}, ${w.client}`, w.summary]),
+  ['/expertise', '/src/pages/expertise.js', []], ['/industries', '/src/pages/industries.js', []],
+  ...industries.map((d) => [`/industries/${d.id}`, '/src/pages/industry.js', [d.id], d.name, d.line]),
+  ['/studio', '/src/pages/studio.js', []], ['/contact', '/src/pages/contact.js', []],
 ]
 const page = (html, title, desc, route) => {
   const full = title ? `${title}. Mass & Meaning` : 'Mass & Meaning. Giving weight to ideas.'
@@ -38,6 +38,6 @@ await vite.close()
 
 // Closed to search engines until credits, permissions and contact details are confirmed.
 fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
-fs.writeFileSync(path.join(dist, '_redirects'), '/services /expertise 301\n/industries /sectors 301\n/about /studio 301\n')
+fs.writeFileSync(path.join(dist, '_redirects'), '/services /expertise 302\n/about /studio 302\n/lab /studio 302\n')
 fs.writeFileSync(path.join(dist, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n')
 console.log(`postbuild: ${routes.length} pages written`)

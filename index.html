@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="dark" class="booting">
+<html lang="en" data-tone="dark" class="booting">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mass &amp; Meaning. Giving weight to ideas.</title>
-  <meta name="description" content="Mass &amp; Meaning is an independent creative company. We build brands, digital products and films for defense, technology and fintech.">
-  <meta name="theme-color" content="#121211">
+  <meta name="description" content="Mass &amp; Meaning is a global design, creative and consultancy agency based in the US, Europe and Asia.">
+  <meta name="theme-color" content="#FF501E">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -17,42 +17,29 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mass &amp; Meaning">
   <meta property="og:title" content="Mass &amp; Meaning. Giving weight to ideas.">
-  <meta property="og:description" content="Mass &amp; Meaning is an independent creative company. We build brands, digital products and films for defense, technology and fintech.">
+  <meta property="og:description" content="Mass &amp; Meaning is a global design, creative and consultancy agency based in the US, Europe and Asia.">
   <meta property="og:image" content="/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="/og.jpg">
   <meta name="robots" content="noindex, nofollow">
   <script>document.documentElement.classList.add('js')</script>
-  <script>setTimeout(function(){document.documentElement.classList.remove("booting")},20000)</script>
-  <style>html.booting #nav{opacity:0}</style>
+  <script>setTimeout(function(){document.documentElement.classList.remove("booting");var l=document.getElementById("loader");l&&l.remove()},7000)</script>
 </head>
 <body>
   <a class="skip" href="#view">Skip to content</a>
 
-  <canvas id="gl" aria-hidden="true"></canvas>
-  
   <header class="nav" id="nav">
     <a class="nav__logo" href="/" data-link aria-label="Mass &amp; Meaning, home"><svg viewBox="0 0 1074.08 117.01" aria-hidden="true" focusable="false"><path class="lg-mark" d="M0.000 20.565L27.420 0.000L54.839 20.565L82.259 0.000L109.679 20.565L109.679 41.130L82.259 20.565L54.839 41.130L27.420 20.565L0.000 41.130ZM0.000 47.985L27.420 27.420L54.839 47.985L82.259 27.420L109.679 47.985L109.679 68.549L82.259 47.985L54.839 68.549L27.420 47.985L0.000 68.549ZM0.000 75.404L27.420 54.839L54.839 75.404L82.259 54.839L109.679 75.404L109.679 95.969L82.259 75.404L54.839 95.969L27.420 75.404L0.000 95.969Z"/><path class="lg-ink" d="M136.68 93.37L136.68 2.6L154.41 2.6L184.34 25.04L214.26 2.6L232 2.6L232 93.37L210.89 93.37L210.89 28.36L184.34 48.27L157.79 28.36L157.79 93.37ZM283.7 87.43C287.12 93.12 295.08 95.27 306.59 93.37L306.59 78.45C302.67 78.96 301.4 77.95 301.4 74.53L301.4 48.87C301.4 33.83 291.29 25.36 273.21 25.36C257.66 25.36 246.03 33.7 242.87 46.72L262.21 49.63C263.6 44.07 266.64 41.66 272.33 41.66C278.39 41.66 281.56 44.32 281.56 49.75L281.56 50.89L266.64 53.42C249.44 55.95 240.97 63.03 240.97 74.78C240.97 80.6 243.12 85.41 247.42 89.07C251.72 92.74 257.28 94.63 263.98 94.63C272.45 94.63 279.15 92.1 283.7 87.43ZM268.66 79.84C263.73 79.84 260.7 77.44 260.7 73.39C260.7 69.35 263.35 67.07 269.92 66.06L281.56 63.91L281.56 69.48C281.56 75.67 276.12 79.84 268.66 79.84ZM340.09 94.76C349.06 94.76 356.27 92.61 361.96 88.44C367.65 84.27 370.43 78.7 370.43 71.75C370.43 65.05 367.77 60.25 362.21 56.83C358.67 54.81 354.75 53.42 345.02 51.4L337.94 50.01C334.27 49 333.01 47.86 333.01 45.71C333.01 42.68 336.17 40.78 341.1 40.78C347.67 40.78 354.25 43.81 359.3 49L369.42 35.98C363.47 29.53 352.48 25.36 341.22 25.36C332.88 25.36 326.05 27.51 320.75 31.68C315.44 35.85 312.78 41.16 312.78 47.86C312.78 54.3 315.18 58.98 319.86 62.14C323.02 64.17 327.07 65.68 335.54 67.33C339.33 67.96 341.6 68.46 342.36 68.59L344.39 68.97C349.06 70.11 350.58 71.5 350.58 74.15C350.58 77.31 346.79 79.46 340.85 79.46C333.39 79.46 324.79 75.67 319.61 69.98L309.11 83.63C312.02 87.05 316.32 89.7 322.01 91.73C327.7 93.75 333.77 94.76 340.09 94.76ZM403.8 94.76C412.78 94.76 419.98 92.61 425.67 88.44C431.36 84.27 434.14 78.7 434.14 71.75C434.14 65.05 431.49 60.25 425.93 56.83C422.39 54.81 418.47 53.42 408.73 51.4L401.65 50.01C397.99 49 396.72 47.86 396.72 45.71C396.72 42.68 399.88 40.78 404.81 40.78C411.39 40.78 417.96 43.81 423.02 49L433.13 35.98C427.19 29.53 416.19 25.36 404.94 25.36C396.6 25.36 389.77 27.51 384.46 31.68C379.15 35.85 376.5 41.16 376.5 47.86C376.5 54.3 378.9 58.98 383.58 62.14C386.74 64.17 390.78 65.68 399.25 67.33C403.04 67.96 405.32 68.46 406.08 68.59L408.1 68.97C412.78 70.11 414.3 71.5 414.3 74.15C414.3 77.31 410.5 79.46 404.56 79.46C397.1 79.46 388.51 75.67 383.32 69.98L372.83 83.63C375.74 87.05 380.04 89.7 385.72 91.73C391.41 93.75 397.48 94.76 403.8 94.76ZM529.08 43.18C528.2 50.13 526.05 56.58 523.02 62.02L508.1 47.1C515.43 43.43 520.49 39.89 523.39 36.48C526.3 32.94 527.69 28.64 527.69 23.71C527.69 17.14 524.53 10.94 518.97 6.77C513.91 3.23 507.47 1.21 500.26 1.21C492.55 1.21 485.6 3.49 480.16 7.66C474.47 12.21 471.18 18.66 471.18 26.11C471.18 32.56 473.71 38.12 479.91 44.82C467.9 51.52 462.71 59.11 462.71 69.35C462.71 77.06 465.75 83.13 471.69 87.81C477.76 92.48 485.72 94.76 495.46 94.76C505.44 94.76 514.67 92.1 522.64 86.92L529.21 93.37L554.75 93.37L535.91 74.78C542.36 66.57 546.4 56.45 547.79 46.34ZM500.39 15.62C505.57 15.62 509.62 19.41 509.62 24.34C509.62 29.78 507.09 32.56 497.61 36.73C491.66 30.54 490.78 28.26 490.78 24.85C490.78 19.41 494.82 15.62 500.39 15.62ZM483.07 66.95C483.07 62.02 485.34 58.48 490.53 55.44L510.63 75.16C506.58 77.57 502.16 78.7 497.23 78.7C488.76 78.7 483.07 74.03 483.07 66.95ZM582.81 93.37L582.81 2.6L600.55 2.6L630.47 25.04L660.4 2.6L678.13 2.6L678.13 93.37L657.02 93.37L657.02 28.36L630.47 48.27L603.92 28.36L603.92 93.37ZM721.37 94.76C735.4 94.76 747.03 87.43 751.71 75.29L734.77 69.85C732.87 75.54 728.19 78.7 721.62 78.7C713.91 78.7 708.47 73.39 707.08 64.42L752.21 64.42L752.21 59.11C752.21 49.5 749.31 41.16 744.25 35.22C738.56 28.77 730.6 25.36 720.99 25.36C711.51 25.36 703.04 28.9 696.97 35.47C690.9 41.92 687.61 50.51 687.61 59.99C687.61 69.98 690.77 78.83 696.71 85.02C702.91 91.22 711.38 94.76 721.37 94.76ZM720.73 41.03C727.69 41.03 732.11 45.46 732.24 52.03L707.71 52.03C709.74 44.95 714.29 41.03 720.73 41.03ZM800.13 87.43C803.54 93.12 811.5 95.27 823.01 93.37L823.01 78.45C819.09 78.96 817.82 77.95 817.82 74.53L817.82 48.87C817.82 33.83 807.71 25.36 789.63 25.36C774.08 25.36 762.45 33.7 759.29 46.72L778.63 49.63C780.02 44.07 783.06 41.66 788.75 41.66C794.82 41.66 797.98 44.32 797.98 49.75L797.98 50.89L783.06 53.42C765.87 55.95 757.4 63.03 757.4 74.78C757.4 80.6 759.54 85.41 763.84 89.07C768.14 92.74 773.7 94.63 780.4 94.63C788.87 94.63 795.57 92.1 800.13 87.43ZM785.08 79.84C780.15 79.84 777.12 77.44 777.12 73.39C777.12 69.35 779.77 67.07 786.35 66.06L797.98 63.91L797.98 69.48C797.98 75.67 792.54 79.84 785.08 79.84ZM851.58 93.37L851.58 55.32C851.58 48.24 856.13 43.56 862.58 43.56C868.65 43.56 871.93 47.73 871.93 55.19L871.93 93.37L892.16 93.37L892.16 49.38C892.16 34.71 883.44 25.36 869.91 25.36C862.45 25.36 856 28.39 851.58 33.45L851.58 26.75L831.35 26.75L831.35 93.37ZM924.9 19.92L924.9 2.6L904.3 2.6L904.3 19.92ZM904.42 26.75L904.42 93.37L924.65 93.37L924.65 26.75ZM957.52 93.37L957.52 55.32C957.52 48.24 962.07 43.56 968.52 43.56C974.58 43.56 977.87 47.73 977.87 55.19L977.87 93.37L998.1 93.37L998.1 49.38C998.1 34.71 989.38 25.36 975.85 25.36C968.39 25.36 961.94 28.39 957.52 33.45L957.52 26.75L937.29 26.75L937.29 93.37ZM1074.08 26.75L1053.72 26.75L1053.72 33.32C1050.31 28.64 1043.23 25.36 1035.77 25.36C1027.05 25.36 1019.46 28.77 1014.28 35.34C1009.73 41.28 1007.07 49.38 1007.07 58.35C1007.07 67.33 1009.73 75.42 1014.28 81.36C1019.46 87.81 1027.05 91.22 1035.77 91.22C1043.36 91.22 1050.31 88.06 1053.72 83.38L1053.72 87.68C1053.72 96.78 1048.79 101.71 1039.69 101.71C1033.12 101.71 1028.19 98.3 1026.54 92.61L1007.33 97.16C1010.87 109.93 1022.24 117.01 1039.06 117.01C1049.8 117.01 1058.4 114.23 1064.6 108.54C1070.92 102.98 1074.08 95.27 1074.08 85.41ZM1053.98 59.36C1053.98 68.59 1048.92 74.53 1040.95 74.53C1032.74 74.53 1027.68 68.34 1027.68 58.22C1027.68 48.11 1032.48 42.04 1040.95 42.04C1048.92 42.04 1053.98 47.86 1053.98 57.34Z"/></svg></a>
-    <nav class="nav__links" aria-label="Primary">
-      <a href="/work" data-link>Work</a>
-      <a href="/expertise" data-link>Expertise</a>
-      <a href="/sectors" data-link>Sectors</a>
-      <a href="/studio" data-link>Studio</a>
-    </nav>
-    <a class="nav__cta" href="/contact" data-link data-magnetic><span>Start a project</span></a>
-    <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    <nav class="nav__links" aria-label="Primary"><a href="/work" data-link>Work</a><a href="/expertise" data-link>Expertise</a><a href="/industries" data-link>Industries</a><a href="/studio" data-link>Studio</a><a href="/contact" data-link>Contact</a></nav>
+    <button type="button" class="nav__burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
   </header>
-
-  <div class="menu" id="menu" aria-hidden="true">
-    <nav class="menu__links" aria-label="Mobile"><a href="/" data-link><span>Home</span></a><a href="/work" data-link><span>Work</span></a><a href="/expertise" data-link><span>Expertise</span></a><a href="/sectors" data-link><span>Sectors</span></a><a href="/studio" data-link><span>Studio</span></a><a href="/contact" data-link><span>Contact</span></a></nav>
-    <div class="menu__foot" id="menuFoot"></div>
-  </div>
+  <div class="menu" id="menu"><nav aria-label="Menu"><a href="/work" data-link><span>Work</span></a><a href="/expertise" data-link><span>Expertise</span></a><a href="/industries" data-link><span>Industries</span></a><a href="/studio" data-link><span>Studio</span></a><a href="/contact" data-link><span>Contact</span></a></nav></div>
 
   <main id="view" tabindex="-1"></main>
 
-  <div class="curtain" id="curtain" aria-hidden="true"><div class="curtain__in"><span class="curtain__label"></span></div></div>
+  <div class="curtain" id="curtain" aria-hidden="true"><i></i><i></i><i></i><div><svg viewBox="0 0 128 112" aria-hidden="true"><path class="f1" d="M0 24L32 0L64 24L96 0L128 24L128 48L96 24L64 48L32 24L0 48Z"/><path class="f2" d="M0 56L32 32L64 56L96 32L128 56L128 80L96 56L64 80L32 56L0 80Z"/><path class="f3" d="M0 88L32 64L64 88L96 64L128 88L128 112L96 88L64 112L32 88L0 112Z"/></svg></div></div>
 
-  <div class="loader" id="loader" aria-hidden="true"><div class="loader__in"><svg viewBox="0 0 128 112" aria-hidden="true"><path class="f1" d="M0 24L32 0L64 24L96 0L128 24L128 48L96 24L64 48L32 24L0 48Z"/><path class="f2" d="M0 56L32 32L64 56L96 32L128 56L128 80L96 56L64 80L32 56L0 80Z"/><path class="f3" d="M0 88L32 64L64 88L96 64L128 88L128 112L96 88L64 112L32 88L0 112Z"/></svg></div></div>
+  <div class="loader" id="loader" aria-hidden="true"><svg viewBox="0 0 128 112" aria-hidden="true"><path class="f1" d="M0 24L32 0L64 24L96 0L128 24L128 48L96 24L64 48L32 24L0 48Z"/><path class="f2" d="M0 56L32 32L64 56L96 32L128 56L128 80L96 56L64 80L32 56L0 80Z"/><path class="f3" d="M0 88L32 64L64 88L96 64L128 88L128 112L96 88L64 112L32 88L0 112Z"/></svg></div>
 
   <noscript><style>.loader{display:none}</style></noscript>
   <script type="module" src="/src/main.js"></script>

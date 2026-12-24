@@ -1,33 +1,20 @@
-/* Three sectors with equal standing. `models` picks the 3D objects (src/gl/models.js). */
+// Sixteen industries, one picture each in public/img/<id>.webp. bg is taken from the picture's own edge, so keep them together.
+const DARK = ['defense', 'automotive', 'technology', 'manufacturing', 'healthcare', 'fashion', 'travel', 'impact']
 export const industries = [
-  {
-    id: 'defense', name: 'Defense and aerospace', short: 'Defense',
-    models: [['fighter', 'Aircraft'], ['heli', 'Rotorcraft'], ['satellite', 'Satellite'], ['ship', 'Ship'], ['tank', 'Vehicle'], ['dish', 'Ground station'], ['missile', 'Munition']],
-    line: 'What does the engineer need to see?',
-    problem: 'A commercial director has a major event coming up. An engineering lead wants accuracy. A communications lead needs to know what can appear in public. The work has to hold together across a stand, a film without sound, a website and a document someone forwards internally.',
-    first: 'We take one approved example and show it at two scales. We name the person who reviews technical copy before the first design round.',
-    audiences: ['Buyers and program teams', 'Engineers', 'Recruits', 'Press and policy'],
-    build: ['Identity and trade show stands', 'Product film and technical visualization', 'Documents built to be forwarded', 'A review path for every claim'],
-    watch: 'Unapproved detail in a shared file', work: 'm-pact',
-  },
-  {
-    id: 'technology', name: 'Technology', short: 'Technology',
-    models: [['drone', 'Drone'], ['chip', 'Processor'], ['phone', 'Interface'], ['turbine', 'Energy']],
-    line: 'Show us the part that makes people lean in.',
-    problem: 'A founder can give a compelling demo, yet the homepage reads like everyone else\u2019s. A product team has added ten features and lost the thread of its first-use experience. A launch story has to hold up when a buyer opens the product.',
-    first: 'We ask for the demo and watch for the moment a person gets a useful result. Then we design the path from the opening claim to that moment.',
-    audiences: ['First-time users', 'Enterprise buyers', 'Investors', 'New hires'],
-    build: ['Positioning and naming', 'Websites and launch campaigns', 'Product UI and first-use flows', 'Demo films'],
-    watch: 'A headline any competitor could use', work: '',
-  },
-  {
-    id: 'fintech', name: 'Fintech', short: 'Fintech',
-    models: [['card', 'Payment cards'], ['phone', 'Banking app'], ['dome', 'Institution']],
-    line: 'It says sent. Has the money arrived yet?',
-    problem: 'A payer sees \u201cSent.\u201d Does that mean the instruction was received, the funds have left or the recipient has been paid? Product, brand, operations and compliance each need the answer to survive scrutiny.',
-    first: 'We map the actual states with your product team. Then we design the words, the hierarchy and the next action around each one.',
-    audiences: ['Payers and recipients', 'Operations', 'Compliance', 'Investors'],
-    build: ['Brand identity in a crowded category', 'Payment and account flows', 'Plain language for every state', 'Reporting and investor material'],
-    watch: 'A status nobody can explain', work: '',
-  },
-]
+  { id: 'defense', name: 'Defense & Aerospace', bg: '#121211', line: 'Show what it does without showing what you can\u2019t.', body: 'The buyer, the operator and the public each need a different version of the same truth. We agree what can be disclosed first, then make that part impossible to misread.', make: ['Brand and launch', 'Trade show stands', 'Technical 3D and film', 'Proposal design'], work: ['m-pact', 'artemis'] },
+  { id: 'automotive', name: 'Automotive', bg: '#0E0E0E', line: 'The best feature is often the one nobody notices.', body: 'Software, range and safety are hard to photograph. We find the moment a driver feels the difference and build the film, the interface or the campaign around it.', make: ['Launch films', 'In-car interfaces', 'Configurators', 'Dealer material'], work: [] },
+  { id: 'technology', name: 'Tech, Media & Telecoms', bg: '#000000', line: 'If the demo needs a presenter, it isn\u2019t finished.', body: 'Most technology is introduced by the people who built it, in the order they built it. We start with what a person can now do, then work back to how.', make: ['Product design', 'Brand identity', 'Websites', 'Explainer films'], work: ['weapon-hunter'] },
+  { id: 'finance', name: 'Banking, Finance & Insurance', bg: '#CFCED0', line: 'Nobody reads the terms. Design for that.', body: 'People want to know where their money is and what happens next. We design the screen, the letter and the brand so the answer is there before the question.', make: ['Product UI', 'Service journeys', 'Brand identity', 'Customer letters people read'], work: [] },
+  { id: 'manufacturing', name: 'Manufacturing', bg: '#121211', line: 'Your factory is the best ad you haven\u2019t made.', body: 'Tolerances and lead times sound dry until you see the part being made. We put the process in front of the people who decide.', make: ['Factory films', 'Product 3D', 'Websites and catalogs', 'Sales tools'], work: ['m-pact'] },
+  { id: 'energy', name: 'Energy & Utilities', bg: '#E4E3E5', line: 'People notice the power when it goes out.', body: 'Grids, storage and tariffs shape daily life and rarely get explained well. We make long-term plans easy to picture and bills easy to follow.', make: ['Public campaigns', 'Data visualization', 'Customer apps', 'Reports'], work: ['cop28'] },
+  { id: 'healthcare', name: 'Healthcare', bg: '#000000', line: 'Clear is kind.', body: 'A patient may read your words on the hardest day of their year. We write and design for that person first, and for the clinician who has forty seconds.', make: ['Patient information', 'Product and app design', 'Brand identity', 'Animation'], work: [] },
+  { id: 'food', name: 'Food & Agriculture', bg: '#FDFEFE', line: 'It started in a field. Say so.', body: 'Growers have the story and shoppers have three seconds at the shelf. We connect the two without the usual pictures of sunrise.', make: ['Packaging', 'Origin films', 'Brand identity', 'Retail campaigns'], work: [] },
+  { id: 'cpg', name: 'Consumer Goods', bg: '#FD5702', line: 'Three seconds, one shelf, forty rivals.', body: 'Packaging is the smallest billboard you will ever buy. We test it at arm\u2019s length, at thumbnail size and in a bad store before anyone calls it done.', make: ['Packaging systems', 'Brand identity', 'Campaigns', 'E-commerce assets'], work: [] },
+  { id: 'retail', name: 'Retail & Commerce', bg: '#D4D4D3', line: 'Make the last step the easy one.', body: 'Window, website, basket, bag. We look for the point where people hesitate and design that first.', make: ['Online stores', 'Campaigns', 'Store design', 'Loyalty'], work: ['samba'] },
+  { id: 'fashion', name: 'Fashion', bg: '#010002', line: 'Everyone has seen the lookbook.', body: 'A collection needs an idea people can repeat, not another walk past a concrete wall. We shape the idea, then the film, the site and the show.', make: ['Art direction', 'Campaign films', 'Web experiences', 'Launches'], work: ['samba'] },
+  { id: 'travel', name: 'Travel', bg: '#121211', line: 'Sell the first ten minutes there.', body: 'A list of features never moved anyone. We put people in the place, then get the booking out of their way.', make: ['Destination brands', 'Booking journeys', 'Campaigns', 'Signage'], work: [] },
+  { id: 'arts', name: 'Arts & Culture', bg: '#FD4E00', line: 'One image, before anyone buys a ticket.', body: 'A film, a show or a museum gets one chance at a poster. We look for the picture that carries the story and leaves the door open.', make: ['Key art', 'Titles and trailers', 'Exhibition identity', 'Websites'], work: ['dunkirk', 'weapon-hunter'] },
+  { id: 'family', name: 'Family & Kids', bg: '#E0DBD9', line: 'Made for children, chosen by adults.', body: 'You have two audiences and one of them can\u2019t read yet. We design for small hands and tired parents at the same time.', make: ['Characters and worlds', 'Apps and games', 'Packaging', 'Learning material'], work: [] },
+  { id: 'public', name: 'Public Service & Education', bg: '#D9D9D9', line: 'It belongs to everyone, so everyone has to get it.', body: 'Policy and learning material often speaks to the people who wrote it. We rewrite, restructure and test it with the people who need it.', make: ['Information design', 'Accessible websites', 'Campaigns', 'Learning tools'], work: ['cop28', 'boyd-institute'] },
+  { id: 'impact', name: 'Impact', bg: '#0A0A09', line: 'Good intentions still need a good story.', body: 'Donors ask where it goes, partners ask what it changes. We show both, with evidence people can check.', make: ['Campaigns', 'Impact reports', 'Brand identity', 'Films'], work: ['cop28'] },
+].map((d) => ({ ...d, tone: DARK.includes(d.id) ? 'light' : 'dark' }))

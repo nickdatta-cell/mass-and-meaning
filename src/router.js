@@ -3,35 +3,26 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { scrollToTop, scrollToEl, stopScroll, startScroll } from './scroll.js'
 import { curtainOut, curtainIn } from './ui/transition.js'
 import { setActiveNav } from './ui/nav.js'
-import { clearPlanes, removeRidge } from './gl/index.js'
 import { footerHTML, mountFooter } from './ui/footer.js'
-import { tidyText } from './ui/fx.js'
-import { work, site } from './data/content.js'
+import { tidyText, navTone } from './ui/fx.js'
+import { work, site, industries } from './data/content.js'
 
-const THEME_COLORS = { dark: '#121211', ember: '#3D1008', bone: '#E9EAE6', signal: '#FF501E', deep: '#121211', steel: '#1D1D1B' }
-const MOVED = { '/services': '/expertise', '/industries': '/sectors', '/about': '/studio' }
-export function setTheme(t) {
-  const r = document.documentElement
-  if (r.dataset.theme === t) return
-  r.dataset.theme = t
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[t] || '#121211')
-}
-
+const MOVED = { '/services': '/expertise', '/about': '/studio', '/lab': '/studio', '/sectors': '/industries', '/sectors/defense': '/industries/defense', '/sectors/technology': '/industries/technology', '/sectors/fintech': '/industries/finance' }
 const routes = [
-  { re: /^\/$/, load: () => import('./pages/home.js'), label: 'Home' },
-  { re: /^\/work$/, load: () => import('./pages/work.js'), label: 'Work' },
-  { re: /^\/work\/([\w-]+)$/, load: () => import('./pages/work-detail.js'), label: (m) => work.find((w) => w.slug === m[1])?.title || 'Work' },
-  { re: /^\/expertise$/, load: () => import('./pages/services.js'), label: 'Expertise' },
-  { re: /^\/sectors(?:\/(defense|technology|fintech))?$/, load: () => import('./pages/industries.js'), label: 'Sectors' },
-  { re: /^\/studio$/, load: () => import('./pages/about.js'), label: 'Studio' },
-  { re: /^\/lab$/, load: () => import('./pages/lab.js'), label: 'Lab' },
-  { re: /^\/contact$/, load: () => import('./pages/contact.js'), label: 'Contact' },
+  { re: /^\/$/, load: () => import('./pages/home.js') },
+  { re: /^\/work$/, load: () => import('./pages/work.js') },
+  { re: /^\/work\/([\w-]+)$/, load: () => import('./pages/project.js'), meta: (m) => { const w = work.find((x) => x.slug === m[1]); return w && { title: `${w.title}, ${w.client}`, description: w.summary } } },
+  { re: /^\/expertise$/, load: () => import('./pages/expertise.js') },
+  { re: /^\/industries$/, load: () => import('./pages/industries.js') },
+  { re: /^\/industries\/([\w-]+)$/, load: () => import('./pages/industry.js'), meta: (m) => { const d = industries.find((x) => x.id === m[1]); return d && { title: d.name, description: d.line } } },
+  { re: /^\/studio$/, load: () => import('./pages/studio.js') },
+  { re: /^\/contact$/, load: () => import('./pages/contact.js') },
 ]
-const notFound = { load: () => import('./pages/notfound.js'), label: '404' }
+const notFound = { load: () => import('./pages/notfound.js') }
 
 const HASH = import.meta.env.VITE_HASH === '1'   // offline build: #/route addressing so it runs from file://
 const getPath = () => (HASH ? (location.hash.startsWith('#/') ? location.hash.slice(1) : '/') : location.pathname)
-let current = null, busy = false, currentPath = null
+let toneOff = () => {}, current = null, busy = false, currentPath = null
 // Pages change height as content opens/loads. Keep ScrollTrigger honest, without refresh loops.
 let roTimer = 0, lastH = 0, refreshing = false, ro = null
 ScrollTrigger.addEventListener('refreshInit', () => { refreshing = true })
@@ -65,7 +56,7 @@ async function teardown() {
   try { current.api?.destroy?.() } catch (e) { console.warn(e) }
   current.footerOff?.()
   ScrollTrigger.getAll().forEach((t) => t.kill())
-  clearPlanes(); removeRidge()
+  toneOff(); toneOff = () => {}
   current = null
 }
 
@@ -75,10 +66,9 @@ export async function navigate(url, { push = true, initial = false } = {}) {
   if (!initial && path === currentPath) { scrollToEl(document.body, { offset: 0 }); return null }
   busy = true
   const { r, m } = match(path)
-  const label = typeof r.label === 'function' ? r.label(m) : r.label
   const modPromise = r.load()
 
-  if (!initial) { stopScroll(); await curtainOut(label).then() }
+  if (!initial) { stopScroll(); await curtainOut().then() }
   const mod = (await modPromise).default
   await teardown()
 
@@ -87,13 +77,14 @@ export async function navigate(url, { push = true, initial = false } = {}) {
   if (!initial) v.focus({ preventScroll: true })
   v.innerHTML = `<div data-page>${mod.render({ params: m.slice(1), path })}</div>${footerHTML()}`
   tidyText(v)
-  setMeta(mod, path)
+  setMeta(r.meta?.(m) || mod, path)
   setActiveNav(path)
   if (push) history.pushState({}, '', (HASH ? '#' + path : path) + (search ? '?' + search : ''))
   else if (path !== norm(url) && !HASH) history.replaceState({}, '', path)
   currentPath = path
 
-  const api = await mod.mount({ root: v, params: m.slice(1), path, setTheme, first: initial })
+  const api = await mod.mount({ root: v, params: m.slice(1), path, first: initial })
+  toneOff = navTone()
   const footerOff = mountFooter(v)
   current = { api, footerOff }
   watchHeight()

@@ -1,40 +1,46 @@
 # Mass & Meaning website
 
-The site for Mass & Meaning, a global design, creative and consultancy agency based in the US, Europe and Asia.
+A global design, creative and consultancy agency. US, Europe and Asia.
+
+Live: https://mass-and-meaning.vercel.app. Every push to `main` goes live.
+
+## The idea
+The logo is three pleated sheets seen from 35 degrees above. The homepage opens on one sheet of paper. Scrolling cuts it twice, folds it into three, turns it to steel and brings the camera round until it is the logo. Then you pass through it. Everything else on the site is made from the same folded material.
 
 ## Run it
 ```
 npm install
-npm run build      # writes dist/, one HTML file per page with its real content
-npm run preview    # http://127.0.0.1:4173
-npm run dev        # live editing, without the prerender step
+npm run dev
+npm run build     # writes dist/, one HTML file per page with its real content
+npm run preview
 ```
-Every push to `main` goes live at https://mass-and-meaning.vercel.app. Vercel runs `npm run build` and serves `dist/` (see `vercel.json`).
 
 ## Where things are
 | What | Where |
 | --- | --- |
-| All copy, projects, expertise, story | `src/data/content.js` |
-| The three sectors and their 3D objects | `src/data/industries.js` |
-| Brand colors and type | `src/styles/base.css` (tokens), `src/styles/brand.css` (brand layer, loaded last) |
-| Söhne web fonts | `public/fonts/` |
-| Logo artwork from the brand kit | `src/ui/marks.js`, `public/favicon.svg` |
-| Hero lines that settle into folds | `src/gl/ridge.js` |
-| The held mark, its ten scenes and the mosaic | `src/ui/reel.js` |
-| Drawing to object sequence | `src/gl/build.js`, objects in `src/gl/models.js` |
-| Pages | `src/pages/` |
+| Projects, expertise, story, client names | `src/data/content.js` |
+| The 16 industries | `src/data/industries.js` |
+| Film player: plays frames by scroll or pointer | `src/ui/film.js` |
+| Homepage sequence | `src/pages/home.js` |
+| The held mark and the mosaic (Studio page) | `src/ui/reel.js` |
+| All styling | `src/styles/site.css` |
+| Rendered frames | `public/film/` |
+| Blender scenes that made them | `render/` (Blender as a Python module, `bpy` 5.3) |
 
-## Brand rules in the code
-- Ember leads. White on Ember only for the logo and large headlines. Small text on Ember is Ink.
-- Söhne throughout. Söhne Mono sets labels and measurements. Söhne Breit is for a few very large words. The full rise from 200 to 900 belongs to one statement, the hero.
-- Photographs are black and white. Ember is the only color on them.
-- Folds and gaps stay 3 to 1. Diagonals rise 3 for a run of 4.
+## Films
+`public/film/hero` has 96 frames with a transparent ground, `hero-m` has 48 for phones. Project pictures are `public/work/<project>.webp` (2000 px wide) with a small `-s` version. Industry pictures are `public/img/<industry>.webp`, generated studies in the brand palette.
+
+## The folding pictures
+`src/ui/pleat.js` draws a picture on a pleated sheet, 3 up for 4 across. It folds while the page moves and lies flat when it stops.
+
+## Type and color
+Söhne for everything people read. Söhne Mono for labels and measurements. Söhne Breit for the place names on Studio and the mosaic. Ember #FF501E, Ink #121211, Ash #E9EAE6, Oxide #3D1008, Alloy #BDBEB8.
 
 ## Before launch
 - Confirm the Söhne licence covers web use.
-- Replace the project illustrations in `public/work/` with approved stills, then set `still: true` on the project.
-- Confirm credits, contributors and permission for every project, name and logo.
-- Set `VITE_FORM_ENDPOINT` in Vercel so the contact form reaches an inbox. Until then it says nothing was sent.
+- M-PACT: the picture in use is the MACH advertisement for the same client. Confirm the product name.
+- Confirm credits and permission for every project and client name.
+- Set `VITE_FORM_ENDPOINT` in Vercel so the contact form reaches an inbox.
 - Fill in domain, email and social links in `src/data/content.js`.
+- Confirm the three ways to start (scope, length, price).
 - Remove the noindex settings in `vercel.json`, `index.html` and `scripts/postbuild.mjs`.
-- Replace or keep labeling the generated photographs and film.

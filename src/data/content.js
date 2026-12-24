@@ -11,60 +11,58 @@ export const site = {
   instagram: '',
   // Paste a form endpoint (Formspree, Getform or your own) to receive messages.
   formEndpoint: import.meta.env?.VITE_FORM_ENDPOINT || '',
-  intro: 'Mass & Meaning is a global design, creative and consultancy agency based in the US, Europe and Asia. We build brands, digital products and films for defense, technology and fintech.',
+  intro: 'Mass & Meaning is a global design, creative and consultancy agency based in the US, Europe and Asia. We take things that are hard to explain and make them easy to see, hold and remember.',
   short: 'A global design, creative and consultancy agency. US, Europe and Asia.',
 }
 
 export const nav = [
   { href: '/work', label: 'Work' },
   { href: '/expertise', label: 'Expertise' },
-  { href: '/sectors', label: 'Sectors' },
+  { href: '/industries', label: 'Industries' },
   { href: '/studio', label: 'Studio' },
 ]
 
 /* ---------------- WORK ----------------
-   Every entry is earlier work by people on the team. `cover` is an illustration
-   standing in for approved stills: replace the file and set still: true.
+   Every entry is earlier work by people on the team. Pictures are in public/work/<slug>.webp.
    CONFIRM credits, permissions and exact roles before launch.          */
 export const work = [
   {
     slug: 'artemis', title: 'Artemis', line: 'For All Humanity', client: 'NASA', sector: 'Defense and aerospace',
-    tags: ['Campaign', 'Outdoor', 'Web'], cover: '/work/artemis.webp',
+    tags: ['Campaign', 'Outdoor', 'Web'], 
     summary: 'A campaign about returning to the Moon had to reach people passing a billboard and people who had come looking for more. \u201cFor All Humanity\u201d connected the outdoor work and the web experience.',
   },
   {
     slug: 'm-pact', title: 'M\u2011PACT', line: 'One identity, read from across the floor and across a desk', client: 'Ultra Defense Corp', sector: 'Defense and aerospace',
-    tags: ['Brand', 'Product imagery', 'Launch'], cover: '/work/mpact.webp',
+    tags: ['Brand', 'Product imagery', 'Launch'], 
     summary: 'The brief put the identity in two very different places: on the floor at SHOT Show and on a procurement officer\u2019s desk. The brand and launch imagery had to work at a glance and reward a closer look.',
     two: true,
   },
   {
     slug: 'cop28', title: 'Pathway to COP28', line: 'Three visitors, three different questions', client: 'COP28 UAE', sector: 'Institutions',
-    tags: ['Web', 'Information design'], cover: '/work/cop28.webp',
+    tags: ['Web', 'Information design'], 
     summary: 'A delegate, a journalist and a member of the public arrive at the same summit website with different questions. The design challenge was to give each of them a way into the information.',
   },
   {
     slug: 'samba', title: 'Samba', line: 'Now it\u2019s your turn', client: 'adidas', sector: 'Culture and consumer',
-    tags: ['Web experience'], cover: '/work/samba.webp',
+    tags: ['Web experience'], 
     summary: 'An instantly recognizable shoe gave people a starting point for telling a story of their own. The Samba web experience invited visitors to take part.',
   },
   {
     slug: 'dunkirk', title: 'Dunkirk', line: 'How much of a story can one image carry?', client: 'Feature film', sector: 'Film and broadcast',
-    tags: ['Key art', 'Campaign'], cover: '/work/dunkirk.webp',
-    summary: 'How much of a story can a single image carry? The key art and campaign imagery for Dunkirk take on the scale of a historical event within the limits of a film poster.',
+    tags: ['Key art', 'Campaign'], 
+    summary: 'The key art and campaign imagery for Dunkirk take on the scale of a historical event within the limits of a film poster.',
   },
   {
     slug: 'weapon-hunter', title: 'The Weapon Hunter', line: 'An invitation to a hands-on history series', client: 'Smithsonian Channel', sector: 'Film and broadcast',
-    tags: ['Key art', 'Broadcast'], cover: '/work/weapon-hunter.webp',
+    tags: ['Key art', 'Broadcast'], 
     summary: 'A hands-on military history series needed an invitation for a broad television audience. The series identity and key art gave viewers a way into the subject before the first episode began.',
   },
   {
     slug: 'boyd-institute', title: 'Boyd Institute', line: 'Big ideas on the smallest screen', client: 'The Boyd Institute', sector: 'Institutions',
-    tags: ['Brand', 'Web'], cover: '/work/boyd.webp',
+    tags: ['Brand', 'Web'], 
     summary: 'An identity and a mobile-first website brought a strategy institute\u2019s ideas to a policy audience. The smallest screen gave the team a useful test of how the identity would carry a substantial argument.',
   },
 ]
-export const sectors = ['All', 'Defense and aerospace', 'Institutions', 'Film and broadcast', 'Culture and consumer']
 
 /* ---------------- EXPERTISE ---------------- */
 export const services = [
@@ -144,20 +142,3 @@ export const story = [
 ]
 /* Names from the team\u2019s earlier work. CONFIRM permission for each name and logo. */
 export const roster = ['NASA', 'Microsoft', 'Nike', 'United Nations', 'adidas', 'Cisco', 'Mercedes-Benz', 'American Airlines', 'NBA', 'LinkedIn', 'Hyundai', 'Land Rover', 'Workday', 'CBS', 'Warner Bros.', 'McDonald\u2019s', 'PepsiCo']
-
-/* ---------------- LAB: noise lexicon ---------------- */
-export const buzz = [
-  'innovative', 'innovation', 'cutting-edge', 'cutting edge', 'next-generation', 'next generation', 'next-gen', 'state-of-the-art', 'world-class',
-  'best-in-class', 'solutions', 'mission-critical', 'mission critical', 'mission-ready', 'mission-focused', 'mission partner', 'trusted', 'leading', 'leader', 'robust', 'scalable', 'seamless', 'end-to-end', 'holistic', 'synergy', 'synergies', 'leverage', 'leveraging', 'empower',
-  'empowering', 'enable', 'enabling', 'transform', 'transformative', 'transformation', 'agile', 'resilient', 'resilience', 'readiness', 'at the edge',
-  'tip of the spear', 'force multiplier', 'full-spectrum', 'full spectrum', 'ecosystem', 'paradigm', 'disruptive', 'game-changing', 'game changing',
-  'turnkey', 'dedicated', 'committed', 'passionate', 'excellence', 'comprehensive', 'delivering', 'delivers', 'warfighter', 'optimize', 'optimise', 'streamline', 'industry-leading', 'forward-leaning', 'sophisticated', 'unparalleled', 'unmatched', 'premier', 'proven', 'synergize', 'operational excellence', 'value-added', 'visionary',
-  // consumer and general-brand clichés (the test is for every sector, not only defense)
-  'premium', 'crafted', 'passion', 'authentic', 'iconic', 'refreshing', 'curated', 'elevate', 'elevated', 'inspiring', 'unforgettable', 'lifestyle', 'consumer-centric', 'modern consumer', 'bringing people together', 'moments of joy', 'something bigger', 'world-class'
-]
-
-export const labSamples = [
-  { label: 'Typical prime', text: 'We are a trusted mission partner delivering innovative, next-generation solutions at the edge. Our dedicated team leverages cutting-edge capabilities to empower the warfighter with resilient, mission-critical technology.' },
-  { label: 'Typical startup', text: 'We are transforming defense with a scalable, AI-powered platform that enables seamless, end-to-end autonomy. Our disruptive approach empowers operators to move faster than ever.' },
-  { label: 'Specific', text: 'We build the sonar that lets a 60-person crew hear a submarine at forty kilometers. It has run on twelve ships since 2021. Our factory in Duluth ships one unit every nine days.' },
-]

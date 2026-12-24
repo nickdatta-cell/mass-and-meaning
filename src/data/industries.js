@@ -19,10 +19,10 @@ const MORE = {
   public: [0.58, 'An open book as large as a building with an orange ribbon, people walking on its pages', ['United Nations']],
   impact: [0.65, 'A seedling as tall as a tower breaks through a concrete floor, one of its leaves orange', ['United Nations']],
 }
-// four 3D objects per industry, in the order of `make`; they live together in /cms/in-<id>.glb
+// four 3D objects per industry, in the order of `make`; they live together in /cms/in-<id>.glb (packed as things.tar in Sanity)
 const THINGS = {
   defense: 'helmet radar engine radio', automotive: 'car steering seat key', technology: 'headphones robot satdish camera', finance: 'terminal safe bars letter', manufacturing: 'robotarm gearbox drill hardhat', energy: 'turbine pylon charger solar',
-  healthcare: 'stethoscope bed pillbottle heart', food: 'carton tractor jar crate', cpg: 'spray can perfume parcel', retail: 'cart gift mannequin register', fashion: 'heel glasses bag sewing', travel: 'van plane backpack compass',
+  healthcare: 'stethoscope bed pillbottle heart', food: 'carton tractor jar corn', cpg: 'spray can perfume parcel', retail: 'cart gift mannequin register', fashion: 'heel glasses bag sewing', travel: 'van plane backpack compass',
   arts: 'mask projector bust piano', family: 'bear joystick train horse', public: 'globe bus megaphone microscope', impact: 'bee pump plant lighthouse',
 }
 export const industries = [

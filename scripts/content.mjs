@@ -7,7 +7,7 @@ const q = `{
   "projects": *[_type == "project" && hidden != true && defined(slug.current) && defined(cover.asset)] | order(coalesce(date, "1900-01-01") desc, title asc) { title, "slug": slug.current, client, line, summary, tags, sector, "cover": cover.asset->url, "w": cover.asset->metadata.dimensions.width, "h": cover.asset->metadata.dimensions.height, "crop": cover.crop, "spot": cover.hotspot, "gallery": gallery[defined(asset)]{ "url": asset->url, alt } },
   "featured": *[_type == "homepage"][0].highlighted[]->slug.current,
   "clients": *[_type == "client"] | order(coalesce(order, 999) asc, title asc) { title, "logo": logo.asset->url },
-  "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png","bg-glass.png","bg-glass-tall.png","bg-city.png","bg-city-tall.png","bg-steel.png","bg-steel-tall.png"]] { "name": originalFilename, url },
+  "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png"]] { "name": originalFilename, url },
   "settings": *[_type == "settings"][0] { email, linkedin, instagram }
 }`
 const save = async (url, name) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); fs.writeFileSync(path.join(dir, name), Buffer.from(await r.arrayBuffer())); return `/cms/${name}` }

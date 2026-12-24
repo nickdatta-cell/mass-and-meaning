@@ -48,6 +48,7 @@ Söhne for everything people read. Söhne Mono for labels and measurements. Söh
 ## The world (homepage)
 The logo is a place. Three folded walls, exactly the mark seen from 35 degrees above; the two cuts are canyons you travel through.
 - `src/world/plan.js`: the geometry, worked out from the logo.
+- `src/world/drum.js`: the Work page. Three folded bands with every project, which unroll into an endless wall (`?view=wall`). The plain list sits below it.
 - `src/world/room.js`: project pages. One long folded wall with the picture, the line, the artwork and the next project. Colors per project in `LOOK`.
 - `src/world/world.js`: walls, camera path (`path()`), pictures, people, light, color (`LOOK`).
 - `src/world/sound.js`: wind and arrival sounds, made in the browser.

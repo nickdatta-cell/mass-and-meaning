@@ -30,12 +30,12 @@ export function cast() {
 }
 export const PIC = {
   v: `uniform vec2 uP;uniform float uH;varying vec2 v;varying float d,b;void main(){v=uv;vec2 q=(uv-uP)*vec2(1.8,1.);float g=exp(-dot(q,q)*9.);b=uH*g;vec3 p=position;p.z+=b*.075;vec4 m=modelViewMatrix*vec4(p,1.);d=-m.z;gl_Position=projectionMatrix*m;}`,
-  f: `precision highp float;uniform sampler2D t;uniform vec2 uI,uP;uniform float uA,uR,uN,uF,uS;uniform vec3 uC;varying vec2 v;varying float d,b;
+  f: `precision highp float;uniform sampler2D t;uniform vec2 uI,uP;uniform float uA,uR,uN,uF,uS,uL;uniform vec3 uC;varying vec2 v;varying float d,b;
   void main(){float a=uA,i=uI.x/uI.y;vec2 s=a>i?vec2(1.,i/a):vec2(a/i,1.);vec2 u=(v-.5)*s*(1.-.06*uS)+.5;
    float z=abs(fract(v.x*uN)*2.-1.)*.75*.5/uN*a;float e=1.-v.y-z*.0+(z-.375*.5/uN*a);float r=uR*(1.+.5/uN*a*.8)-.02;if(e>r)discard;
    vec4 c=texture2D(t,u);
    vec2 q=(v-uP)*vec2(1.8,1.);c.rgb*=.9+.18*exp(-dot(q,q)*3.)*step(.001,b)+.1;
-   c.rgb=mix(c.rgb,uC,1.-exp(-d*d*uF*uF));gl_FragColor=linearToOutputTexel(vec4(c.rgb,1.));}`,
+   c.rgb*=1.-uL;c.rgb=mix(c.rgb,uC,1.-exp(-d*d*uF*uF));gl_FragColor=linearToOutputTexel(vec4(c.rgb,1.));}`,
 }
 export class World {
   constructor(canvas, { projects, phone, onArrive }) {

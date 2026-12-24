@@ -153,12 +153,12 @@ export const story = [
   'We care about what happens after launch, too. Can the sales team explain it? Can the customer use it? Can the next person to make something for the company tell what belongs?',
   'That\u2019s what we mean by giving weight to ideas.',
 ]
-/* What each earlier trade taught us, next to a project that shows it. */
+/* What each earlier trade taught us, with three pieces of work: a project (its web address) or a client name from the logo list. */
 export const trades = [
-  { h: 'Film and music', p: 'Taught us how much a change in timing can do, and how much of a story one image can carry before anyone has heard a word of it.', work: 'dunkirk' },
-  { h: 'Consumer brands', p: 'Taught us how little you need to recognize something familiar. The outline of a shoe can be enough.', work: 'samba' },
-  { h: 'Digital products', p: 'Taught us to look closely at what people actually do next. Three visitors can land on the same page with three different questions.', work: 'cop28' },
-  { h: 'Defense and aerospace', p: 'Taught us to ask early which details can be shown, who can check them and where they belong.', work: 'm-pact' },
+  { h: 'Film and music', p: 'Taught us how much a change in timing can do, and how much of a story one image can carry before anyone has heard a word of it.', img: 'tr-film', alt: 'A giant film projector throws an orange beam through a dark hall while four people look up', picks: ['dunkirk', 'weapon-hunter', 'Warner Bros.'] },
+  { h: 'Consumer brands', p: 'Taught us how little you need to recognize something familiar. The outline of a shoe can be enough.', img: 'tr-consumer', alt: 'A running shoe the size of a building with an orange sole, people walking past it', picks: ['samba', 'Nike', 'McDonald\u2019s'] },
+  { h: 'Digital products', p: 'Taught us to look closely at what people actually do next. Three visitors can land on the same page with three different questions.', img: 'tr-digital', alt: 'A field of keys as big as a city square, one person standing on the only orange one', picks: ['cop28', 'boyd-institute', 'Microsoft'] },
+  { h: 'Defense and aerospace', p: 'Taught us to ask early which details can be shown, who can check them and where they belong.', img: 'tr-defense', alt: 'A satellite wrapped in orange foil hangs in a dark hangar above five technicians', picks: ['m-pact', 'artemis', 'Spire'] },
 ]
 /* Roles, never names (Nick, 24 December 2026). */
 export const roles = [

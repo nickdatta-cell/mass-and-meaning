@@ -21,14 +21,14 @@ function wall(b) {
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(ix); return g
 }
 // cast in sections, with the holes the ties leave behind: the detail that tells you how big it is
-function cast() {
+export function cast() {
   const c = document.createElement('canvas'), w = 1024, h = 570; c.width = w; c.height = h; const x = c.getContext('2d'), r = Math.random; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h)
   for (let i = 0; i < 90; i++) { const a = r() * w, b = r() * h, s = 60 + r() * 200, g = x.createRadialGradient(a, b, 0, a, b, s); g.addColorStop(0, `rgba(0,0,0,${r() * 0.07})`); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, w, h) }
   for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(0,0,0,${r() * 0.05})`; x.fillRect(r() * w, 0, 1 + r() * 5, h * (0.3 + r() * 0.7)) }
   const cx = 5, cy = 4, W = w / cx, Q = h / cy; for (let i = 0; i < cx; i++) for (let j = 0; j < cy; j++) { x.strokeStyle = 'rgba(0,0,0,.34)'; x.lineWidth = 1.4; x.strokeRect(i * W, j * Q, W, Q); for (const [a, b] of [[0.2, 0.25], [0.8, 0.25], [0.2, 0.75], [0.8, 0.75]]) { x.fillStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.arc((i + a) * W, (j + b) * Q, 3.1, 0, 7); x.fill() } }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t
 }
-const PIC = {
+export const PIC = {
   v: `uniform vec2 uP;uniform float uH;varying vec2 v;varying float d,b;void main(){v=uv;vec2 q=(uv-uP)*vec2(1.8,1.);float g=exp(-dot(q,q)*9.);b=uH*g;vec3 p=position;p.z+=b*.075;vec4 m=modelViewMatrix*vec4(p,1.);d=-m.z;gl_Position=projectionMatrix*m;}`,
   f: `precision highp float;uniform sampler2D t;uniform vec2 uI,uP;uniform float uA,uR,uN,uF,uS;uniform vec3 uC;varying vec2 v;varying float d,b;
   void main(){float a=uA,i=uI.x/uI.y;vec2 s=a>i?vec2(1.,i/a):vec2(a/i,1.);vec2 u=(v-.5)*s*(1.-.06*uS)+.5;
@@ -59,7 +59,7 @@ export class World {
     m.position.set(q.m[0] + (q.c[0] - q.a[0]) * sl + q.n[0] * out, H / 2, q.m[1] + (q.c[1] - q.a[1]) * sl + q.n[1] * out); m.rotation.y = Math.atan2(q.n[0], q.n[1]); m.userData = { ...data, q, r: 0, h: 0 }; this.s.add(m); this.pics.push(m); return m
   }
   people() {
-    const n = (this.walkers = this.phone ? 80 : 150), look = (this.lookers = this.work.length * 5), rope = (this.climbers = this.work.length * 3), P = (this.P = new People(n + look + rope, '#ffffff')); P.mesh.material.color.set('#0e0e0d'); this.pm = P.mesh.material; this.s.add(P.mesh); this.ps = H / 9 * 1.75
+    const n = (this.walkers = this.phone ? 34 : 62), look = (this.lookers = this.work.length * 3), rope = (this.climbers = this.work.length * 3), P = (this.P = new People(n + look + rope, '#ffffff')); P.mesh.material.color.set('#0e0e0d'); this.pm = P.mesh.material; this.s.add(P.mesh); this.ps = H / 9 * 1.75
     const R = (i) => { const x = Math.sin(i * 91.7 + 1.3) * 9187.31; return x - Math.floor(x) }; this.walk0 = Array.from({ length: n }, (_, i) => ({ u: R(i) * 4, v: (0.016 + R(i + 400) * 0.02) * (R(i + 800) < 0.42 ? -1 : 1) * (R(i + 33) < 0.1 ? 2.6 : 1), o: (R(i + 1200) - 0.5) * 0.72, h: 0.92 + R(i + 77) * 0.16, ph: R(i + 5), sh: 0, ox: 0, oz: 0 }))
     this.ropes = new InstancedMesh(new CylinderGeometry(0.0022, 0.0022, 1, 5).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#0e0e0d', roughness: 1 }), rope); this.ropes.frustumCulled = false; this.s.add(this.ropes); this.o = new Object3D()
   }
@@ -69,7 +69,7 @@ export class World {
     const P = this.P, cx = this.cam.position.x, cz = this.cam.position.z, low = this.cam.position.y < 1, a = {}, b = {}, S = this.ps; let i = 0
     for (const w of this.walk0) { const rush = 1 + Math.min(3, this.vel * 1.2); w.u += w.v * dt * rush; this.loop(w.u, w.o, a); this.loop(w.u + 0.012 * Math.sign(w.v), w.o, b); let x = a.x, z = a.z; const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz), near = low ? clamp(1.25 - d / 0.95) : 0; w.ox += ((d ? dx / d : 0) * near * 0.6 - w.ox) * Math.min(1, dt * 4); w.oz += ((d ? dz / d : 0) * near * 0.6 - w.oz) * Math.min(1, dt * 4); x += w.ox; z += w.oz; const sp = Math.abs(w.v) * rush * 4.6; w.ph += sp * dt / S * 0.36; const hide = low && Math.hypot(x - cx, z - cz) < 0.42; P.set(i++, x, 0, z, Math.atan2(b.x - a.x, b.z - a.z), hide ? 0.0001 : S * w.h, w.ph, clamp(sp * 5.4, 0.42, 1.05), 0) }
     // people who stopped to look, and the crew that hangs the pictures
-    this.work.forEach((m, k) => { const q = m.userData.q, tx = q.c[0] - q.a[0], tz = q.c[1] - q.a[1], shown = m.userData.r, vis = m.userData.on || shown > 0.01; for (let j = 0; j < 5; j++) { const u = [0.2, 0.3, 0.66, 0.74, 0.88][j] + Math.sin(k * 3 + j) * 0.05, f = 0.24 + ((k * 7 + j * 3) % 5) * 0.035, x = q.a[0] + tx * u + q.n[0] * f, z = q.a[1] + tz * u + q.n[1] * f, near = low && Math.hypot(x - cx, z - cz) < 0.5, st = Math.sin(t * 0.7 + k * 2 + j * 1.9); P.set(i++, x, 0, z, Math.atan2(-q.n[0], -q.n[1]) + st * 0.35, !vis || near ? 0.0001 : S * (0.93 + ((j * 5 + k) % 4) * 0.045), 0.25 + st * 0.02, 0.05, j === 2 && shown > 0.6 && st > 0.2 ? 2 : 0, 0) }
+    this.work.forEach((m, k) => { const q = m.userData.q, tx = q.c[0] - q.a[0], tz = q.c[1] - q.a[1], shown = m.userData.r, vis = m.userData.on || shown > 0.01; for (let j = 0; j < 3; j++) { const u = [0.24, 0.7, 0.86][j] + Math.sin(k * 3 + j) * 0.05, f = 0.24 + ((k * 7 + j * 3) % 5) * 0.035, x = q.a[0] + tx * u + q.n[0] * f, z = q.a[1] + tz * u + q.n[1] * f, near = low && Math.hypot(x - cx, z - cz) < 0.5, st = Math.sin(t * 0.7 + k * 2 + j * 1.9); P.set(i++, x, 0, z, Math.atan2(-q.n[0], -q.n[1]) + st * 0.35, !vis || near ? 0.0001 : S * (0.93 + ((j * 5 + k) % 4) * 0.045), 0.25 + st * 0.02, 0.05, j === 1 && shown > 0.6 && st > 0.2 ? 2 : 0, 0) }
       for (let j = 0; j < 3; j++) { const u = [0.13, 0.5, 0.87][j], lag = [0, 0.05, 0.02][j], r = clamp((shown - lag) / (1 - lag)), done = r > 0.955, y = done ? 0 : H * (1 - r) - S * 0.5, kick = done ? 0 : Math.abs(Math.sin(r * 15 + j)) * 0.055, off = 0.062 + kick + (done ? 0.07 : 0), x = q.a[0] + tx * u + q.n[0] * off, z = q.a[1] + tz * u + q.n[1] * off, show = vis && m.userData.r > 0.003; P.set(i, x, Math.max(0, y), z, Math.atan2(-q.n[0], -q.n[1]) + (done ? Math.PI * 0.9 : 0), show ? S * 1.02 : 0.0001, r * 7 + j * 0.3, done ? 0 : 0.8, done ? 0 : 1, done ? 0 : -0.35); i++
         const o = this.o, hand = Math.max(0, y) + S * 0.98; o.position.set(x - q.n[0] * kick * 0.6, hand, z - q.n[1] * kick * 0.6); o.rotation.set(0, 0, 0); o.scale.set(1, show && !done ? Math.max(0.001, H + 0.01 - hand) : 0.0001, 1); o.updateMatrix(); this.ropes.setMatrixAt(k * 3 + j, o.matrix) } })
     this.ropes.instanceMatrix.needsUpdate = true; P.flush()

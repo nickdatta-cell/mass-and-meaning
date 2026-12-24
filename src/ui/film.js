@@ -1,3 +1,4 @@
+import { pictureLum } from './ink.js'
 // Plays a rendered film from single frames, so scrolling or the pointer can hold any moment of it.
 const cache = new Map()
 const load = (url, high) => {
@@ -13,6 +14,7 @@ const order = (n) => { const o = [0, n - 1], seen = new Set(o); for (let s = n /
 export class Film {
   constructor(canvas, { src, n, fit = 'cover', focus = [0.5, 0.5], scale = 1, after = null, feather = 0 }) {
     Object.assign(this, { canvas, src, n, fit, focus, scale, after, feather, f: 0, drawn: -1, frames: [], W: 0, H: 0 })
+    canvas.lumAt = (x, y) => { const p = this.pick?.(x, y); if (p !== undefined) return p; const b = this.box, u = (x - b.x) / b.w, v = (y - b.y) / b.h; return this.drawn < 0 || u < 0.08 || v < 0.08 || u > 1 || v > 0.95 ? null : pictureLum(this.frames[this.drawn], u, v) }
     this.ctx = canvas.getContext('2d'); this.box = { x: 0, y: 0, w: 1, h: 1 }
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(canvas); this.size()
   }

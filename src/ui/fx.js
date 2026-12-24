@@ -33,17 +33,6 @@ export function fit(root) {
   const go = () => els.forEach((el) => { const max = +el.dataset.fit || 9999, box = el.parentElement, cs = getComputedStyle(box), w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (!w) return; el.style.fontSize = '100px'; const r = w / el.scrollWidth; el.style.fontSize = Math.min(100 * r * 0.995, max, innerHeight * 0.62) + 'px' })
   go(); document.fonts?.ready.then(go); addEventListener('resize', go); return () => removeEventListener('resize', go)
 }
-/** The header takes the color the section beneath it asks for. */
-export function navTone() {
-  let last = ''
-  const f = () => {
-    let t = 'light'
-    for (const s of document.querySelectorAll('#view [data-tone]')) { const r = s.getBoundingClientRect(); if (r.top <= 40 && r.bottom > 40 && r.height) t = s.dataset.tone }
-    if (t !== last) document.documentElement.dataset.tone = last = t
-  }
-  let n = 0; const tick = () => { if (n++ % 4 === 0) f() }
-  gsap.ticker.add(tick); f(); return () => gsap.ticker.remove(tick)
-}
 export function tidyText(root) {   // no single word left alone on a last line
   root.querySelectorAll('h2,h3,p').forEach((p) => { if (p.children.length || p.textContent.length < 30) return; p.textContent = p.textContent.replace(/\s+(\S{1,12})\s*$/, '\u00a0$1') })
 }

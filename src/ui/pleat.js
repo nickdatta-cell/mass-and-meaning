@@ -1,3 +1,4 @@
+import { pictureLum } from './ink.js'
 // A picture on a sheet that folds. `fold` 0 is flat, 1 is pleated on the brand's own slope: 3 up for 4 across.
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'
 const FS = `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 r,i;uniform float f,n,z;uniform vec2 m;
@@ -13,7 +14,7 @@ void main(){
   gl_FragColor=vec4(c*sh,1.);}`
 export class Pleat {
   constructor(canvas, { n = 4, focus = [0, 0] } = {}) {
-    this.c = canvas; this.n = n; this.focus = focus; this.fold = 0; this.zoom = 1; this.tex = new Map(); this.dirty = true
+    canvas.lumAt = (x, y, r) => this.lumAt(x, y, r); this.c = canvas; this.n = n; this.focus = focus; this.fold = 0; this.zoom = 1; this.tex = new Map(); this.dirty = true
     const g = (this.g = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }))
     if (!g) return
     const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o }
@@ -26,7 +27,7 @@ export class Pleat {
   load(url) {
     if (!this.tex.has(url)) this.tex.set(url, new Promise((res) => {
       const im = new Image(); im.onerror = () => res(null)
-      im.onload = () => { if (this.dead || !this.g) return res(null); const g = this.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); this.dirty = true; res({ t, w: im.naturalWidth, h: im.naturalHeight }) }
+      im.onload = () => { if (this.dead || !this.g) return res(null); const g = this.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); this.dirty = true; res({ t, im, w: im.naturalWidth, h: im.naturalHeight }) }
       im.src = url
     }))
     return this.tex.get(url)
@@ -36,6 +37,15 @@ export class Pleat {
   draw() {
     const g = this.g; if (!g || !this.cur || !this.dirty || !this.c.width) return; this.dirty = false
     g.bindTexture(g.TEXTURE_2D, this.cur.t); g.uniform2f(this.u.r, this.c.width, this.c.height); g.uniform2f(this.u.i, this.cur.w, this.cur.h); g.uniform1f(this.u.f, this.fold); g.uniform1f(this.u.n, this.n); g.uniform1f(this.u.z, this.zoom); g.uniform2f(this.u.m, this.focus[0], this.focus[1]); g.drawArrays(g.TRIANGLES, 0, 3)
+  }
+  // the same sums as the shader, for the header to read what is under it
+  lumAt(px, py, r) {
+    if (!this.cur) return null
+    const f = this.fold, n = this.n, fr = (v) => v - Math.floor(v), vx = px / r.width, x = vx * n, k = Math.abs(fr(x / 2) * 2 - 1), side = fr(x / 2) >= 0.5
+    let u = vx + ((side ? 1 : 0) - 0.5) * (fr(x) - 0.5) * 0.2 * f / n, v = 1 - py / r.height + (k - 0.5) * ((r.width / n) * 0.75 / r.height) * f
+    const a = r.width / r.height, b = this.cur.w / this.cur.h, z = (1 - 0.22 * Math.min(1, f)) / this.zoom, sx = (a > b ? 1 : a / b) * z, sy = (a > b ? b / a : 1) * z
+    u = (u - 0.5) * sx + 0.5 + this.focus[0] * (1 - sx) / 2; v = (v - 0.5) * sy + 0.5 + this.focus[1] * (1 - sy) / 2
+    return pictureLum(this.cur.im, u, 1 - v)
   }
   destroy() { this.dead = true; this.ro?.disconnect(); this.g?.getExtension('WEBGL_lose_context')?.loseContext() }
 }

@@ -4,7 +4,7 @@ import { scrollToTop, scrollToEl, stopScroll, startScroll } from './scroll.js'
 import { curtainOut, curtainIn } from './ui/transition.js'
 import { setActiveNav } from './ui/nav.js'
 import { footerHTML, mountFooter } from './ui/footer.js'
-import { tidyText, navTone } from './ui/fx.js'
+import { tidyText } from './ui/fx.js'
 import { work, site, industries } from './data/content.js'
 
 const MOVED = { '/services': '/expertise', '/about': '/studio', '/lab': '/studio', '/sectors': '/industries', '/sectors/defense': '/industries/defense', '/sectors/technology': '/industries/technology', '/sectors/fintech': '/industries/finance' }
@@ -22,7 +22,7 @@ const notFound = { load: () => import('./pages/notfound.js') }
 
 const HASH = import.meta.env.VITE_HASH === '1'   // offline build: #/route addressing so it runs from file://
 const getPath = () => (HASH ? (location.hash.startsWith('#/') ? location.hash.slice(1) : '/') : location.pathname)
-let toneOff = () => {}, current = null, busy = false, currentPath = null
+let current = null, busy = false, currentPath = null
 // Pages change height as content opens/loads. Keep ScrollTrigger honest, without refresh loops.
 let roTimer = 0, lastH = 0, refreshing = false, ro = null
 ScrollTrigger.addEventListener('refreshInit', () => { refreshing = true })
@@ -56,7 +56,6 @@ async function teardown() {
   try { current.api?.destroy?.() } catch (e) { console.warn(e) }
   current.footerOff?.()
   ScrollTrigger.getAll().forEach((t) => t.kill())
-  toneOff(); toneOff = () => {}
   current = null
 }
 
@@ -84,7 +83,6 @@ export async function navigate(url, { push = true, initial = false } = {}) {
   currentPath = path
 
   const api = await mod.mount({ root: v, params: m.slice(1), path, first: initial })
-  toneOff = navTone()
   const footerOff = mountFooter(v)
   current = { api, footerOff }
   watchHeight()

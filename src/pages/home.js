@@ -45,8 +45,9 @@ export default {
     <section class="ind" id="industries" data-tone="light" aria-label="Industries">
       <div class="ind__stage">
         <canvas aria-hidden="true"></canvas>
-        <div class="ind__mask"><ol class="ind__list">${industries.map((d, i) => `<li><a href="/industries/${d.id}" data-link data-i="${i}">${d.name}</a></li>`).join('')}</ol></div>
+        <div class="ind__mask"><ol class="ind__list">${industries.map((d, i) => `<li><a href="/industries/${d.id}" data-link data-i="${i}">${d.name}<span class="ind__say"> ${d.line}</span></a></li>`).join('')}</ol></div>
         <p class="ind__line" aria-hidden="true"></p>
+        <div class="ind__bar"><span aria-hidden="true">${industries.map(() => '<i></i>').join('')}</span><a href="/industries" data-link>See all ${industries.length}</a></div>
       </div>
     </section>
 
@@ -66,7 +67,7 @@ export default {
     const phone = innerWidth < 760
     // ---------------------------------------------------------------- the sheet
     const hero = $('#hero'), stage = $('.hero__stage'), lines = [...root.querySelectorAll('.hero__h span')], steps = [...root.querySelectorAll('.hero__steps p')], intro = $('.hero__intro'), cue = $('.hero__cue')
-    let zoom = 0, last = null, grow = 0
+    let zoom = 0, last = null, grow = 0, mark = null
     const film = heroFilm($('#heroFilm'), {
       fit: 'cover', feather: phone ? 0.09 : 0,
       // smaller than the screen it sits low and right, against the edge; once it fills the screen it is centered
@@ -78,12 +79,14 @@ export default {
         const u = f.box.w * (4 / 7.2) / 128, k = ease(0.0, 0.22, zoom), z = Math.pow(ease(0.24, 1, zoom), 2.2), need = (0.75 * f.W / 2 + f.H / 2) / 12
         const s = lerp(u, need * 1.04, z), cx = f.box.x + f.box.w / 2, cy = f.box.y + f.box.h / 2
         const oy = lerp(0, -12 * s, ease(0, 1, z))          // drift to the middle of the center band
+        mark = { s, cx, cy: cy + oy }
         if (k < 1) { ctx.globalAlpha = 1 - k; const im = last?.naturalWidth ? last : f.frames[f.n - 1]; if (im) ctx.drawImage(im, f.box.x, f.box.y, f.box.w, f.box.h) }
         ctx.globalAlpha = k; ctx.fillStyle = '#121211'
         BANDS.forEach((b) => { ctx.beginPath(); b.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](cx + x * s, cy + y * s + oy)); ctx.closePath(); ctx.fill() })
         return false
       },
     }); films.push(film)
+    film.pick = (x, y) => { if (zoom <= 0 || !mark) return undefined; const X = (x - mark.cx) / mark.s + 64, Y = (y - mark.cy) / mark.s + 56, t = 0.75 * Math.abs((X % 64) - 32); return X >= 0 && X <= 128 && [0, 32, 64].some((b) => Y - b >= t && Y - b <= t + 24) ? 0.006 : null }
     if (!phone) { film.leftOnly = true; film.feather = 0.08; last = new Image(); last.src = '/film/hero/end.webp' }
     const place = (p) => {
       const play = clamp(p / 0.8); zoom = clamp((p - 0.8) / 0.2)
@@ -116,29 +119,35 @@ export default {
         } })
     })
 
-    // ---------------------------------------------------------------- industries: the names scroll, the picture folds between them
-    const ind = $('#industries'), st = $('.ind__stage'), list = $('.ind__list'), as = [...list.querySelectorAll('a')], line = $('.ind__line'), cv = st.querySelector('canvas')
+    // ---------------------------------------------------------------- industries: the names scroll, the picture folds between them.
+    // On touch it is one screen you swipe sideways, so it never holds up the page.
+    const ind = $('#industries'), st = $('.ind__stage'), list = $('.ind__list'), as = [...list.querySelectorAll('a')], line = $('.ind__line'), cv = st.querySelector('canvas'), mask = $('.ind__mask'), bars = [...st.querySelectorAll('.ind__bar i')]
+    const swipe = phone || matchMedia('(pointer: coarse)').matches; ind.classList.toggle('is-swipe', swipe)
     const pic = new Pleat(cv, { n: phone ? 2 : 4 }); films.push(pic)
-    let cur = -1, rowH = 1, kick = 0, live = false
+    let cur = -1, rowH = 1, kick = 0, live = false, turn = 0
     const src = (i) => `/img/${industries[i].id}.webp`
     const measure = () => { rowH = as[0].parentElement.offsetHeight }
     const show = (i) => {
-      if (i === cur) return; const d = industries[i]; if (cur >= 0) kick = 1; cur = i
+      if (i === cur) return; const d = industries[i]; if (cur >= 0 && !swipe) kick = 1; cur = i; bars.forEach((b, k) => b.classList.toggle('is-on', k === i))
       st.style.background = d.bg; st.classList.toggle('on-light', d.tone === 'dark'); ind.dataset.tone = d.tone
       as.forEach((a, k) => { a.classList.toggle('is-on', k === i); a.classList.toggle('is-near', Math.abs(k - i) === 1) })
-      line.textContent = d.line; list.style.transform = `translate3d(0,${-(i + 0.5) * rowH}px,0)`
+      line.textContent = d.line; if (!swipe) list.style.transform = `translate3d(0,${-(i + 0.5) * rowH}px,0)`
       pic.show(src(i)); if (i + 1 < industries.length) pic.load(src(i + 1)); if (i + 2 < industries.length) pic.load(src(i + 2))
     }
     // it folds while you move and lies flat when you stop
-    const tick = () => { if (!live) return; kick *= 0.9; const v = clamp(Math.abs(scroll.vel || 0) / 60, 0, 0.9), t = Math.max(kick, v); const f = pic.fold + (t - pic.fold) * (t > pic.fold ? 0.35 : 0.085); pic.set(f < 0.006 ? 0 : f); pic.draw() }
+    const tick = () => { if (!live) return; if (swipe) { pic.set(turn); pic.draw(); return } kick *= 0.9; const v = clamp(Math.abs(scroll.vel || 0) / 60, 0, 0.9), t = Math.max(kick, v); const f = pic.fold + (t - pic.fold) * (t > pic.fold ? 0.35 : 0.085); pic.set(f < 0.006 ? 0 : f); pic.draw() }
     measure(); addEventListener('resize', measure); off.push(() => removeEventListener('resize', measure)); document.fonts?.ready.then(() => { measure(); const c = cur; cur = -1; show(Math.max(0, c)) })
     show(0)
+    if (swipe) {
+      const slide = () => { const x = mask.scrollLeft / as[0].parentElement.offsetWidth, i = clamp(Math.round(x), 0, industries.length - 1); turn = red ? 0 : ease(0, 1, clamp(Math.abs(x - i) * 2)); if (turn < 0.01) turn = 0; show(i); if (red) pic.draw() }
+      mask.addEventListener('scroll', slide, { passive: true })
+    }
     if (!red) {
       gsap.ticker.add(tick); off.push(() => gsap.ticker.remove(tick))
       ScrollTrigger.create({ trigger: ind, start: 'top bottom', end: 'bottom top', onToggle: (s) => { live = s.isActive } })
-      track(ind, (p) => show(Math.min(industries.length - 1, Math.floor(p * industries.length))), { scrub: true })
-      st.addEventListener('focusin', (e) => { const i = e.target.dataset?.i; if (i != null) show(+i) })
-    } else { ind.classList.add('is-still'); as.forEach((a) => { a.addEventListener('pointerenter', () => show(+a.dataset.i)); a.addEventListener('focus', () => show(+a.dataset.i)) }) }
+      if (!swipe) track(ind, (p) => show(Math.min(industries.length - 1, Math.floor(p * industries.length))), { scrub: true })
+      if (!swipe) st.addEventListener('focusin', (e) => { const i = e.target.dataset?.i; if (i != null) show(+i) })
+    } else if (!swipe) { ind.classList.add('is-still'); as.forEach((a) => { a.addEventListener('pointerenter', () => show(+a.dataset.i)); a.addEventListener('focus', () => show(+a.dataset.i)) }) }
 
     // ---------------------------------------------------------------- what we do: weight follows your position
     if (!red) {

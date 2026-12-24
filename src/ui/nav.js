@@ -1,9 +1,10 @@
 import gsap from 'gsap'
+import { initInk } from './ink.js'
 import { scroll, stopScroll, startScroll } from '../scroll.js'
 let open = false
 export function initNav() {
   const root = document.documentElement, burger = document.getElementById('burger'), menu = document.getElementById('menu'), links = menu.querySelectorAll('a span')
-  let lastY = 0
+  let lastY = 0; initInk()
   gsap.ticker.add(() => { const y = scroll.y; root.classList.toggle('scrolled', y > 120); if (Math.abs(y - lastY) > 6) { root.classList.toggle('nav-off', y > lastY && y > 300 && !open); lastY = y } })
   menu.inert = true; gsap.set(links, { yPercent: 110 })
   const tl = gsap.timeline({ paused: true }).set(menu, { visibility: 'visible' }).fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.7, ease: 'expo.inOut' }).to(links, { yPercent: 0, duration: 0.8, stagger: 0.05, ease: 'expo.out' }, 0.3)

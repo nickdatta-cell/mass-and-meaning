@@ -9,7 +9,7 @@ npm run build      # writes dist/, one HTML file per page with its real content
 npm run preview    # http://127.0.0.1:4173
 npm run dev        # live editing, without the prerender step
 ```
-Vercel builds `main` with `npm run build` and serves `dist/` (see `vercel.json`).
+Every push to `main` goes live at https://mass-and-meaning.vercel.app. Vercel runs `npm run build` and serves `dist/` (see `vercel.json`).
 
 ## Where things are
 | What | Where |

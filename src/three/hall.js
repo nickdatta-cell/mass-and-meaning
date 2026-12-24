@@ -24,8 +24,8 @@ export async function things(url, names) {
 }
 export class Hall {
   static async make(canvas, url, names, o) { return new Hall(canvas, await things(url, names), o) }
-  constructor(canvas, list, { phone, fly = [], center = false, crowd }) {
-    Object.assign(this, { canvas, phone, center, T: 0, at: 0, to: 0, down: false, v: 0, tilt: 0, mouse: new Vector2(), mm: new Vector2() })
+  constructor(canvas, list, { phone, fly = [], center = false, crowd, aside = 0.44 }) {
+    Object.assign(this, { canvas, phone, center, aside, T: 0, at: 0, to: 0, down: false, v: 0, tilt: 0, mouse: new Vector2(), mm: new Vector2() })
     const r = (this.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true
     const s = (this.s = new Scene()); s.background = new Color('#0b0b0a'); s.fog = new Fog('#0b0b0a', 15, 40); s.environment = dim(r); this.cam = new PerspectiveCamera(30, 1, 0.1, 80); const N = (this.N = list.length), len = (N + 1) * GAP + 30
     const stone = new MeshStandardMaterial({ color: '#4a4947', roughness: 0.86, map: cast(), envMapIntensity: 0.22 }), w = new Mesh(wall(Math.ceil(len / 3.2) + 6, 3.2, 2.4, 19), stone); w.position.set(-GAP, 0, -10.5); w.receiveShadow = true; s.add(w)
@@ -52,7 +52,7 @@ export class Hall {
     if (!this.down) { this.v *= Math.exp(-dt * 2.4); this.tilt *= Math.exp(-dt * 1.6) }
     this.q.forEach((o, k) => { const on = k === i; if (on && !this.down) o.a += this.v; if (!still) o.a += dt * (on && this.down ? 0 : 0.16); o.t.rotation.y = o.a + (k - this.at) * 0.7; o.g.rotation.x = on ? this.tilt : 0; if (o.up) o.g.position.y = o.up + Math.sin(this.T * 0.9 + k) * 0.18; o.g.visible = Math.abs(k - this.at) < 1.9 })
     // stand low, so the thing towers; step back while walking to the next one
-    const d = tall ? 12.6 / Math.max(0.62, a) * 0.98 : 14.6, side = tall ? 0 : -d * 0.268 * a * 0.44, back = go * 2.2; this.cam.position.set(X + side + this.mm.x * 0.7, 1.35 - this.mm.y * 0.35 + go * 0.5, d + back); this.cam.lookAt(X + side + this.mm.x * 0.2, tall ? 2.35 : 2.75, 0)
+    const d = this.center ? 15 / Math.min(1.1, a) : tall ? 12.6 / Math.max(0.62, a) * 0.98 : 14.6, side = tall ? 0 : -d * 0.268 * a * this.aside, back = go * 2.2; this.cam.position.set(X + side + this.mm.x * 0.7, 1.35 - this.mm.y * 0.35 + go * 0.5, d + back); this.cam.lookAt(X + side + this.mm.x * 0.2, tall ? 2.35 : 2.75, 0)
     this.key.position.set(X - 6.5, 15, 9.5); this.key.target.position.set(X, 1.8, 0); this.rim.position.set(X + 7, 9, -7.5); this.rim.target.position.set(X, 2.6, 0); this.key.target.updateMatrixWorld(); this.rim.target.updateMatrixWorld()
     this.folk.forEach((w, k) => { if (w.v && !still) { w.x += w.v * dt; w.ph += dt * 1.1; if (Math.abs(w.x - w.x0) > GAP / 2) w.x = w.x0 - Math.sign(w.v) * GAP / 2 } this.P.set(k, w.x, 0, w.z, w.v ? Math.PI / 2 * Math.sign(w.v) : Math.atan2(w.x0 - w.x, -w.z), w.h, w.ph, w.v ? 0.55 : 0.05) }); this.P.flush(); this.r.render(this.s, this.cam); return was
   }

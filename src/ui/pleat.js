@@ -33,12 +33,19 @@ export class Pleat {
     return this.tex.get(url)
   }
   show(url) { this.want = url; this.c.style.backgroundImage = `url(${url})`; return this.load(url).then((t) => { if (t && this.want === url) { this.cur = t; this.dirty = true; this.draw() } }) }
+  /** A film on the folding sheet: the first frame shows at once, the film takes over when it can play and rests while it is out of view. */
+  film(src) {
+    const v = (this.v = document.createElement('video')), g = this.g; if (!g) return; Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = src
+    v.addEventListener('playing', () => { if (this.dead || this.roll) return; const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, x] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, x); this.roll = { t, im: this.cur?.im, w: v.videoWidth, h: v.videoHeight } })
+    this.io = new IntersectionObserver(([e]) => { this.on = e.isIntersecting; e.isIntersecting ? v.play().catch(() => {}) : v.pause() }, { rootMargin: '10% 0px' }); this.io.observe(this.c)
+  }
   /** Turn to another picture: panel by panel while `q` runs from 0 to 1, then done() makes it the one that stays. */
   async next(url, focus) { const t = await this.load(url); if (t) this.to = { t, focus }; return !!t }
   done() { if (!this.to) return; this.cur = this.to.t; this.focus = this.to.focus; this.to = null; this.q = 0; this.dirty = true }
   set(f) { if (Math.abs(f - this.fold) < 0.0008) return; this.fold = f; this.dirty = true }
   draw() {
-    const g = this.g; if (!g || !this.cur || !this.dirty || !this.c.width) return; this.dirty = false
+    const g = this.g; if (g && this.roll && this.on && this.v.readyState >= 2 && this.v.currentTime !== this.vt) { this.vt = this.v.currentTime; g.bindTexture(g.TEXTURE_2D, this.roll.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, this.v); this.cur = this.roll; this.dirty = true }
+    if (!g || !this.cur || !this.dirty || !this.c.width) return; this.dirty = false
     g.bindTexture(g.TEXTURE_2D, this.cur.t); g.uniform2f(this.u.r, this.c.width, this.c.height); g.uniform2f(this.u.i, this.cur.w, this.cur.h); g.uniform1f(this.u.f, this.fold); g.uniform1f(this.u.n, this.n); g.uniform1f(this.u.z, this.zoom); g.uniform2f(this.u.m, this.focus[0], this.focus[1]); if (this.to) { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, this.to.t.t); g.activeTexture(g.TEXTURE0); g.uniform1i(this.u.t2, 1); g.uniform2f(this.u.i2, this.to.t.w, this.to.t.h); g.uniform2f(this.u.m2, this.to.focus[0], this.to.focus[1]) } g.uniform1f(this.u.q, this.to ? this.q : 0); g.drawArrays(g.TRIANGLES, 0, 3)
   }
   // the same sums as the shader, for the header to read what is under it
@@ -50,5 +57,5 @@ export class Pleat {
     u = (u - 0.5) * sx + 0.5 + this.focus[0] * (1 - sx) / 2; v = (v - 0.5) * sy + 0.5 + this.focus[1] * (1 - sy) / 2
     return pictureLum(this.cur.im, u, 1 - v)
   }
-  destroy() { this.dead = true; this.ro?.disconnect(); this.g?.getExtension('WEBGL_lose_context')?.loseContext() }
+  destroy() { this.dead = true; this.io?.disconnect(); if (this.v) { this.v.pause(); this.v.removeAttribute('src'); this.v.load() } this.ro?.disconnect(); this.g?.getExtension('WEBGL_lose_context')?.loseContext() }
 }

@@ -59,7 +59,7 @@ async function teardown() {
   current = null
 }
 
-export async function navigate(url, { push = true, initial = false } = {}) {
+export async function navigate(url, { push = true, initial = false, instant = false } = {}) {
   const path = moved(norm(url)), search = (url.split('#')[0].split('?')[1] || '')
   if (busy) return null
   if (!initial && path === currentPath) { scrollToEl(document.body, { offset: 0 }); return null }
@@ -67,7 +67,7 @@ export async function navigate(url, { push = true, initial = false } = {}) {
   const { r, m } = match(path)
   const modPromise = r.load()
 
-  if (!initial) { stopScroll(); await curtainOut().then() }
+  if (!initial) { stopScroll(); if (!instant) await curtainOut().then() }
   const mod = (await modPromise).default
   await teardown()
 
@@ -90,9 +90,8 @@ export async function navigate(url, { push = true, initial = false } = {}) {
   ScrollTrigger.refresh()
 
   if (!initial) {
-    const t = curtainIn()
-    gsap.delayedCall(0.4, () => api?.intro?.())
-    await t.then()
+    if (instant) api?.intro?.()
+    else { const t = curtainIn(); gsap.delayedCall(0.4, () => api?.intro?.()); await t.then() }
     startScroll()
   }
   busy = false

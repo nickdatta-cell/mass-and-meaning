@@ -19,7 +19,7 @@ export default {
   mount({ root, params }) {
     const w = find(params); if (!w) return {}
     const red = reduced(), nx = root.querySelector('.nx'), N = { n: innerWidth < 760 ? 2 : 4 }, a = new Pleat(root.querySelector('.pj canvas'), N), b = new Pleat(nx.querySelector('canvas'), N)
-    let open = red ? 0 : 1, going = false; if (!red) { a.fold = 1; b.fold = 1 }
+    const seam = window.__seam === w.slug; window.__seam = null; let open = red || seam ? 0 : 1, going = false; if (!red) { a.fold = seam ? 0 : 1; b.fold = 1 }
     const ready = a.show(`/work/${w.slug}.webp`); b.show(`/work/${nx.dataset.slug}.webp`)
     const tick = () => { if (going && open) { open = open < 0.004 ? 0 : open * 0.94; a.set(open) } a.draw(); b.draw() }; gsap.ticker.add(tick)
     if (!red) { track(root.querySelector('.pj'), (p) => { a.zoom = 1 + p * 0.12; if (going && !open) a.set(ease(0.45, 1, p) * 0.7); a.dirty = true }, { start: 'top top', end: 'bottom top', scrub: 0.4 }); track(nx, (p) => { b.set(1 - ease(0.1, 0.95, p)) }, { start: 'top bottom', end: 'bottom bottom', scrub: 0.4 }) }

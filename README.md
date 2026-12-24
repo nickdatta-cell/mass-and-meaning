@@ -45,6 +45,14 @@ Söhne for everything people read. Söhne Mono for labels and measurements. Söh
 - Confirm the three ways to start (scope, length, price).
 - Remove the noindex settings in `vercel.json`, `index.html` and `scripts/postbuild.mjs`.
 
+## The world (homepage)
+The logo is a place. Three folded walls, exactly the mark seen from 35 degrees above; the two cuts are canyons you travel through.
+- `src/world/plan.js`: the geometry, worked out from the logo.
+- `src/world/world.js`: walls, camera path (`path()`), pictures, people, light, color (`LOOK`).
+- `src/world/sound.js`: wind and arrival sounds, made in the browser.
+- `src/pages/home.js`: captions, menu flights, entering a project, writing on the wall. The order of the seven projects is `ORDER`.
+Add `?dbg` to the address to reach the scene as `window.__w`. Without WebGL or with reduced motion the same content shows as plain blocks.
+
 ## Live 3D
 `src/three/` holds two real-time scenes, loaded only when they come near the screen.
 - `pieces.js`: small folded pieces that build shapes. Used in What we do (home) and on Contact, where the mark gathers with each answer and a bigger budget makes it thicker.

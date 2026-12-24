@@ -15,10 +15,10 @@ export function footerHTML() {
     <p class="foot__c">\u00a9 ${new Date().getFullYear()} Mass &amp; Meaning. Some pictures on this site are generated studies.</p></footer>`
 }
 export function mountFooter(root) {
-  const foot = root.querySelector('#footer'), cv = foot.querySelector('.foot__3d'), red = reduced(); let open = 0
-  if (root.querySelector('.ask,.ct')) foot.querySelector('.foot__go').hidden = true
+  const foot = root.querySelector('#footer'), cv = foot.querySelector('.foot__3d'), red = reduced(), world = !!root.querySelector('.wd'); let open = 0
+  if (world) { cv.hidden = true; foot.querySelector('.foot__go').hidden = true; foot.classList.add('foot--w') } else if (root.querySelector('.ask,.ct')) foot.querySelector('.foot__go').hidden = true
   const lv = live(cv, async () => { const { Sheets } = await import('../three/sheets.js'); const s = new Sheets(cv); s.open = red ? 1 : open; return s })
-  const st = red ? null : track(cv, (p) => { open = p; if (lv.scene) lv.scene.open = p }, { start: 'top 96%', end: 'center 52%', scrub: 0.5 })
+  const st = red || world ? null : track(cv, (p) => { open = p; if (lv.scene) lv.scene.open = p }, { start: 'top 96%', end: 'center 52%', scrub: 0.5 })
   const mv = (e) => { const r = cv.getBoundingClientRect(); lv.scene?.point((e.clientX - r.left) / r.width * 2 - 1, 1) }, out = () => lv.scene?.point(0, 0)
   cv.addEventListener('pointermove', mv); cv.addEventListener('pointerleave', out)
   const up = root.querySelector('#footUp'), f = () => (scroll.lenis ? scroll.lenis.scrollTo(0, { duration: 1.6 }) : scrollTo({ top: 0 }))

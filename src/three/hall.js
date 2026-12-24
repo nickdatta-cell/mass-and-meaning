@@ -1,5 +1,5 @@
 // Four things as big as buildings, standing in a row in one dark hall. The camera walks past them; you can turn the one in front of you.
-import { WebGLRenderer, Scene, PerspectiveCamera, SRGBColorSpace, ACESFilmicToneMapping, Group, Mesh, PlaneGeometry, BoxGeometry, MeshBasicMaterial, MeshStandardMaterial, PMREMGenerator, BackSide, SpotLight, Vector2, Vector3, Box3, Color, Fog, BufferGeometry, BufferAttribute } from 'three'
+import { WebGLRenderer, Scene, PerspectiveCamera, SRGBColorSpace, NeutralToneMapping, Group, Mesh, PlaneGeometry, BoxGeometry, MeshBasicMaterial, MeshStandardMaterial, PMREMGenerator, BackSide, SpotLight, Vector2, Vector3, Box3, Color, Fog, BufferGeometry, BufferAttribute } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { People } from './people.js'
@@ -24,7 +24,7 @@ export class Hall {
   static async make(canvas, url, names, o) { return new Hall(canvas, await things(url, names), o) }
   constructor(canvas, list, { phone, fly = [] }) {
     Object.assign(this, { canvas, phone, T: 0, at: 0, to: 0, down: false, v: 0, tilt: 0, mouse: new Vector2(), mm: new Vector2() })
-    const r = (this.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true
+    const r = (this.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true
     const s = (this.s = new Scene()); s.background = new Color('#0b0b0a'); s.fog = new Fog('#0b0b0a', 15, 40); s.environment = dim(r); this.cam = new PerspectiveCamera(30, 1, 0.1, 80); const N = (this.N = list.length), len = (N + 1) * GAP + 30
     const stone = new MeshStandardMaterial({ color: '#4a4947', roughness: 0.86, map: cast(), envMapIntensity: 0.22 }), w = new Mesh(wall(Math.ceil(len / 3.2) + 6, 3.2, 2.4, 19), stone); w.position.set(-GAP, 0, -10.5); w.receiveShadow = true; s.add(w)
     const f = new Mesh(new PlaneGeometry(len + 70, 60), new MeshStandardMaterial({ color: '#1c1b1b', roughness: 0.62, metalness: 0.1, envMapIntensity: 0.3 })); f.rotation.x = -Math.PI / 2; f.position.set((N - 1) * GAP / 2, 0, 4); f.receiveShadow = true; s.add(f)

@@ -488,3 +488,12 @@ html:not(.js) .ct li>div{grid-template-rows:1fr;visibility:visible}
   .ix header{order:0;padding-bottom:7vh}.ix__p{order:1;top:0;height:46svh;margin:0;z-index:3;background:var(--ink)}.ix__p::after{background:linear-gradient(0deg,rgba(18,18,17,.85),rgba(18,18,17,0) 46%)}.ix__l{left:var(--pad);right:var(--pad);bottom:14px;width:auto;text-align:left}
   .ix ol{order:2;width:auto;padding-top:4vh;padding-bottom:22svh}.ix li a{font-size:9.6vw;padding:.16em 0;text-wrap:balance}.ix li a.is-on{transform:none}
   .iv__p{bottom:30%}.iv__p::after{background:linear-gradient(0deg,rgba(18,18,17,1),rgba(18,18,17,0) 36%)}.iv h1{font-size:13vw}.iv--n{height:80svh}.iv--n .iv__t{bottom:78px}.iv__all{right:auto;left:var(--pad)}.iw{grid-template-columns:1fr}}
+/* the hall of four */
+.id__b:has(+.hl){grid-template-columns:1fr;padding:18vh var(--pad)}.id__b:has(+.hl) .p{font-weight:900;font-size:clamp(30px,4.6vw,96px);letter-spacing:-.05em;line-height:.98;max-width:15em;text-wrap:pretty}
+.hl{position:relative;background:#0b0b0a;color:#fff}.hl.is-pin{height:calc(var(--vh)*4.2)}.hl__st{position:sticky;top:0;height:var(--vh);overflow:hidden}.hl canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s;cursor:grab;touch-action:pan-y}.hl canvas.is-live{opacity:1}.hl canvas:active{cursor:grabbing}
+.hl h2{position:absolute;left:var(--pad);top:clamp(92px,13vh,140px);font-weight:700;font-size:clamp(18px,1.5vw,28px);letter-spacing:-.02em;pointer-events:none}
+.hl ol{position:absolute;left:var(--pad);bottom:var(--pad);list-style:none;pointer-events:none;max-width:calc(100% - var(--pad)*2)}.hl button{pointer-events:auto;display:block;text-align:left;padding:.07em 0;font-weight:900;font-size:clamp(34px,4.7vw,98px);letter-spacing:-.055em;line-height:.96;color:#fff;opacity:.42;transition:opacity .35s,color .25s,transform .7s var(--out)}.hl button.is-on{opacity:1;color:var(--ember);transform:translateX(.2em)}
+@media(hover:hover){.hl button:hover{opacity:1}}
+.iq{position:relative;min-height:calc(var(--vh)*1.12);overflow:hidden}.iq canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;touch-action:pan-y}.iq>p,.iq .btn{position:relative;z-index:1}.iq>p{pointer-events:none;width:max-content;max-width:min(9em,100%)}.iq canvas.is-grab{cursor:grabbing!important}
+.iw{padding-top:16vh}
+@media(max-width:820px){.hl__st{position:relative;height:100svh}.hl button{font-size:9vw;min-height:46px}.hl button.is-on{transform:none}.hl::before{content:none}.hl canvas{height:66%}.iq{min-height:118svh;padding-top:14vh}}

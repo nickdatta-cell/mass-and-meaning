@@ -1,5 +1,5 @@
 // Sixteen things with weight. They fall, they pile up, you can throw them, and the one you pick comes to you.
-import { WebGLRenderer, Scene, PerspectiveCamera, SRGBColorSpace, NoToneMapping, Group, Mesh, PlaneGeometry, ShadowMaterial, DirectionalLight, Vector3, Vector2, Quaternion, Euler, Raycaster, Plane } from 'three'
+import { WebGLRenderer, Scene, PerspectiveCamera, SRGBColorSpace, NoToneMapping, Group, Mesh, PlaneGeometry, ShadowMaterial, DirectionalLight, Vector3, Vector2, Quaternion, Euler, Raycaster, Plane, Box3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import RAPIER from '@dimforge/rapier3d-compat'
@@ -8,8 +8,10 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (t) => t * 
 //             density, bounce, how it stands when you hold it
 const KIND = { defense: [1.4, 0.15, [0.95, 0.5, 0]], automotive: [1.6, 0.12, [0.22, -0.6, 0]], technology: [1.2, 0.1, [0.25, -0.4, 0.1]], finance: [5, 0.02, [0.2, -0.5, 0]], manufacturing: [4.5, 0.05, [1.15, 0, 0.25]], energy: [2.4, 0.1, [0.25, -0.2, 0.12]], healthcare: [0.7, 0.4, [0.1, -0.5, 0.5]], food: [0.8, 0.45, [0.35, 0.3, 0]], cpg: [0.6, 0.3, [0.25, 0, 0.12]], retail: [0.4, 0.15, [0.1, -0.45, 0]], fashion: [0.5, 0.2, [0.12, -0.4, 0]], travel: [1.6, 0.12, [0.15, -0.6, 0]], arts: [1, 0.15, [0.08, -0.4, 0]], family: [0.35, 0.6, [0.15, -0.7, 0]], public: [0.6, 0.2, [0.05, -0.75, 0.15]], impact: [3.2, 0.1, [0.08, -0.35, 0]] }
 export class Pile {
+  /** The same fall with other things: `list` from hall.js, each a few times over. */
+  static async of(canvas, list, times, opt) { await RAPIER.init(); const ids = [], lib = {}; for (let k = 0; k < times; k++) list.forEach(({ n, src }) => { const id = `${n}${k}`, b = new Box3().setFromObject(src), z = b.getSize(new Vector3()), c = b.getCenter(new Vector3()), o = src.clone(), w = new Group(), s = 1.75 / z.length(); o.position.sub(c); w.add(o); w.scale.setScalar(s); const g = new Group(); g.add(w); lib[id] = g; ids.push(id) }); return new Pile(canvas, ids, { scene: { getObjectByName: (id) => lib[id] } }, { ...opt, own: true }) }
   static async make(canvas, ids, opt) { const [g] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/things/things.glb'), RAPIER.init()]); return new Pile(canvas, ids, g, opt) }
-  constructor(canvas, ids, gltf, { phone, onPick }) {
+  constructor(canvas, ids, gltf, { phone, onPick, own }) {
     Object.assign(this, { canvas, phone, onPick, held: null, picked: null, t: 0, acc: 0, dropped: false, mouse: new Vector2(9, 9), spin: 0, tilt: 0, idle: 0 })
     const r = (this.r = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = NoToneMapping; r.shadowMap.enabled = true
     this.s = new Scene(); this.s.environment = studio(r); this.s.environmentIntensity = 0.6; this.cam = new PerspectiveCamera(26, 1, 0.5, 60)
@@ -18,8 +20,8 @@ export class Pile {
     this.w = new RAPIER.World({ x: 0, y: -13, z: 0 }); this.w.createCollider(RAPIER.ColliderDesc.cuboid(40, 1, 40).setTranslation(0, -1, 0).setFriction(0.9)); this.walls = []
     const F = finishes(); this.F = F; this.things = ids.map((id, i) => {
       const src = gltf.scene.getObjectByName(id), g = new Group(), pts = []; g.add(src); src.position.set(0, 0, 0); src.updateMatrixWorld(true); const size = phone ? 0.9 : 1.12; g.scale.setScalar(size); const v = new Vector3(); g.updateMatrixWorld(true)
-      src.traverse((m) => { if (!m.isMesh) return; m.material = F[m.material.name] || F.ink; m.castShadow = m.receiveShadow = true; const p = m.geometry.attributes.position, st = Math.max(1, Math.floor(p.count / 260)); src.updateMatrixWorld(); for (let k = 0; k < p.count; k += st) { v.fromBufferAttribute(p, k); m.localToWorld(v); pts.push(v.x * 1, v.y * 1, v.z * 1) } })
-      this.s.add(g); const [den, res, pose] = KIND[id], b = this.w.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 40 + i * 3, 0).setCanSleep(true).setLinearDamping(0.12).setAngularDamping(0.5).setCcdEnabled(true)), arr = new Float32Array(pts)
+      src.traverse((m) => { if (!m.isMesh) return; if (!own) m.material = F[m.material.name] || F.ink; m.castShadow = m.receiveShadow = true; const p = m.geometry.attributes.position, st = Math.max(1, Math.floor(p.count / 260)); src.updateMatrixWorld(); for (let k = 0; k < p.count; k += st) { v.fromBufferAttribute(p, k); m.localToWorld(v); pts.push(v.x * 1, v.y * 1, v.z * 1) } })
+      this.s.add(g); const [den, res, pose] = KIND[id] || [1.2, 0.18, [0.2, -0.5, 0]], b = this.w.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 40 + i * 3, 0).setCanSleep(true).setLinearDamping(0.12).setAngularDamping(0.5).setCcdEnabled(true)), arr = new Float32Array(pts)
       const c = this.w.createCollider(RAPIER.ColliderDesc.convexHull(arr).setDensity(den).setRestitution(res).setFriction(0.72), b); g.visible = false; b.setEnabled(false)
       return { id, i, g, b, c, pose: new Quaternion().setFromEuler(new Euler(...pose)), den, grow: 1, size }
     })

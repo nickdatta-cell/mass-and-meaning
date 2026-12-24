@@ -16,7 +16,7 @@ function dim(r) { // what the steel sees: a dark room with a few long lamps
   const g = new PMREMGenerator(r), t = g.fromScene(s, 0.03).texture; g.dispose(); return t
 }
 // a few things lie flat by nature; here they stand up so you can see what they are
-const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0], corn: [-1.4, 0, 0] }
+const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0] }
 /** The objects of one industry, each standing on the floor and measured. */
 export async function things(url, names) {
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
@@ -24,8 +24,8 @@ export async function things(url, names) {
 }
 export class Hall {
   static async make(canvas, url, names, o) { return new Hall(canvas, await things(url, names), o) }
-  constructor(canvas, list, { phone, fly = [] }) {
-    Object.assign(this, { canvas, phone, T: 0, at: 0, to: 0, down: false, v: 0, tilt: 0, mouse: new Vector2(), mm: new Vector2() })
+  constructor(canvas, list, { phone, fly = [], center = false, crowd }) {
+    Object.assign(this, { canvas, phone, center, T: 0, at: 0, to: 0, down: false, v: 0, tilt: 0, mouse: new Vector2(), mm: new Vector2() })
     const r = (this.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true
     const s = (this.s = new Scene()); s.background = new Color('#0b0b0a'); s.fog = new Fog('#0b0b0a', 15, 40); s.environment = dim(r); this.cam = new PerspectiveCamera(30, 1, 0.1, 80); const N = (this.N = list.length), len = (N + 1) * GAP + 30
     const stone = new MeshStandardMaterial({ color: '#4a4947', roughness: 0.86, map: cast(), envMapIntensity: 0.22 }), w = new Mesh(wall(Math.ceil(len / 3.2) + 6, 3.2, 2.4, 19), stone); w.position.set(-GAP, 0, -10.5); w.receiveShadow = true; s.add(w)
@@ -35,7 +35,7 @@ export class Hall {
     this.key = new SpotLight('#ffffff', 900, 40, 0.5, 0.75, 1.75); this.key.castShadow = true; this.key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.04; this.key.shadow.radius = 5; this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 34
     this.rim = new SpotLight('#ffffff', 420, 34, 0.6, 0.9, 1.8); s.add(this.key, this.key.target, this.rim, this.rim.target)
     // few people per thing, some of them just looking up
-    const M = (this.M = N * (phone ? 5 : 7)); this.P = new People(M, '#ffffff'); this.P.mesh.material.color.set('#1a1a19'); s.add(this.P.mesh)
+    const M = (this.M = N * (crowd || (phone ? 5 : 7))); this.P = new People(M, '#ffffff'); this.P.mesh.material.color.set('#1a1a19'); s.add(this.P.mesh)
     this.folk = Array.from({ length: M }, (_, i) => { const o = Math.floor(i / (M / N)), q = this.q[o], look = rnd(i, 3) < 0.62, side = rnd(i, 1) < 0.5 ? -1 : 1; return { x0: o * GAP, x: o * GAP + side * (q.r * 0.5 + 0.5 + rnd(i, 5) * 2.6), z: q.r * 0.75 + 0.7 + rnd(i, 2) * 1.7, v: look ? 0 : side * (0.3 + rnd(i, 4) * 0.2), ph: rnd(i, 6), h: 0.66 + rnd(i, 7) * 0.1 } })
     this.bind(); this.fit()
   }
@@ -48,7 +48,7 @@ export class Hall {
   fit() { const c = this.canvas, w = c.clientWidth, h = c.clientHeight; if (!w || (w === this.W && h === this.H)) return; this.W = w; this.H = h; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix() }
   pace(dt) { if (dt > 0.2) return; this.slow = (this.slow ?? 0.016) * 0.96 + dt * 0.04; this.beat = (this.beat || 0) + 1; if (this.beat > 60 && this.slow > 0.026 && this.r.getPixelRatio() > 0.7) { this.beat = 0; this.r.setPixelRatio(Math.max(0.7, this.r.getPixelRatio() * 0.8)); this.r.setSize(this.W, this.H, false) } }
   tick(dt, still) {
-    this.fit(); this.pace(dt); dt = Math.min(dt, 0.05); this.T += dt; const e = still ? 1 : 1 - Math.exp(-dt * 4.2), was = this.at; this.at += (this.to - this.at) * e; this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 3)); const go = clamp(Math.abs(this.to - this.at) * 1.4), a = this.cam.aspect, tall = a < 0.95, X = this.at * GAP, i = clamp(Math.round(this.at), 0, this.N - 1), q = this.q[i]
+    this.fit(); this.pace(dt); dt = Math.min(dt, 0.05); this.T += dt; const e = still ? 1 : 1 - Math.exp(-dt * 4.2), was = this.at; this.at += (this.to - this.at) * e; this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 3)); const go = clamp(Math.abs(this.to - this.at) * 1.4), a = this.cam.aspect, tall = this.center || a < 0.95, X = this.at * GAP, i = clamp(Math.round(this.at), 0, this.N - 1), q = this.q[i]
     if (!this.down) { this.v *= Math.exp(-dt * 2.4); this.tilt *= Math.exp(-dt * 1.6) }
     this.q.forEach((o, k) => { const on = k === i; if (on && !this.down) o.a += this.v; if (!still) o.a += dt * (on && this.down ? 0 : 0.16); o.t.rotation.y = o.a + (k - this.at) * 0.7; o.g.rotation.x = on ? this.tilt : 0; if (o.up) o.g.position.y = o.up + Math.sin(this.T * 0.9 + k) * 0.18; o.g.visible = Math.abs(k - this.at) < 1.9 })
     // stand low, so the thing towers; step back while walking to the next one

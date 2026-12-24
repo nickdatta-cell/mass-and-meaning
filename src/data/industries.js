@@ -22,9 +22,11 @@ const MORE = {
 // four 3D objects per industry, in the order of `make`; they live together in /cms/in-<id>.glb (packed as things.tar in Sanity)
 const THINGS = {
   defense: 'helmet radar engine radio', automotive: 'car steering seat key', technology: 'headphones robot satdish camera', finance: 'terminal safe bars letter', manufacturing: 'robotarm gearbox drill hardhat', energy: 'turbine pylon charger solar',
-  healthcare: 'stethoscope bed pillbottle heart', food: 'carton tractor jar corn', cpg: 'spray can perfume parcel', retail: 'cart gift mannequin register', fashion: 'heel glasses bag sewing', travel: 'van plane backpack compass',
+  healthcare: 'stethoscope bed pillbottle heart', food: 'carton tractor jar pumpkin', cpg: 'spray can perfume parcel', retail: 'cart gift mannequin register', fashion: 'heel glasses bag sewing', travel: 'van plane backpack compass',
   arts: 'mask projector bust piano', family: 'bear joystick train horse', public: 'globe bus megaphone microscope', impact: 'bee pump plant lighthouse',
 }
+// the one that stands for the whole industry in the overview (/cms/in-all.glb)
+const HERO = { defense: 'helmet', automotive: 'car', technology: 'robot', finance: 'safe', manufacturing: 'gearbox', energy: 'turbine', healthcare: 'heart', food: 'pumpkin', cpg: 'perfume', retail: 'cart', fashion: 'heel', travel: 'van', arts: 'bust', family: 'bear', public: 'globe', impact: 'lighthouse' }
 export const industries = [
   { id: 'defense', name: 'Defense & Aerospace', bg: '#121211', line: 'Show what it does without showing what you can\u2019t.', body: 'The buyer, the operator and the public each need a different version of the same truth. We agree what can be disclosed first, then make that part impossible to misread.', make: ['Brand and launch', 'Trade show stands', 'Technical 3D and film', 'Proposal design'], work: ['m-pact', 'artemis'] },
   { id: 'automotive', name: 'Automotive', bg: '#0E0E0E', line: 'The best feature is often the one nobody notices.', body: 'Software, range and safety are hard to photograph. We find the moment a driver feels the difference and build the film, the interface or the campaign around it.', make: ['Launch films', 'In-car interfaces', 'Configurators', 'Dealer material'], work: [] },
@@ -42,4 +44,4 @@ export const industries = [
   { id: 'family', name: 'Family & Kids', bg: '#E0DBD9', line: 'Made for children, chosen by adults.', body: 'You have two audiences and one of them can\u2019t read yet. We design for small hands and tired parents at the same time.', make: ['Characters and worlds', 'Apps and games', 'Packaging', 'Learning material'], work: [] },
   { id: 'public', name: 'Public Service & Education', bg: '#D9D9D9', line: 'It belongs to everyone, so everyone has to get it.', body: 'Policy and learning material often speaks to the people who wrote it. We rewrite, restructure and test it with the people who need it.', make: ['Information design', 'Accessible websites', 'Campaigns', 'Learning tools'], work: ['cop28', 'boyd-institute'] },
   { id: 'impact', name: 'Impact', bg: '#0A0A09', line: 'Good intentions still need a good story.', body: 'Donors ask where it goes, partners ask what it changes. We show both, with evidence people can check.', make: ['Campaigns', 'Impact reports', 'Brand identity', 'Films'], work: ['cop28'] },
-].map((d) => ({ ...d, x: MORE[d.id][0], alt: MORE[d.id][1], things: THINGS[d.id].split(' '), picks: [...d.work, ...MORE[d.id][2]], tone: DARK.includes(d.id) ? 'light' : 'dark' }))
+].map((d) => ({ ...d, x: MORE[d.id][0], alt: MORE[d.id][1], hero: HERO[d.id], things: THINGS[d.id].split(' '), picks: [...d.work, ...MORE[d.id][2]], tone: DARK.includes(d.id) ? 'light' : 'dark' }))

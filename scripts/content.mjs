@@ -10,7 +10,7 @@ const q = `{
   "featured": *[_type == "homepage"][0].highlighted[]->slug.current,
   "clients": *[_type == "client"] | order(coalesce(order, 999) asc, title asc) { title, "logo": logo.asset->url },
   "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png","tr-film.png","tr-consumer.png","tr-digital.png","tr-defense.png"] || originalFilename match "in-*" || originalFilename match "ex-*"] { "name": originalFilename, url },
-  "films": *[_type == "sanity.fileAsset" && originalFilename in ["ex-strategy.mp4","ex-brand.mp4","ex-production.mp4","ex-distribution.mp4"]] | order(_createdAt asc) { "name": originalFilename, url },
+  "films": *[_type == "sanity.fileAsset" && (originalFilename match "ex-*" || originalFilename match "in-*")] | order(_createdAt asc) { "name": originalFilename, url },
   "things": *[_type == "sanity.fileAsset" && originalFilename == "things.tar"] | order(_createdAt desc)[0].url,
   "settings": *[_type == "settings"][0] { email, linkedin, instagram }
 }`
@@ -32,7 +32,7 @@ try {
   await Promise.all((d.backs || []).map((b) => save(`${b.url}?w=${b.name.includes('tall') ? 1100 : b.name.startsWith('ex') ? 1200 : /^(tr|in)-/.test(b.name) ? 1800 : 2200}&fm=webp&q=70`, b.name.replace('.png', '.webp')))); console.log(`content: ${d.backs?.length || 0} backgrounds`); // four of the sixteen industry pictures are the sector pictures from the studio page, cut wide; the projector turns to face the type
   const by = (n) => d.backs.find((b) => b.name === n)?.url
   await Promise.all([['tr-defense.png', 'defense'], ['tr-digital.png', 'technology'], ['tr-consumer.png', 'cpg'], ['tr-film.png', 'arts', '&flip=h']].map(([f, id, q = '']) => by(f) && save(`${by(f)}?w=1800&h=1012&fit=crop&fm=webp&q=70${q}`, `in-${id}.webp`))); delete d.backs
-  for (const f of d.films || []) await save(f.url, f.name); console.log(`content: ${d.films?.length || 0} films`); delete d.films
+  const films = Object.values(Object.fromEntries((d.films || []).filter((f) => f.name.endsWith('.mp4')).map((f) => [f.name, f]))); await Promise.all(films.map((f) => save(f.url, f.name))); console.log(`content: ${films.length} films`); delete d.films
   // the 3D objects of the industry pages: sixteen .glb files in one archive
   if (d.things) { await save(d.things, 'things.tar'); const { execFileSync } = await import('node:child_process'), f = path.join(dir, 'things.tar'); execFileSync('tar', ['-xf', f, '-C', dir]); fs.unlinkSync(f); console.log('content: 3D objects unpacked') } delete d.things
   d.featured = (d.featured || []).filter(Boolean); fs.writeFileSync(out, JSON.stringify(d)); console.log(`content: ${d.projects.length} projects and ${d.clients.length} clients from Sanity`)

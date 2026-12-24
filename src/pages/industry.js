@@ -46,7 +46,7 @@ export default {
     const i = at(params); if (i < 0) return {}
     const red = reduced(), n = innerWidth <= 820 ? 4 : 8, [ca, cb] = root.querySelectorAll('.iv canvas'), D = [industries[i], industries[(i + 1) % industries.length]]
     const pics = [ca, cb].map((c, k) => new Pleat(c, { n, focus: spot(D[k], c) })), [pic, nxt] = pics
-    const load = (p, d) => p.show(big(d)).then(() => p.cur || p.show(`/img/${d.id}.webp`)), ready = load(pic, D[0]); ready.then(() => load(nxt, D[1]))
+    const load = (p, d) => p.show(big(d)).then(() => p.cur || p.show(`/img/${d.id}.webp`)), ready = load(pic, D[0]); ready.then(() => load(nxt, D[1])); if (!red) { pic.film(`/cms/in-${D[0].id}.mp4`); nxt.film(`/cms/in-${D[1].id}.mp4`) }
     let open = red ? 0 : 1, going = false; if (!red) { pic.fold = 1; nxt.fold = 1; track(root.querySelector('.iv--n'), (k) => nxt.set(1 - ease(0.1, 0.95, k)), { start: 'top bottom', end: 'top top', scrub: 0.4 }) }
     const tick = () => { if (going) open *= 0.945; const t = Math.max(open, clamp(Math.abs(scroll.vel || 0) / 90, 0, 0.5)), f = pic.fold + (t - pic.fold) * 0.14; pic.set(f < 0.006 ? 0 : f); pic.draw(); nxt.draw() }
     if (!red) gsap.ticker.add(tick)

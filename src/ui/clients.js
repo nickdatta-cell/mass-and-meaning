@@ -5,11 +5,13 @@ import { roster, liveMarks } from '../data/content.js'
 import { reduced } from './fx.js'
 export const clientsHTML = () => /* html */ `<section class="gd" data-tone="light" aria-label="People on our team have worked for"><canvas aria-hidden="true"></canvas><p class="lab">People on our team have worked for</p><ul>${roster.map((n) => `<li>${n}</li>`).join('')}</ul><h2 class="gd__n" aria-hidden="true"></h2><p class="note">Work done before Mass &amp; Meaning.</p></section>`
 const logos = { ...own, ...liveMarks }, EM = '#FF501E'
+// ?bg=glass, city or steel shows the other candidates
+const BG = { people: ['people', 0.8], glass: ['glass', 0.62], city: ['city', 0.8], steel: ['steel', 0.62] }
 export function mountClients(root) {
   const sec = root.querySelector('.gd'); if (!sec || reduced()) return () => {}
-  const cv = sec.querySelector('canvas'), x = cv.getContext('2d'), name = sec.querySelector('.gd__n'), pic = new Image(); pic.src = '/img/x-ship.webp'
+  const cv = sec.querySelector('canvas'), x = cv.getContext('2d'), name = sec.querySelector('.gd__n'), pic = new Image(), bg = BG[new URLSearchParams(location.search).get('bg')] || BG.people; pic.onerror = () => { pic.onerror = null; pic.src = '/img/x-ship.webp' }; pic.src = `/cms/bg-${bg[0]}${innerWidth < innerHeight ? '-tall' : ''}.webp`
   const low = document.createElement('canvas'), lx = low.getContext('2d'); let W = 0, H = 0, D = 1, C = 5, R = 4, X = 0, Y = 0, cw = 0, ch = 0, cells = [], seen = false, last = performance.now(), T = 0, nextSwap = 0.6, nextLook = 1.2, aim = 0, bx = null, shift = 0, rows = []
-  const marks = roster.filter((n) => logos[n]).map((n, i) => { const l = logos[n], [vx, vy, vw, vh] = l.vb.split(' ').map(Number), d = l.d || [...l.body.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join(' '); return { n, i, p: new Path2D(d), vx, vy, vw, vh, cell: -1, k: 0, to: 1, at: 0 } })
+  const marks = roster.filter((n) => logos[n]).map((n, i) => { const l = logos[n], [vx, vy, vw, vh] = l.vb.split(' ').map(Number), d = l.d || [...l.body.matchAll(/ d="([^"]+)"/g)].map((m) => `M0 0${m[1]}`).join(' '); return { n, i, p: new Path2D(d), vx, vy, vw, vh, cell: -1, k: 0, to: 1, at: 0 } })
   const m = { x: -999, y: -999, on: 0, k: 0 }
   const size = () => {
     const w = sec.clientWidth, h = sec.clientHeight; if (w === W && h === H) return; W = w; H = h; D = Math.min(devicePixelRatio || 1, 2); cv.width = W * D; cv.height = H * D; const phone = W < 760; C = phone ? 3 : 6; R = phone ? 6 : 4; const pad = parseFloat(getComputedStyle(name).left) || 24, top = phone ? 138 : Math.max(128, H * 0.175), bot = phone ? W * 0.15 + 62 : W * 0.075 + 58; X = pad; Y = top; cw = (W - pad * 2) / C; ch = (H - top - bot) / R
@@ -24,7 +26,7 @@ export function mountClients(root) {
   const draw = (dt) => {
     size(); T += dt; x.setTransform(D, 0, 0, D, 0, 0); x.fillStyle = '#0c0c0b'; x.fillRect(0, 0, W, H); m.k += (m.on - m.k) * Math.min(1, dt * 6)
     if (pic.naturalWidth) { // the picture slips sideways in bands, like a signal that can't hold
-      const s = Math.max(W / pic.naturalWidth, H / pic.naturalHeight) * 1.16, w = pic.naturalWidth * s, h = pic.naturalHeight * s, ox = (W - w) / 2 + Math.sin(T * 0.09) * W * 0.02, oy = (H - h) * (0.5 + Math.cos(T * 0.07) * 0.14); x.globalAlpha = 0.46; x.drawImage(pic, ox, oy, w, h); for (let i = 0; i < 5; i++) { const by = ((Math.sin(i * 12.9 + Math.floor(T * (0.7 + i * 0.13))) * 0.5 + 0.5) * H), bh = 5 + i * 9, sl = Math.sin(T * 3 + i * 2) * (14 + shift * 90); x.drawImage(pic, 0, clamp((by - oy) / s, 0, pic.naturalHeight - 1), pic.naturalWidth, bh / s, ox + sl, by, w, bh) } x.globalAlpha = 1
+      const s = Math.max(W / pic.naturalWidth, H / pic.naturalHeight) * 1.16, w = pic.naturalWidth * s, h = pic.naturalHeight * s, ox = (W - w) / 2 + Math.sin(T * 0.09) * W * 0.02, oy = (H - h) * (0.5 + Math.cos(T * 0.07) * 0.14); x.globalAlpha = bg[1]; x.drawImage(pic, ox, oy, w, h); for (let i = 0; i < 5; i++) { const by = ((Math.sin(i * 12.9 + Math.floor(T * (0.7 + i * 0.13))) * 0.5 + 0.5) * H), bh = 5 + i * 9, sl = Math.sin(T * 3 + i * 2) * (14 + shift * 90); x.drawImage(pic, 0, clamp((by - oy) / s, 0, pic.naturalHeight - 1), pic.naturalWidth, bh / s, ox + sl, by, w, bh) } x.globalAlpha = 1
     }
     shift *= 0.94; x.lineWidth = 1; x.strokeStyle = 'rgba(255,80,30,.78)'; for (let i = 0; i <= C; i++) line(X + i * cw, Y, X + i * cw, Y + R * ch); for (let j = 0; j <= R; j++) line(X, Y + j * ch, X + C * cw, Y + j * ch)
     x.strokeStyle = EM; x.lineWidth = 2; for (let i = 0; i <= C; i++) for (let j = 0; j <= R; j++) { const [a, b] = bend(X + i * cw, Y + j * ch); x.beginPath(); x.moveTo(a - 5, b); x.lineTo(a + 5, b); x.moveTo(a, b - 5); x.lineTo(a, b + 5); x.stroke() }

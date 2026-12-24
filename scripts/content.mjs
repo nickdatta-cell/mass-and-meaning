@@ -7,6 +7,7 @@ const q = `{
   "projects": *[_type == "project" && hidden != true && defined(slug.current) && defined(cover.asset)] | order(coalesce(date, "1900-01-01") desc, title asc) { title, "slug": slug.current, client, line, summary, tags, sector, "cover": cover.asset->url, "w": cover.asset->metadata.dimensions.width, "h": cover.asset->metadata.dimensions.height, "crop": cover.crop, "spot": cover.hotspot, "gallery": gallery[defined(asset)]{ "url": asset->url, alt } },
   "featured": *[_type == "homepage"][0].highlighted[]->slug.current,
   "clients": *[_type == "client"] | order(coalesce(order, 999) asc, title asc) { title, "logo": logo.asset->url },
+  "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png","bg-glass.png","bg-glass-tall.png","bg-city.png","bg-city-tall.png","bg-steel.png","bg-steel-tall.png"]] { "name": originalFilename, url },
   "settings": *[_type == "settings"][0] { email, linkedin, instagram }
 }`
 const save = async (url, name) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); fs.writeFileSync(path.join(dir, name), Buffer.from(await r.arrayBuffer())); return `/cms/${name}` }
@@ -19,6 +20,8 @@ try {
     p.image = await save(cut(p, Math.min(2400, p.w || 2000)), `${p.slug}.webp`); p.thumb = await save(cut(p, 1000), `${p.slug}-s.webp`)
     p.gallery = await Promise.all((p.gallery || []).map(async (g, i) => ({ src: await save(`${g.url}?w=2000&fit=max&fm=webp&q=82`, `${p.slug}-${i + 1}.webp`), alt: g.alt || '' }))); p.tags ||= []; p.line ||= ''; p.summary ||= ''; for (const k of ['cover', 'w', 'h', 'crop', 'spot']) delete p[k]
   }
-  for (const c of d.clients) if (c.logo) { const svg = await (await fetch(c.logo)).text(), vb = svg.match(/viewBox="([^"]+)"/)?.[1], paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]); delete c.logo; if (vb && paths.length) c.mark = { vb: vb.replace(/,/g, ' ').trim().split(/\s+/).join(' '), d: paths.join(' ') }; else console.warn(`content: ${c.title} needs a simpler SVG, made of paths`) }
+  for (const c of d.clients) if (c.logo) { const svg = await (await fetch(c.logo)).text(), vb = svg.match(/viewBox="([^"]+)"/)?.[1], paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]); delete c.logo; if (vb && paths.length) c.mark = { vb: vb.replace(/,/g, ' ').trim().split(/\s+/).join(' '), d: paths.map((p) => `M0 0${p}`).join(' ') }; else console.warn(`content: ${c.title} needs a simpler SVG, made of paths`) }
+  // what lies behind the client logos
+  await Promise.all((d.backs || []).map((b) => save(`${b.url}?w=${b.name.includes('tall') ? 1100 : 2200}&fm=webp&q=70`, b.name.replace('.png', '.webp')))); console.log(`content: ${d.backs?.length || 0} backgrounds`); delete d.backs
   d.featured = (d.featured || []).filter(Boolean); fs.writeFileSync(out, JSON.stringify(d)); console.log(`content: ${d.projects.length} projects and ${d.clients.length} clients from Sanity`)
 } catch (e) { if (!fs.existsSync(out)) fs.writeFileSync(out, '{}'); console.warn('content: using the built-in projects.', e.message) }

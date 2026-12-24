@@ -1,0 +1,14 @@
+@import "../src/styles/site.css";
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{background:var(--bg,#FF501E);color:var(--fg,#121211);transition:color .4s;position:fixed;inset:0}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#c.is-held{cursor:grabbing}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:20px var(--pad);pointer-events:none}header>*{pointer-events:auto}header button{font-weight:700;padding:10px 0}
+#ui{position:fixed;inset:auto 0 0;padding:0 var(--pad) max(20px,env(safe-area-inset-bottom));pointer-events:none}
+.row{display:grid;grid-template-columns:clamp(92px,11vw,190px) 1fr auto;gap:16px;align-items:center;border-top:2px solid currentColor;min-height:clamp(60px,8.4vh,86px);pointer-events:auto}.k{font-weight:900;font-size:clamp(20px,1.9vw,34px);letter-spacing:-.04em}
+#mats{display:flex;gap:clamp(14px,2vw,38px);overflow-x:auto;scrollbar-width:none}#mats label{position:relative;cursor:pointer;flex:none}#mats input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+#mats span{display:block;font-size:clamp(20px,1.9vw,34px);letter-spacing:-.035em;line-height:44px;opacity:.72;transition:opacity .2s}#mats label:hover span,#mats :checked+span{opacity:1}#mats :checked+span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.22em}#mats :focus-visible+span{outline:3px solid;outline-offset:2px}
+#kg{font:700 clamp(17px,1.4vw,24px)/1 var(--monof);letter-spacing:-.03em;min-width:5.2em;text-align:right;font-variant-numeric:tabular-nums}
+#say{width:100%;min-width:0;background:none;border:0;border-radius:0;color:inherit;font:500 clamp(20px,1.9vw,34px)/1.2 var(--sans);letter-spacing:-.03em;padding:10px 0;outline:0}#say:focus{box-shadow:0 2px 0 currentColor}
+#fold{font-weight:900;font-size:clamp(20px,1.9vw,34px);letter-spacing:-.04em;min-width:3.4em;text-align:right;line-height:44px}
+#cue{position:fixed;left:0;right:0;bottom:calc(clamp(130px,19vh,200px) + 26px);text-align:center;font:400 14px/1 var(--monof);transition:opacity .4s;pointer-events:none}#cue.off{opacity:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){.row{grid-template-columns:86px 1fr auto;gap:10px}#ui .row:first-child{grid-template-columns:86px 1fr}#ui .row:first-child #mats{grid-column:1/-1;order:3;margin:-6px 0 8px}#kg{text-align:right}#cue{bottom:220px}#say{font-size:17px}#fold{font-size:20px;min-width:0}}

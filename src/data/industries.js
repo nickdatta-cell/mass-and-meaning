@@ -25,7 +25,7 @@ const THINGS = {
   healthcare: 'stethoscope bed pillbottle heart', food: 'fries tractor cup burger', cpg: 'spray can perfume parcel', retail: 'cart gift mannequin register', fashion: 'heel glasses bag sewing', travel: 'van plane backpack compass',
   arts: 'mask projector bust piano', family: 'bear joystick train horse', public: 'globe bus megaphone microscope', impact: 'bee pump plant lighthouse',
 }
-// the one that stands for the whole industry in the overview (/cms/in-all.glb)
+// the one that stands for the whole industry in the overview
 const HERO = { defense: 'helmet', automotive: 'car', technology: 'robot', finance: 'safe', manufacturing: 'gearbox', energy: 'turbine', healthcare: 'heart', food: 'menu', cpg: 'perfume', retail: 'cart', fashion: 'heel', travel: 'plane', arts: 'bust', family: 'bear', public: 'globe', impact: 'lighthouse' }
 export const industries = [
   { id: 'defense', name: 'Defense & Aerospace', bg: '#121211', line: 'Show what it does without showing what you can\u2019t.', body: 'The buyer, the operator and the public each need a different version of the same truth. We agree what can be disclosed first, then make that part impossible to misread.', make: ['Brand and launch', 'Trade show stands', 'Technical 3D and film', 'Proposal design'], work: ['m-pact', 'artemis'] },

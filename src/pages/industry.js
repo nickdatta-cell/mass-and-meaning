@@ -13,7 +13,7 @@ function mountHall(root, d) {
   const sec = root.querySelector('.hl'), cv = sec.querySelector('canvas'), bs = [...sec.querySelectorAll('button')], phone = innerWidth <= 820, red = reduced(), pin = !phone && !red, N = bs.length; let cur = 0
   sec.classList.toggle('is-pin', pin)
   const set = (i) => { cur = i; bs.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i) }); if (lv.scene && !pin) lv.scene.to = i }
-  const lv = live(cv, async () => { const { Hall } = await import('../three/hall.js'); return Hall.make(cv, `/cms/in-${d.id}.glb`, d.things, { phone, fly: FLY }) }, { margin: '160% 0px', onReady(s) { s.to = s.at = cur; s.onSwipe = (k) => { const i = cur + k; if (i >= 0 && i < N) set(i) }; if (location.search.includes('dbg')) window.__h = s } })
+  const lv = live(cv, async () => { const { Hall } = await import('../three/hall.js'); return Hall.make(cv, d.things, { phone, fly: FLY, start: () => cur }) }, { margin: '160% 0px', onReady(s) { s.to = s.at = cur; s.onSwipe = (k) => { const i = cur + k; if (i >= 0 && i < N) set(i) }; if (location.search.includes('dbg')) window.__h = s } })
   if (pin) track(sec, (p) => { const x = p * (N - 1), n = Math.round(x), f = x - n, t = n + Math.sign(f) * Math.max(0, Math.abs(f) - 0.3) * 2.5; if (lv.scene) lv.scene.to = clamp(t, 0, N - 1); if (n !== cur) set(n) }, { scrub: false })
   bs.forEach((b, i) => b.addEventListener('click', () => { if (!pin) return set(i); const r = sec.getBoundingClientRect(), y = scrollY + r.top + (r.height - innerHeight) * i / (N - 1); scroll.lenis ? scroll.lenis.scrollTo(y, { duration: 1.2 }) : scrollTo(0, y) }))
   return () => lv.destroy()
@@ -22,7 +22,7 @@ function mountHall(root, d) {
 function mountFall(root, d) {
   if (reduced()) return () => {}
   const sec = root.querySelector('.iq'), cv = sec.querySelector('canvas'), phone = innerWidth <= 820; let P = null, st = null
-  const lv = live(cv, async () => { const [{ things }, { Pile }] = await Promise.all([import('../three/hall.js'), import('../three/pile.js')]); P = await Pile.of(cv, await things(`/cms/in-${d.id}.glb`, d.things), phone ? 2 : 3, { phone }); return P }, { margin: '100% 0px' })
+  const lv = live(cv, async () => { const [{ things }, { Pile }] = await Promise.all([import('../three/hall.js'), import('../three/pile.js')]); P = await Pile.of(cv, await things(d.things), phone ? 2 : 3, { phone }); return P }, { margin: '100% 0px' })
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); let n = 0; const go = () => (P ? P.drop() : n++ < 80 && setTimeout(go, 150)); go() } }, { threshold: 0.45 }); io.observe(sec)
   const xy = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)] }
   cv.addEventListener('pointerdown', (e) => { if (!P) return; st = P.down(...xy(e)); if (st) { cv.setPointerCapture(e.pointerId); cv.classList.add('is-grab') } })

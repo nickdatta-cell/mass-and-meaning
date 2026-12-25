@@ -4,6 +4,7 @@ import { blocksHTML, mountBlocks } from '../ui/blocks.js'
 import { scroll, stopScroll, startScroll } from '../scroll.js'
 import { reduced, clamp } from '../ui/fx.js'
 import { navigate } from '../router.js'
+import { need3d } from '../ui/gl.js'
 import nf from './notfound.js'
 const find = (p) => cases.find((w) => w.slug === p[0]), nextOf = (w) => work[(work.indexOf(w) + 1) % work.length], TONE = ['light', 'ink', 'light', 'ink']
 export default {
@@ -19,7 +20,7 @@ export default {
   async mount({ root, params }) {
     const w = find(params); if (!w) return {}; const $ = (q) => root.querySelector(q), rm = $('.rm'), cv = $('.rm canvas'), n = nextOf(w), caps = [...root.querySelectorAll('.cap')], off = [], phone = innerWidth < 760, cs = $('.cs'); window.__seam = null; if (cs) off.push(mountBlocks(cs)); const end = { destroy() { off.forEach((f) => f()) } }
     const foot = root.querySelector('#footer'); if (reduced()) { rm.classList.add('is-flat'); return end }
-    let R; try { const { Room } = await import('../world/room.js'); await Promise.all([document.fonts.load('900 100px "Söhne"'), new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = w.image; setTimeout(r, 4000) })]); R = new Room(cv, { cover: w.image, line: w.line || w.title, gallery: cs ? [] : w.gallery, next: n.image, index: Math.max(0, work.indexOf(w)), phone }) } catch (e) { console.warn(e); rm.classList.add('is-flat'); return end }
+    let R; try { need3d(); const { Room } = await import('../world/room.js'); await Promise.all([document.fonts.load('900 100px "Söhne"'), new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = w.image; setTimeout(r, 4000) })]); R = new Room(cv, { cover: w.image, line: w.line || w.title, gallery: cs ? [] : w.gallery, next: n.image, index: Math.max(0, work.indexOf(w)), phone }) } catch (e) { console.warn(e); rm.classList.add('is-flat'); return end }
     rm.classList.add('is-live'); foot.hidden = true; const u = phone ? 88 : 100, kw = R.keys.find((k) => k.n === 'words'), kn = R.keys.find((k) => k.n === 'next'), xW = (kw.s + kw.e) / 2 + 0.15 * kw.w, xN = kn.s - 0.15; if (cs) { $('.rm__a').style.height = `${xW * u + 108}vh`; $('.rm__b').style.height = `${(R.total - xN) * u}vh` } else rm.style.height = `${R.total * u + 100}vh`
     // with blocks, the room waits behind them: first half before, second half after
     let hid = false; const spot = (y) => { if (!cs) return clamp(y / range()); const H = innerHeight, U = H * u / 100, t = cs.offsetTop, b = t + cs.offsetHeight; hid = y >= t - 1 && y <= b - H + 1; return clamp((y < b - H ? (y > t ? xN : Math.min(y / U, xW)) : xN + (y - (b - H)) / U) / R.total) }

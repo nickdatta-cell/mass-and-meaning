@@ -43,8 +43,8 @@ export default {
     chip.querySelector('button').addEventListener('click', () => { about = ''; chip.hidden = true })
 
     // the mark gathers with every answer, and a bigger budget gives it more mass
-    const cv = $('.ct__3d canvas'), lv = live(cv, async () => { const { Pieces } = await import('../three/pieces.js'); const p = new Pieces(cv, { shapes: ['cloud', 'mark'], n: innerWidth < 760 ? 700 : 1300, stagger: 1.6, dark: '#0d0d0c', bright: '#0d0d0c', zoom: 0.94 }); mass(p); p.t = p.to; return p })
-    const mass = (p = lv.scene) => { if (!p) return; p.to = 0.16 + 0.84 * (i / last); const b = BUDGET.indexOf(form.querySelector('[name=budget]:checked')?.value); gsap.to(p, { deep: b < 0 || b === 5 ? 1 : 0.6 + b * 0.42, duration: red ? 0 : 1.1, ease: 'back.out(1.6)' }) }
+    const cv = $('.ct__3d canvas'), lv = live(cv, async () => { const { Pieces } = await import('../three/pieces.js'); const p = new Pieces(cv, { shapes: ['cloud', 'mark'], n: innerWidth < 760 ? 700 : 1300, stagger: 1.6, dark: '#0d0d0c', bright: '#0d0d0c', zoom: 0.94 }); mass(p); p.t = p.to; return p }, { still: (k) => `/img/still/ct-${k}.webp` })
+    const mass = (p = lv.scene) => { lv.pose(i); if (!p) return; p.to = 0.16 + 0.84 * (i / last); const b = BUDGET.indexOf(form.querySelector('[name=budget]:checked')?.value); gsap.to(p, { deep: b < 0 || b === 5 ? 1 : 0.6 + b * 0.42, duration: red ? 0 : 1.1, ease: 'back.out(1.6)' }) }
     const mv = (e) => { if (e.pointerType === 'mouse') lv.scene?.point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) }; $('.ct').addEventListener('pointermove', mv)
 
     const sum = () => { const d = read(); $('.sum').replaceChildren(...LABEL.filter(([k]) => d[k]).map(([k, l, s]) => { const w = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'), b = document.createElement('button'); t.textContent = l; v.textContent = d[k]; b.type = 'button'; b.textContent = 'Edit'; b.setAttribute('aria-label', `Edit ${l.toLowerCase()}`); b.addEventListener('click', () => { fromReview = true; go(s) }); w.append(t, v, b); return w })) }

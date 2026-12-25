@@ -1,4 +1,5 @@
 import { pictureLum } from './ink.js'
+import { has3d } from './gl.js'
 // A picture on a sheet that folds. `fold` 0 is flat, 1 is pleated on the brand's own slope: 3 up for 4 across.
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'
 const FS = `precision highp float;varying vec2 v;uniform sampler2D t,t2;uniform vec2 r,i,i2;uniform float f,n,z,q;uniform vec2 m,m2;
@@ -15,7 +16,7 @@ void main(){
 export class Pleat {
   constructor(canvas, { n = 4, focus = [0, 0] } = {}) {
     canvas.lumAt = (x, y, r) => this.lumAt(x, y, r); this.c = canvas; this.n = n; this.focus = focus; this.fold = 0; this.q = 0; this.zoom = 1; this.tex = new Map(); this.dirty = true
-    const g = (this.g = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }))
+    const g = (this.g = !has3d() ? null : canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }))
     if (!g) return
     const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o }
     const p = (this.p = g.createProgram()); g.attachShader(p, sh(g.VERTEX_SHADER, VS)); g.attachShader(p, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(p); g.useProgram(p)
@@ -27,7 +28,7 @@ export class Pleat {
   load(url) {
     if (!this.tex.has(url)) this.tex.set(url, new Promise((res) => {
       const im = new Image(); im.onerror = () => res(null)
-      im.onload = () => { if (this.dead || !this.g) return res(null); const g = this.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); this.dirty = true; res({ t, im, w: im.naturalWidth, h: im.naturalHeight }) }
+      im.onload = () => { if (this.dead) return res(null); if (!this.g) return res({ im, w: im.naturalWidth, h: im.naturalHeight }); const g = this.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); this.dirty = true; res({ t, im, w: im.naturalWidth, h: im.naturalHeight }) }
       im.src = url
     }))
     return this.tex.get(url)
@@ -35,8 +36,8 @@ export class Pleat {
   show(url) { this.want = url; this.c.style.backgroundImage = `url(${url})`; return this.load(url).then((t) => { if (t && this.want === url) { this.cur = t; this.dirty = true; this.draw() } }) }
   /** A film on the folding sheet: the first frame shows at once, the film takes over when it can play and rests while it is out of view. */
   film(src) {
-    const v = (this.v = document.createElement('video')), g = this.g; if (!g) return; Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = src
-    v.addEventListener('playing', () => { if (this.dead || this.roll) return; const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, x] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, x); this.roll = { t, im: this.cur?.im, w: v.videoWidth, h: v.videoHeight } })
+    const v = (this.v = document.createElement('video')), g = this.g; Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = src
+    v.addEventListener('playing', () => { if (this.dead || this.roll) return; if (!g) { v.className = 'plain'; this.c.after(v); this.roll = {}; return } const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, x] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, x); this.roll = { t, im: this.cur?.im, w: v.videoWidth, h: v.videoHeight } })
     this.io = new IntersectionObserver(([e]) => { this.on = e.isIntersecting; e.isIntersecting ? v.play().catch(() => {}) : v.pause() }, { rootMargin: '10% 0px' }); this.io.observe(this.c)
   }
   /** Turn to another picture: panel by panel while `q` runs from 0 to 1, then done() makes it the one that stays. */
@@ -44,7 +45,7 @@ export class Pleat {
   done() { if (!this.to) return; this.cur = this.to.t; this.focus = this.to.focus; this.to = null; this.q = 0; this.dirty = true }
   set(f) { if (Math.abs(f - this.fold) < 0.0008) return; this.fold = f; this.dirty = true }
   draw() {
-    const g = this.g; if (g && this.roll && this.on && this.v.readyState >= 2 && this.v.currentTime !== this.vt) { this.vt = this.v.currentTime; g.bindTexture(g.TEXTURE_2D, this.roll.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, this.v); this.cur = this.roll; this.dirty = true }
+    const g = this.g; if (!g) { this.c.style.backgroundPosition = `${50 + this.focus[0] * 50}% 50%`; if (this.v) this.v.style.objectPosition = this.c.style.backgroundPosition; return } if (this.roll && this.on && this.v.readyState >= 2 && this.v.currentTime !== this.vt) { this.vt = this.v.currentTime; g.bindTexture(g.TEXTURE_2D, this.roll.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, this.v); this.cur = this.roll; this.dirty = true }
     if (!g || !this.cur || !this.dirty || !this.c.width) return; this.dirty = false
     g.bindTexture(g.TEXTURE_2D, this.cur.t); g.uniform2f(this.u.r, this.c.width, this.c.height); g.uniform2f(this.u.i, this.cur.w, this.cur.h); g.uniform1f(this.u.f, this.fold); g.uniform1f(this.u.n, this.n); g.uniform1f(this.u.z, this.zoom); g.uniform2f(this.u.m, this.focus[0], this.focus[1]); if (this.to) { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, this.to.t.t); g.activeTexture(g.TEXTURE0); g.uniform1i(this.u.t2, 1); g.uniform2f(this.u.i2, this.to.t.w, this.to.t.h); g.uniform2f(this.u.m2, this.to.focus[0], this.to.focus[1]) } g.uniform1f(this.u.q, this.to ? this.q : 0); g.drawArrays(g.TRIANGLES, 0, 3)
   }

@@ -7,6 +7,7 @@ import { clientsHTML, mountClients } from '../ui/clients.js'
 import { scroll, stopScroll, startScroll } from '../scroll.js'
 import { reduced, clamp, rise } from '../ui/fx.js'
 import { navigate } from '../router.js'
+import { need3d } from '../ui/gl.js'
 const ORDER = featured
 const MARK = '<path d="M0 24L32 0L64 24L96 0L128 24L128 48L96 24L64 48L32 24L0 48Z"/><path d="M0 56L32 32L64 56L96 32L128 56L128 80L96 56L64 80L32 56L0 80Z"/><path d="M0 88L32 64L64 88L96 64L128 88L128 112L96 88L64 112L32 88L0 112Z"/>'
 const FLY = { '/work': 'work0' }, BELOW = { '/industries': '#industries', '/expertise': '#what' }
@@ -21,17 +22,15 @@ export default {
     <p class="wd__cue" aria-hidden="true">Scroll to go in</p>
   </div></section>${whatHTML()}${thingsHTML()}
     <section class="nd on-dark" data-tone="light"><img src="/img/line.webp" alt="A dark hall. The blocks “Trusted”, “partner” and “for innovative” float away. The orange block “since 1987” stays on the floor" loading="lazy" width="1800" height="1012"><form class="nd__t" id="line"><h2>What does your first line weigh?</h2><p>Type the first sentence of your website. See which words stay down, and leave with a better one.</p><label class="ng__i"><span class="vh">Your first line</span><input name="line" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="We help…"></label><button type="submit" class="btn">Drop it</button></form></section>${clientsHTML()}
-    <section class="ask" data-tone="dark"><form id="ask"><label for="askIn" data-up>What are you trying to explain?</label><div class="ask__in"><input id="askIn" name="q" autocomplete="off" maxlength="240" placeholder="Write it here"><button type="submit">Start a project</button></div></form></section>`,
+    <section class="ask" data-tone="dark"><h2 data-up>What are you trying to explain?</h2><a class="btn" href="/contact" data-link>Start a project</a></section>`,
 
   async mount({ root }) {
     const $ = (q) => root.querySelector(q), wd = $('.wd'), cv = $('.wd canvas'), caps = [...root.querySelectorAll('.cap')], red = reduced(), phone = innerWidth < 760, off = []
-    const input = $('#askIn'), form = $('#ask')
-    form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value.trim(); if (v) try { const d = JSON.parse(sessionStorage.getItem('mm-draft') || '{}'); d.message = [v]; sessionStorage.setItem('mm-draft', JSON.stringify(d)) } catch (_) {} navigate('/contact') })
-    $('#line').addEventListener('submit', (e) => { e.preventDefault(); const v = e.target.line.value.trim(); if (v) try { sessionStorage.setItem('mm-line-go', v) } catch (_) {} navigate('/test-your-line') })
+        $('#line').addEventListener('submit', (e) => { e.preventDefault(); const v = e.target.line.value.trim(); if (v) try { sessionStorage.setItem('mm-line-go', v) } catch (_) {} navigate('/test-your-line') })
     const flat = () => { wd.classList.add('is-flat'); return { destroy: () => off.forEach((f) => f()) } }
     off.push(mountWhat(root), mountThings(root), mountClients(root)); rise(root)
     if (red) return flat()
-    let W, sound; try { const m = await import('../world/world.js'); sound = await import('../world/sound.js'); await document.fonts.load('900 100px "Söhne"'); W = new m.World(cv, { projects: ORDER, phone, onArrive: (n) => arrive(n) }) } catch (e) { console.warn(e); return flat() }
+    let W, sound; try { need3d(); const m = await import('../world/world.js'); sound = await import('../world/sound.js'); await document.fonts.load('900 100px "Söhne"'); W = new m.World(cv, { projects: ORDER, phone, onArrive: (n) => arrive(n) }) } catch (e) { console.warn(e); return flat() }
     wd.classList.add('is-live'); wd.style.height = `${W.total * (phone ? 74 : 88) + 100}vh`
     const paint = () => { const c = `#${W.bg.getHexString()}`; if (c !== wd.dataset.c) { wd.dataset.c = c; wd.style.background = c; document.body.style.backgroundColor = c; document.documentElement.style.backgroundColor = c } }; off.push(() => { document.body.style.backgroundColor = ''; document.documentElement.style.backgroundColor = '' })
     const cue = $('.wd__cue'), dot = $('.wd__map circle'), hud = $('.wd__hud'), fills = [...root.querySelectorAll('.wd__fill path')]; let p = 0, seen = true, going = false, want = 0, hold = !!history.state?.stop

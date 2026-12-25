@@ -27,8 +27,8 @@ export default {
     ${clientsHTML()}`,
   mount({ root }) {
     const red = reduced(), sec = root.querySelector('.gs'), cv = sec.querySelector('canvas'), cs = [...sec.querySelectorAll('.gs__c')], veil = sec.querySelector('.gs__v'), phone = innerWidth < 760; let G = null, p = 0, cur = 0; if (red) sec.classList.add('is-flat')
-    const lv = live(cv, async () => { const { Glass } = await import('../three/glass.js'); G = new Glass(cv, { phone }); G.p = G.q = red ? 0 : p; if (location.search.includes('dbg')) window.__g = G; return G })
-    const show = (i) => { if (i === cur) return; cur = i; cs.forEach((c, n) => c.classList.toggle('is-on', n === i)) }
+    const lv = live(cv, async () => { const { Glass } = await import('../three/glass.js'); G = new Glass(cv, { phone }); G.p = G.q = red ? 0 : p; if (location.search.includes('dbg')) window.__g = G; return G }, { still: (i) => `/img/still/gs-${i}.webp` })
+    const show = (i) => { if (i === cur) return; cur = i; cs.forEach((c, n) => c.classList.toggle('is-on', n === i)); if (i >= 0) lv.pose(i) }
     if (!red) track(sec, (k) => { p = k; if (G) G.p = k; show(k < 0.17 ? 0 : k < 0.45 ? 1 : k < 0.74 ? 2 : -1); veil.style.opacity = ease(0.84, 0.95, k); veil.style.pointerEvents = k > 0.88 ? 'auto' : 'none' }, { start: 'top top', end: 'bottom bottom' })
     const mv = (e) => { if (e.pointerType === 'mouse') G?.mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)) }; window.addEventListener('pointermove', mv, { passive: true })
     if (!red) root.querySelectorAll('.tr__i').forEach((a) => { const im = a.firstElementChild; track(a, (k) => { const r = ease(0.02, 0.42, k); a.style.setProperty('--r', r); im.style.transform = `scale(${1.16 - k * 0.12}) translateY(${(0.5 - k) * 5}%)` }, { start: 'top bottom', end: 'bottom top' }) })

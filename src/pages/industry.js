@@ -12,8 +12,8 @@ const FLY = ['plane', 'bee']
 function mountHall(root, d) {
   const sec = root.querySelector('.hl'), cv = sec.querySelector('canvas'), bs = [...sec.querySelectorAll('button')], phone = innerWidth <= 820, red = reduced(), pin = !phone && !red, N = bs.length; let cur = 0
   sec.classList.toggle('is-pin', pin)
-  const set = (i) => { cur = i; bs.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i) }); if (lv.scene && !pin) lv.scene.to = i }
-  const lv = live(cv, async () => { const { Hall } = await import('../three/hall.js'); return Hall.make(cv, d.things, { phone, fly: FLY, start: () => cur }) }, { margin: '160% 0px', onReady(s) { s.to = s.at = cur; s.onSwipe = (k) => { const i = cur + k; if (i >= 0 && i < N) set(i) }; if (location.search.includes('dbg')) window.__h = s } })
+  const set = (i) => { cur = i; bs.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i) }); lv.pose(i); if (lv.scene && !pin) lv.scene.to = i }
+  const lv = live(cv, async () => { const { Hall } = await import('../three/hall.js'); return Hall.make(cv, d.things, { phone, fly: FLY, start: () => cur }) }, { still: (k) => `/img/still/hl-${d.id}-${k}.webp`, margin: '160% 0px', onReady(s) { s.to = s.at = cur; s.onSwipe = (k) => { const i = cur + k; if (i >= 0 && i < N) set(i) }; if (location.search.includes('dbg')) window.__h = s } })
   if (pin) track(sec, (p) => { const x = p * (N - 1), n = Math.round(x), f = x - n, t = n + Math.sign(f) * Math.max(0, Math.abs(f) - 0.3) * 2.5; if (lv.scene) lv.scene.to = clamp(t, 0, N - 1); if (n !== cur) set(n) }, { scrub: false })
   bs.forEach((b, i) => b.addEventListener('click', () => { if (!pin) return set(i); const r = sec.getBoundingClientRect(), y = scrollY + r.top + (r.height - innerHeight) * i / (N - 1); scroll.lenis ? scroll.lenis.scrollTo(y, { duration: 1.2 }) : scrollTo(0, y) }))
   return () => lv.destroy()

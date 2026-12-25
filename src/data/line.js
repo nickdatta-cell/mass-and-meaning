@@ -36,7 +36,7 @@ export function verdict(l) {
   return ['Nothing floats off.', 'It doesn\u2019t stand out either. There\u2019s no number, name or place that someone could check.']
 }
 // what somebody remembers: forgiving about endings and typos
-const near = (a, b) => { if (a === b) return true; if (/\d/.test(a + b)) return a.replace(/\D/g, '') === b.replace(/\D/g, '') && /\d/.test(a) && /\d/.test(b); const n = Math.min(a.length, b.length); if (n >= 4 && a.slice(0, Math.max(4, n - 2)) === b.slice(0, Math.max(4, n - 2))) return true; if (n < 5 || Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < n && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) }
+const near = (a, b) => { if (a === b) return true; if (/\d/.test(a + b)) return a.replace(/\D/g, '') === b.replace(/\D/g, '') && /\d/.test(a) && /\d/.test(b); const n = Math.min(a.length, b.length); if (n >= 4 && a.slice(0, Math.max(4, n - 2)) === b.slice(0, Math.max(4, n - 2))) return true; if (n < 4 || Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < n && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) }
 export function recall(line, said) {
   const got = words(said).map(bare), key = words(line).map((w) => ({ w: w.replace(/[.,!?;:]+$/, ''), k: bare(w) })).filter((o) => o.k && !SMALL.has(o.k)), kept = [], lost = []
   key.forEach((o) => (got.some((g) => near(g, o.k)) ? kept : lost).push(o.w)); return { kept, lost, all: key.length }

@@ -55,7 +55,7 @@ export class Words {
     const o = { ...q, m, fr, mesh, b, vy: 0, hit: false, off: false }; mesh.userData.o = o; this.words.push(o); if (q.feather) { b.setGravityScale(0.12, true); b.setLinvel({ x: 0, y: -4.5, z: 0 }, true); o.fly = this.T + 1.25 }
   }
   /** It weighs nothing, so off it goes. */
-  lift(o) { if (o.off) return; o.off = true; this.loose(); const b = o.b; b.setEnabledTranslations(true, true, true, true); b.setEnabledRotations(true, true, true, true); b.setGravityScale(-0.16, true); b.setLinearDamping(0.5); for (let i = 0; i < b.numColliders(); i++) b.collider(i).setSensor(true); const s = rnd(this.words.indexOf(o), 8) - 0.5; b.setLinvel({ x: s * 1.4, y: 1.5, z: 0.25 + (this.air = ((this.air || 0) + 1) % 4) * 0.75 }, true); b.setAngvel({ x: 0.3 + s * 0.5, y: s * 0.9, z: s * 0.8 }, true); this.words.forEach((q) => q.b.wakeUp()) }
+  lift(o) { if (o.off) return; o.off = true; o.mesh.castShadow = false; this.loose(); const b = o.b; b.setEnabledTranslations(true, true, true, true); b.setEnabledRotations(true, true, true, true); b.setGravityScale(-0.16, true); b.setLinearDamping(0.5); for (let i = 0; i < b.numColliders(); i++) b.collider(i).setSensor(true); const s = rnd(this.words.indexOf(o), 8) - 0.5; b.setLinvel({ x: s * 1.4, y: 1.5, z: 0.25 + (this.air = ((this.air || 0) + 1) % 4) * 0.75 }, true); b.setAngvel({ x: 0.3 + s * 0.5, y: s * 0.9, z: s * 0.8 }, true); this.words.forEach((q) => q.b.wakeUp()) }
   // words that landed in line may tumble once something moves
   loose() { this.words.forEach((q) => { if (q.straight && !q.off) { q.straight = false; q.b.setEnabledRotations(false, false, true, true) } }) }
   nudge(o) { o.b.applyImpulse({ x: 0, y: o.b.mass() * 2.6, z: 0 }, true) }

@@ -20,6 +20,7 @@ export default {
     <div class="wd__hud"><button type="button" id="snd" aria-pressed="false">Sound off</button><button type="button" class="wd__map" id="map" aria-label="Back to the start"><svg viewBox="-14 -14 156 146" aria-hidden="true">${MARK}<g class="wd__fill">${MARK}</g><circle r="7" cx="64" cy="56"/></svg></button></div>
     <p class="wd__cue" aria-hidden="true">Scroll to go in</p>
   </div></section>${whatHTML()}${thingsHTML()}${clientsHTML()}
+    <a class="nd on-dark" href="/northgate" data-link data-tone="light"><img src="/img/northgate.webp" alt="A lighthouse in a dark hall. A crowd looks up at large orange blocks with words on them" loading="lazy" width="2000" height="1125"><div class="nd__t"><h2>Northgate</h2><div><p>A small game about how we work. One made-up company, one sentence, three moves.</p><span class="btn">Play</span></div></div></a>
     <section class="ask" data-tone="dark"><form id="ask"><label for="askIn" data-up>What are you trying to explain?</label><div class="ask__in"><input id="askIn" name="q" autocomplete="off" maxlength="240" placeholder="Write it here"><button type="submit">Start a project</button></div></form></section>`,
 
   async mount({ root }) {

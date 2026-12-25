@@ -17,7 +17,7 @@ const routes = [
   ...cases.map((w) => [`/work/${w.slug}`, '/src/pages/project.js', [w.slug], `${w.title}, ${w.client}`, w.summary]),
   ['/expertise', '/src/pages/expertise.js', []], ['/industries', '/src/pages/industries.js', []],
   ...industries.map((d) => [`/industries/${d.id}`, '/src/pages/industry.js', [d.id], d.name, d.line]),
-  ['/studio', '/src/pages/studio.js', []], ['/contact', '/src/pages/contact.js', []], ['/test-your-line', '/src/pages/line.js', []],
+  ['/studio', '/src/pages/studio.js', []], ['/contact', '/src/pages/contact.js', []], ['/privacy', '/src/pages/privacy.js', []], ['/terms', '/src/pages/terms.js', []], ['/test-your-line', '/src/pages/line.js', []],
 ]
 const page = (html, title, desc, route) => {
   const full = title ? `${title}. Mass & Meaning` : 'Mass & Meaning. Giving weight to ideas.'

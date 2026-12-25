@@ -17,6 +17,8 @@ const routes = [
   { re: /^\/industries\/([\w-]+)$/, load: () => import('./pages/industry.js'), meta: (m) => { const d = industries.find((x) => x.id === m[1]); return d && { title: d.name, description: d.line } } },
   { re: /^\/studio$/, load: () => import('./pages/studio.js') },
   { re: /^\/test-your-line$/, load: () => import('./pages/line.js') },
+  { re: /^\/privacy$/, load: () => import('./pages/privacy.js') },
+  { re: /^\/terms$/, load: () => import('./pages/terms.js') },
   { re: /^\/contact$/, load: () => import('./pages/contact.js') },
 ]
 const notFound = { load: () => import('./pages/notfound.js') }

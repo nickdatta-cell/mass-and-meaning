@@ -19,7 +19,7 @@ export function footerHTML() {
         ${site.email ? `<a class="foot__e" href="mailto:${site.email}">${site.email}</a>` : ''}<a class="foot__e" href="/test-your-line" data-link>Test your first line</a>
         <ul class="foot__so" aria-label="Follow us">${icon('LinkedIn', site.linkedin)}${icon('Instagram', site.instagram)}${icon('Facebook', site.facebook)}</ul></div></div>
     <a class="foot__logo" href="/" data-link aria-label="Mass &amp; Meaning, home">${lockup}</a>
-    <div class="foot__b"><p>\u00a9 ${new Date().getFullYear()} Mass &amp; Meaning.<br>Some pictures on this site are generated studies.</p></div></footer>`
+    <div class="foot__b"><p>\u00a9 ${new Date().getFullYear()} Mass &amp; Meaning</p><p><a href="/privacy" data-link>Privacy Policy</a><a href="/terms" data-link>Terms &amp; Conditions</a></p></div></footer>`
 }
 export function mountFooter(root) {
   const foot = root.querySelector('#footer'), cv = foot.querySelector('.foot__3d'), red = reduced(), times = [...foot.querySelectorAll('time')]; let open = 0

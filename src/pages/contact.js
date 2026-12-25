@@ -29,7 +29,7 @@ export default {
       <p class="chip" id="about" hidden><span></span><button type="button">Remove</button></p>
       <div class="ct__q">${STEPS.map(([q, h, body], i) => `<fieldset data-i="${i}"${i ? ' hidden' : ''}><legend tabindex="-1">${q}</legend><p class="ct__h">${h}</p>${body}</fieldset>`).join('')}</div>
       <p class="err" id="cerr" role="alert"></p>
-      <div class="ct__go"><button type="button" class="ct__back" id="cback" hidden>Back</button><button class="btn" type="submit" id="cnext">Next</button><button type="button" class="ct__back" id="ccopy" hidden>Copy my brief</button></div></form>
+      <div class="ct__go"><button type="button" class="ct__back" id="cback" hidden>Back</button><button class="btn" type="submit" id="cnext">Next</button><button type="button" class="ct__back" id="ccopy" hidden>Copy my brief</button></div><p class="ct__p" id="cpriv" hidden>We only use this to answer you. Read our <a href="/privacy" data-link>Privacy Policy</a>.</p></form>
     <div id="cdone" hidden tabindex="-1"><h2>Thank you, we have it.</h2><p>We\u2019ll reply by email.</p></div></section>`,
   mount({ root }) {
     const $ = (q) => root.querySelector(q), form = $('#cform'), el = form.elements, err = $('#cerr'), sets = [...root.querySelectorAll('fieldset')], bars = [...root.querySelectorAll('.ct__bar i')], next = $('#cnext'), back = $('#cback'), copy = $('#ccopy'), last = STEPS.length - 1, red = reduced()
@@ -51,7 +51,7 @@ export default {
     const go = (n, quiet) => {
       const way = n > i ? 1 : -1; i = n; if (i === last) { sum(); fromReview = false }
       sets.forEach((s, k) => { s.hidden = k !== i }); bars.forEach((b, k) => b.classList.toggle('is-on', k <= i)); $('#cn').textContent = `${i + 1} of ${STEPS.length}`
-      back.hidden = i === 0; copy.hidden = i !== last; next.textContent = i === last ? 'Send' : fromReview ? 'Done' : 'Next'; err.textContent = ''; mass()
+      back.hidden = i === 0; copy.hidden = $('#cpriv').hidden = i !== last; next.textContent = i === last ? 'Send' : fromReview ? 'Done' : 'Next'; err.textContent = ''; mass()
       if (quiet) return
       if (scrollY > 40) scrollTo({ top: 0, behavior: red ? 'auto' : 'smooth' })
       sets[i].querySelector('legend').focus({ preventScroll: true })

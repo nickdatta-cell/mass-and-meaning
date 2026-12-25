@@ -91,6 +91,9 @@ Upload a file under the same name to replace it, then deploy. `src/three/hall.js
 ## Industry pages
 - The words behind "What we can make" and "Where it gets stuck" are in `src/data/makes.js`, in the same order as `make` in `src/data/industries.js`.
 
+## Privacy Policy and Terms
+- Text in `src/pages/legal.js`. The legal company name, address and registration number go in `company` in `src/data/content.js`. Change the text and date first when the site starts using analytics, a newsletter or a new form service.
+
 ## Footer
 - `src/ui/footer.js`: folded walls with people (`src/three/sheets.js`), the menu as big type, local times, social icons. An icon becomes a link once its address is in Sanity under Site settings.
 - `src/ui/up.js`: the square back-to-top button. It stays away from places that already use that corner.

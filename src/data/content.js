@@ -17,6 +17,9 @@ export const site = {
   short: 'A global design, creative and consultancy agency. US, Europe and Asia.',
 }
 
+// CONFIRM: the legal company behind the site. Shown in the Privacy Policy and the Terms once filled in.
+export const company = { name: '', address: '', number: '' }
+
 export const nav = [
   { href: '/work', label: 'Work' },
   { href: '/expertise', label: 'Expertise' },

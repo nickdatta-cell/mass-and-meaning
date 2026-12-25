@@ -17,7 +17,7 @@ const routes = [
   ...cases.map((w) => [`/work/${w.slug}`, '/src/pages/project.js', [w.slug], `${w.title}, ${w.client}`, w.summary]),
   ['/expertise', '/src/pages/expertise.js', []], ['/industries', '/src/pages/industries.js', []],
   ...industries.map((d) => [`/industries/${d.id}`, '/src/pages/industry.js', [d.id], d.name, d.line]),
-  ['/studio', '/src/pages/studio.js', []], ['/contact', '/src/pages/contact.js', []],
+  ['/studio', '/src/pages/studio.js', []], ['/contact', '/src/pages/contact.js', []], ['/northgate', '/src/pages/northgate.js', []],
 ]
 const page = (html, title, desc, route) => {
   const full = title ? `${title}. Mass & Meaning` : 'Mass & Meaning. Giving weight to ideas.'
@@ -38,6 +38,6 @@ await vite.close()
 
 // Closed to search engines until credits, permissions and contact details are confirmed.
 fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
-fs.writeFileSync(path.join(dist, '_redirects'), '/services /expertise 302\n/about /studio 302\n/lab /studio 302\n')
+fs.writeFileSync(path.join(dist, '_redirects'), '/services /expertise 302\n/about /studio 302\n/lab /northgate 302\n')
 fs.writeFileSync(path.join(dist, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n')
 console.log(`postbuild: ${routes.length} pages written`)

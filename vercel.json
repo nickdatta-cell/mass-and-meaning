@@ -18,7 +18,7 @@
     },
     {
       "source": "/lab",
-      "destination": "/studio",
+      "destination": "/northgate",
       "permanent": false
     }
   ],

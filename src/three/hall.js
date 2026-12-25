@@ -5,12 +5,12 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { People } from './people.js'
 import { cast } from '../world/world.js'
 const GAP = 13, H = 5.2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (i, k) => { const x = Math.sin(i * 47.3 + k * 13.1) * 7351.9; return x - Math.floor(x) }
-function wall(n, w, d, h) { // the same pleats as everywhere else, run out along the whole row
+export function wall(n, w, d, h) { // the same pleats as everywhere else, run out along the whole row
   const pos = [], nor = [], uv = [], ix = [], l = Math.hypot(w, d)
   for (let i = 0; i < n; i++) { const x = (i - 6) * w, z0 = i % 2 ? d : 0, z1 = i % 2 ? 0 : d, b = pos.length / 3; for (const [X, Z, u] of [[x, z0, 0], [x + w, z1, 1]]) for (const y of [0, h]) { pos.push(X, y, Z); nor.push(-(z1 - z0) / l, 0, w / l); uv.push((u + i) * 0.5, y / 6) } ix.push(b, b + 2, b + 1, b + 2, b + 3, b + 1) }
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(ix); return g
 }
-function dim(r) { // what the steel sees: a dark room with a few long lamps
+export function dim(r) { // what the steel sees: a dark room with a few long lamps
   const s = new Scene(), b = new BoxGeometry(1, 1, 1), add = (c, k, sc, p, side) => { const m = new Mesh(b, new MeshBasicMaterial({ color: new Color(c).multiplyScalar(k), ...(side ? { side } : {}) })); m.scale.set(...sc); m.position.set(...p); s.add(m) }
   add('#1b1b1a', 1, [24, 16, 24], [0, 0, 0], BackSide); add('#ffffff', 9, [9, 0.2, 3], [-2, 7.4, 2]); add('#ffffff', 7, [0.2, 8, 1.6], [-11, 1, 4]); add('#dfe6ee', 4, [0.2, 8, 1], [11, 1, -2]); add('#ffffff', 1.6, [6, 3, 0.2], [2, 3, 11])
   const g = new PMREMGenerator(r), t = g.fromScene(s, 0.03).texture; g.dispose(); return t

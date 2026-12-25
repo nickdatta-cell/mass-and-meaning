@@ -21,7 +21,7 @@ function behind(x, y) {
     if (el.lumAt || el.tagName === 'IMG') {
       const r = el.getBoundingClientRect(), px = x - r.left, py = y - r.top
       if (el.lumAt) l = el.lumAt(px, py, r)
-      else { const s = Math.max(r.width / el.naturalWidth, r.height / el.naturalHeight), w = el.naturalWidth * s, h = el.naturalHeight * s; l = pictureLum(el, (px + (w - r.width) / 2) / w, (py + (h - r.height) / 2) / h) }
+      else { const s = Math.max(r.width / el.naturalWidth, r.height / el.naturalHeight), w = el.naturalWidth * s, h = el.naturalHeight * s; [ox, oy] = getComputedStyle(el).objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5)); l = pictureLum(el, (px + (w - r.width) * ox) / w, (py + (h - r.height) * (oy ?? 0.5)) / h) }
     } else if (el instanceof SVGGeometryElement) l = cssLum(getComputedStyle(el).fill)
     else l = cssLum(getComputedStyle(el).backgroundColor)
     if (l != null) return l

@@ -10,12 +10,12 @@ import nf from './notfound.js'
 const FLY = ['plane', 'bee']
 /* the hall: scroll walks you past the four things on a computer; on a phone it is one screen you swipe or tap through */
 function mountHall(root, d) {
-  const sec = root.querySelector('.hl'), cv = sec.querySelector('canvas'), bs = [...sec.querySelectorAll('button')], phone = innerWidth <= 820, red = reduced(), pin = !phone && !red, N = bs.length; let cur = 0
+  const sec = root.querySelector('.hl'), cv = sec.querySelector('canvas'), bs = [...sec.querySelectorAll('button')], ls = bs.map((b) => b.parentElement), phone = innerWidth <= 820, red = reduced(), pin = !phone && !red, N = bs.length; let cur = 0
   sec.classList.toggle('is-pin', pin)
-  const set = (i) => { cur = i; bs.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i) }); lv.pose(i); if (lv.scene && !pin) lv.scene.to = i }
+  const set = (i) => { cur = i; bs.forEach((b, k) => { ls[k].classList.toggle('is-on', k === i); b.setAttribute('aria-expanded', k === i) }); lv.pose(i); if (lv.scene && !pin) lv.scene.to = i }
   const lv = live(cv, async () => { const { Hall } = await import('../three/hall.js'); return Hall.make(cv, d.things, { phone, fly: FLY, start: () => cur }) }, { still: (k) => `/cms/st-hl-${d.id}-${k}.webp`, margin: '160% 0px', onReady(s) { s.to = s.at = cur; s.onSwipe = (k) => { const i = cur + k; if (i >= 0 && i < N) set(i) }; if (location.search.includes('dbg')) window.__h = s } })
   if (pin) track(sec, (p) => { const x = p * (N - 1), n = Math.round(x), f = x - n, t = n + Math.sign(f) * Math.max(0, Math.abs(f) - 0.3) * 2.5; if (lv.scene) lv.scene.to = clamp(t, 0, N - 1); if (n !== cur) set(n) }, { scrub: false })
-  bs.forEach((b, i) => b.addEventListener('click', () => { if (!pin) return set(i); const r = sec.getBoundingClientRect(), y = scrollY + r.top + (r.height - innerHeight) * i / (N - 1); scroll.lenis ? scroll.lenis.scrollTo(y, { duration: 1.2 }) : scrollTo(0, y) }))
+  bs.forEach((b, i) => b.addEventListener('click', () => { if (!pin) { const y = b.getBoundingClientRect().top; set(i); const d = b.getBoundingClientRect().top - y; if (Math.abs(d) > 1) { scroll.lenis ? scroll.lenis.scrollTo(scrollY + d, { immediate: true, force: true }) : scrollBy(0, d) } return } const r = sec.getBoundingClientRect(), y = scrollY + r.top + (r.height - innerHeight) * i / (N - 1); scroll.lenis ? scroll.lenis.scrollTo(y, { duration: 1.2 }) : scrollTo(0, y) }))
   return () => lv.destroy()
 }
 /* the same things fall into the question at the end, and you can throw them */
@@ -37,7 +37,8 @@ export default {
     const i = at(params); if (i < 0) return nf.render({}); const d = industries[i], nx = industries[(i + 1) % industries.length], rows = d.picks.map(pick).join('')
     return /* html */ `<section class="iv" data-tone="light"><div class="iv__p"><canvas role="img" aria-label="${d.alt}"></canvas></div><div class="iv__t"><p>${d.name}</p><h1 data-up>${d.line}</h1></div></section>
     <section class="id__b ash" data-tone="dark"><p class="p" data-up>${d.body}</p></section>
-    <section class="hl" data-tone="light" aria-label="What we can make"><div class="hl__st"><canvas aria-hidden="true"></canvas><h2>What we can make</h2><ol>${d.make.map((m, k) => `<li><button type="button"${k ? '' : ' class="is-on"'}>${m}</button></li>`).join('')}</ol></div></section>
+    <section class="hl" data-tone="light" aria-label="What we can make"><div class="hl__st"><canvas aria-hidden="true"></canvas><h2>What we can make</h2><ol>${d.make.map((m, k) => `<li${k ? '' : ' class="is-on"'}><button type="button" aria-expanded="${!k}" aria-controls="mk${k}">${m}</button><div class="hl__d" id="mk${k}"><div><p><b>What it is</b>${d.about[k].what}</p><p><b>How it helps</b>${d.about[k].helps}</p></div><ul aria-label="What you get">${d.about[k].get.map((g) => `<li>${g}</li>`).join('')}</ul></div></li>`).join('')}</ol></div></section>
+    <section class="st ash ik" data-tone="dark"><h2 class="h" data-up>Where it gets stuck</h2><ol class="rows">${d.stuck.map(([h, p]) => `<li><h3 data-up>${h}</h3><p data-up>${p}</p></li>`).join('')}</ol></section>
     ${rows ? `<section class="iw ash" data-tone="dark"><h2 data-up>Who we did it for</h2><div><ul class="pks">${rows}</ul><p class="note">Work by people on our team, before Mass &amp; Meaning.</p></div></section>` : ''}
     <section class="ask iq" data-tone="dark"><canvas aria-hidden="true"></canvas><p data-up>Working on something in ${FIELD[d.id] || d.name.split(' &')[0].toLowerCase()}?</p><a class="btn" href="/contact?about=${d.id}" data-link>Tell us about it</a></section>
     <nav class="iv iv--n" data-tone="light" aria-label="More industries"><a href="/industries/${nx.id}" data-link><div class="iv__p"><canvas aria-hidden="true"></canvas></div><div class="iv__t"><p>Next industry</p><b>${nx.name}</b></div></a><a class="iv__all" href="/industries" data-link>All sixteen</a></nav>`

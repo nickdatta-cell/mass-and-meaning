@@ -88,6 +88,9 @@ Upload a file under the same name to replace it, then deploy. `src/three/hall.js
 - Good objects come from Tripo H3.1 (9 credits, `face_limit` 120000, PBR on). The first set was made with sam_3_3d (1 credit) and is too rough for close-ups; replace the rest when there are credits.
 - Films, also of the people behind the client marks (`bg-people.mp4`, `bg-people-tall.mp4`), come from the newest `films.tar`.
 
+## Industry pages
+- The words behind "What we can make" and "Where it gets stuck" are in `src/data/makes.js`, in the same order as `make` in `src/data/industries.js`.
+
 ## Footer
 - `src/ui/footer.js`: folded walls with people (`src/three/sheets.js`), the menu as big type, local times, social icons. An icon becomes a link once its address is in Sanity under Site settings.
 - `src/ui/up.js`: the square back-to-top button. It stays away from places that already use that corner.

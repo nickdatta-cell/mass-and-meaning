@@ -9,10 +9,12 @@ const TOWER = 9.4, HI = 0.94, DEEP = 0.62 // how high the tower is; how tall and
 // where the camera stands: x, y, z, then what it looks at
 const CAM = { intro: [[-2.4, 1.6, 13.6], [-2.1, 4.5, -7]], words: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]], light: [[-3, 8.6, 21], [-2.4, 2.6, -2]], own: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]], dark: [[-1.4, 1.7, 17], [0.6, 2.6, 0]] }
 const CAMP = { intro: [[0.6, 1.5, 18], [0.1, 4.1, -7]], words: [[0, 2.4, 25], [0, 3.2, 0]], facts: [[0, 2.6, 26], [0, 1.7, 0]], light: [[0, 9.5, 26], [0, 2.6, -2]], own: [[0, 2.6, 26], [0, 1.7, 0]], dark: [[0, 2.4, 24], [0, 2.4, 0]] }
-function face(text, hot) { // the word, cast on the front of its block
-  const S = 200, c = document.createElement('canvas'), x = c.getContext('2d'), f = `900 ${S * 0.72}px "Söhne", Helvetica, Arial, sans-serif`; x.font = f; x.letterSpacing = `${-S * 0.72 * 0.045}px`; const w = Math.ceil(x.measureText(text).width + S * 0.5); c.width = Math.min(2048, w); c.height = S
-  x.fillStyle = hot ? '#FF501E' : '#dcdcd8'; x.fillRect(0, 0, c.width, S); x.font = f; x.letterSpacing = `${-S * 0.72 * 0.045}px`; x.fillStyle = '#121211'; x.textBaseline = 'alphabetic'; x.fillText(text, S * 0.23, S * 0.74, c.width - S * 0.4)
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return { t, w: c.width / S * HI }
+const S = 200, font = `900 ${S * 0.72}px "Söhne", Helvetica, Arial, sans-serif`, pen = (x) => { x.font = font; x.letterSpacing = `${-S * 0.72 * 0.045}px` }, ruler = () => (ruler.x ||= document.createElement('canvas').getContext('2d'))
+const wide = (text) => { const x = ruler(); pen(x); return Math.ceil(x.measureText(text).width + S * 0.5) / S * HI } // how wide a word's block is at full size
+function face(text, hot, w = wide(text)) { // the word, cast on the front of its block
+  const c = document.createElement('canvas'), x = c.getContext('2d'), full = w / HI * S; c.width = Math.min(3072, Math.round(full)); c.height = S; const k = c.width / full
+  x.fillStyle = hot ? '#FF501E' : '#dcdcd8'; x.fillRect(0, 0, c.width, S); x.scale(k, 1); pen(x); x.fillStyle = '#121211'; x.textBaseline = 'alphabetic'; x.fillText(text, S * 0.23, S * 0.74)
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return { t, w }
 }
 export class Words {
   static async make(canvas, o) { const [m] = await Promise.all([thing('lighthouse'), RAPIER.init(), document.fonts?.load?.('900 100px "Söhne"')]); return new Words(canvas, m.src, o) }
@@ -32,14 +34,18 @@ export class Words {
     const n = (this.n = phone ? 64 : 110); this.P = new People(n, '#ffffff'); this.P.mesh.material.color.set('#1d1d1b'); s.add(this.P.mesh); const W = phone ? 9 : 17
     this.folk = Array.from({ length: n }, (_, i) => { const back = rnd(i, 9) < 0.34, v = (rnd(i, 1) < 0.5 ? -1 : 1) * (0.55 + rnd(i, 2) * 0.5); return { x: (rnd(i, 3) - 0.5) * 2 * W, z: back ? -3.4 + rnd(i, 4) * 3.6 : 4.6 + rnd(i, 4) * (phone ? 6 : 4.6), v, W, ph: rnd(i, 5), h: 0.92 + rnd(i, 6) * 0.14, in: 0, tx: 0, tz: 0, sp: 1.5 + rnd(i, 7) * 0.9, turn: v > 0 ? 1.57 : -1.57 } })
     // the ground, and the block the tower stands on
-    this.w = new RAPIER.World({ x: 0, y: -16, z: 0 }); this.w.numSolverIterations = 14; this.w.createCollider(RAPIER.ColliderDesc.cuboid(60, 1, 60).setTranslation(0, -1, 0).setFriction(1)); this.X = phone ? 0 : 1.6; this.Z = phone ? 2.4 : 2.6; const half = phone ? 3.4 : 4.7; this.sz = phone ? 0.8 : 1; for (const q of [-1, 1]) this.w.createCollider(RAPIER.ColliderDesc.cuboid(0.5, 30, 8).setTranslation(this.X + q * (half + 0.5), 28, this.Z)); this.half = half
+    this.w = new RAPIER.World({ x: 0, y: -16, z: 0 }); this.w.numSolverIterations = 14; this.w.createCollider(RAPIER.ColliderDesc.cuboid(60, 1, 60).setTranslation(0, -1, 0).setFriction(1)); this.X = phone ? 0 : 1.6; this.Z = phone ? 2.4 : 2.6; const half = phone ? 3.4 : 4.45; this.sz = phone ? 0.8 : 1; for (const q of [-1, 1]) this.w.createCollider(RAPIER.ColliderDesc.cuboid(0.5, 30, 8).setTranslation(this.X + q * (half + 0.5), 28, this.Z)); this.half = half
     this.rc = new Raycaster(); this.fl = new Plane(UP, 0); this.box = new BoxGeometry(1, 1, 1); this.bind(); this.fit(); const [p, l] = (phone ? CAMP : CAM).intro; this.cp = new Vector3(...p); this.cl = new Vector3(...l)
   }
   /** Build a line as a wall of words, top row first. `list` = [{ text, heavy, hot }] */
   say(list) {
-    this.clear(); const max = this.half * 2 - 0.4, top = this.phone ? 5 : 5, F = list.map((o) => face(o.text, o.hot)); let rows, x, z = this.sz
-    for (; ; z *= 0.92) { rows = [[]]; x = 0; list.forEach((o, i) => { const f = F[i], k = Math.min(z, max / f.w), q = { ...o, ...f, w: f.w * k, h: HI * k }; if (x + q.w > max && rows[rows.length - 1].length) { rows.push([]); x = 0 } rows[rows.length - 1].push(q); x += q.w + 0.07 }); if (rows.length <= top || z < 0.45) break }
-    rows.forEach((row, j) => { const w = row.reduce((a, q) => a + q.w + 0.07, -0.07); let px = this.X - w / 2; if (!this.phone) px = this.X - this.half + 0.2; row.forEach((q, i) => { this.drop.push({ q: { ...q, straight: true }, x: px + q.w / 2, y: 9 + (rows.length - 1 - j) * 2.2, at: this.T + (rows.length - 1 - j) * 0.42 + i * 0.03 }); px += q.w + 0.07 }) })
+    this.clear(); const room = this.half * 2 - 0.4, G = 0.07, W = list.map((o) => wide(o.text)); let z = this.sz, rows
+    const fold = (max, k) => { const out = [[]]; let x = 0; W.forEach((w, i) => { const q = Math.min(w * k, room); if (x + q > max + 0.001 && out[out.length - 1].length) { out.push([]); x = 0 } out[out.length - 1].push(i); x += q + G }); return out }
+    while ((rows = fold(room, z)).length > 5 && z > 0.42) z *= 0.92
+    // even rows: the narrowest wall that still has this many rows, then every row is filled out to the same width so nothing falls off the end
+    let max = room; const widest = Math.min(room, Math.max(...W) * z); while (max - 0.1 >= widest && fold(max - 0.1, z).length === rows.length) max -= 0.1
+    rows = fold(max, z); const long = Math.max(...rows.map((r) => r.reduce((a, i) => a + Math.min(W[i] * z, room) + G, -G)))
+    rows.forEach((row, j) => { const ws = row.map((i) => Math.min(W[i] * z, room)), extra = (long - ws.reduce((a, w) => a + w + G, -G)) / row.length; let px = this.phone ? this.X - long / 2 : this.X - this.half + 0.2; row.forEach((n, i) => { const k = ws[i] / W[n], w = ws[i] + extra, f = face(list[n].text, list[n].hot, w / k); this.drop.push({ q: { ...list[n], ...f, w, h: HI * k, straight: true }, x: px + w / 2, y: 9 + (rows.length - 1 - j) * 2.2, at: this.T + (rows.length - 1 - j) * 0.42 + i * 0.03 }); px += w + G }) })
   }
   /** One more thing, from high up. */
   add(o) { this.loose(); const f = face(o.text, o.hot), k = Math.min(this.sz, (this.half * 2 - 0.4) / f.w), w = f.w * k; const x = this.X + (rnd(this.words.length, 3) - 0.5) * Math.max(0, this.half * 2 - w - 0.6) * 0.4; this.drop.push({ q: { ...o, ...f, w, h: HI * k }, x: this.phone ? x : Math.min(x, this.X + this.half - w / 2 - 0.2), y: 12, at: (this.last = Math.max(this.T, (this.last || 0) + 0.7)) }) }
@@ -76,7 +82,7 @@ export class Words {
     if (lit && this.auto) { const a = this.T * 0.55, R = this.phone ? 6 : 9; this.to.set(Math.sin(a) * R, 0, 2.6 + Math.cos(a * 1.31) * 5.4) }
     this.aim.x = L(this.aim.x, this.to.x, 5); this.aim.z = L(this.aim.z, this.to.z, 5); this.beam = L(this.beam, lit ? 1 : this.mode === 'own' ? 0.55 : 0, this.go ? 9 : 2.2); if (this.mode === 'own') this.to.set(Math.sin(this.T * 0.4) * 9, 0, 7)
     const end = this.aim, d = this.lamp.distanceTo(end), R = 1.9; this.ray.intensity = this.beam * 1500; this.ray.target.position.copy(end); this.ray.target.updateMatrixWorld(); this.ray.angle = Math.atan(R * 1.25 / d); this.ray.visible = this.beam > 0.01; this.cone.visible = this.bulb.visible = this.beam > 0.01; this.cone.position.copy(this.lamp); this.cone.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), end.clone().sub(this.lamp).normalize()); this.cone.scale.set(R, d, R); this.cone.material.uniforms.k.value = this.beam; this.bulb.material.uniforms.k.value = this.beam
-    this.glow = L(this.glow, this.done ? 1 : 0, 1.2); this.key.intensity = L(this.key.intensity, this.mode === 'intro' ? 380 : this.mode === 'dark' ? 0 : this.mode === 'pass' ? 1300 : lit ? 150 + this.glow * 900 : 900, this.mode === 'dark' || this.go ? 7 : 1.8); this.rim.intensity = L(this.rim.intensity, this.mode === 'dark' ? 30 : lit && !this.done ? 160 : 420, 1.8)
+    this.glow = L(this.glow, this.done ? 1 : 0, 1.2); this.key.intensity = L(this.key.intensity, this.mode === 'intro' ? 380 : this.mode === 'dark' ? 0 : this.mode === 'pass' ? 1300 : lit ? 240 + this.glow * 900 : 1250, this.mode === 'dark' || this.go ? 7 : 1.8); this.rim.intensity = L(this.rim.intensity, this.mode === 'dark' ? 0 : lit && !this.done ? 160 : 420, this.mode === 'dark' ? 6 : 1.8); this.s.environmentIntensity = L(this.s.environmentIntensity, this.mode === 'dark' ? 0.012 : 0.5, this.mode === 'dark' ? 7 : 2)
     // people: they walk past until the light finds them
     const scare = this.scare && this.T - this.scare < 0.7
     this.folk.forEach((p, i) => {
@@ -93,7 +99,7 @@ export class Words {
   }
   /** A portrait of the line, to take home. */
   photo(w = 1200, h = 1500) {
-    const r = this.r, c = this.cam, [W, H, pr, fov] = [this.W, this.H, r.getPixelRatio(), c.fov], b = [this.key.intensity, this.beam]; r.setPixelRatio(1); r.setSize(w, h, false); c.clearViewOffset(); c.aspect = w / h; c.fov = 34; c.position.set(this.X + (this.phone ? 0 : 0.4), 5.6, 27); c.lookAt(this.X + (this.phone ? 0 : 0.4), 3.7, -1); c.updateProjectionMatrix(); this.key.intensity = 1050
+    const r = this.r, c = this.cam, [W, H, pr, fov] = [this.W, this.H, r.getPixelRatio(), c.fov], b = [this.key.intensity, this.beam]; r.setPixelRatio(1); r.setSize(w, h, false); c.clearViewOffset(); c.aspect = w / h; c.fov = 34; const xs = this.words.flatMap((o) => [o.mesh.position.x - o.w / 2, o.mesh.position.x + o.w / 2]), mid = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : this.X; c.position.set(mid, 5.6, this.phone ? 24 : 26); c.lookAt(mid + (this.phone ? 0 : 0.2), 3.5, -1); c.updateProjectionMatrix(); this.key.intensity = 1050
     r.render(this.s, c); const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(this.canvas, 0, 0, w, h); this.key.intensity = b[0]; c.fov = fov; r.setPixelRatio(pr); this.W = 0; this.fit(); return o
   }
   destroy() { this.clear(); this.w.free(); this.s.environment?.dispose(); this.s.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { [m.map, m.normalMap, m.roughnessMap].forEach((t) => t?.dispose()); m.dispose() }) }); this.r.dispose(); this.r.forceContextLoss() }

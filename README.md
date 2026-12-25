@@ -81,3 +81,9 @@ All in Sanity (dataset `production`), fetched at build time by `scripts/content.
 - `films.tar` holds the sixteen `in-<industry>.mp4` loops (four are reused on the studio page); `in-all.glb` in `things.tar` is the overview.
 - `ex-<practice>.png` and `ex-<practice>.mp4`: first frame and six-second loop for the expertise page.
 Upload a file under the same name to replace it, then deploy. `src/three/hall.js` is the hall; `Pile.of` in `src/three/pile.js` is the fall at the end.
+
+## Northgate and the 3D objects (25 December 2026)
+- `/northgate` is a small game about a made-up company (footer, homepage door, `/lab` redirects here). Copy and word lists: `src/data/northgate.js`. Page: `src/pages/northgate.js`. Scene and physics: `src/three/northgate.js`.
+- Every 3D object is its own file, `/cms/t-<name>.glb`, unpacked from the newest `things.tar` in Sanity. The hall fetches what is near and lets go of what is far (`src/three/hall.js`).
+- Good objects come from Tripo H3.1 (9 credits, `face_limit` 120000, PBR on). The first set was made with sam_3_3d (1 credit) and is too rough for close-ups; replace the rest when there are credits.
+- Films, also of the people behind the client marks (`bg-people.mp4`, `bg-people-tall.mp4`), come from the newest `films.tar`.

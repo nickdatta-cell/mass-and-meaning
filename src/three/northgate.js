@@ -39,17 +39,19 @@ export class Northgate {
   say(list) {
     this.clear(); const max = this.half * 2 - 0.4, rows = [[]]; let x = 0
     list.forEach((o) => { const f = face(o.text, o.hot), k = Math.min(1, max / f.w), q = { ...o, ...f, w: f.w * k }; if (x + q.w > max && rows[rows.length - 1].length) { rows.push([]); x = 0 } rows[rows.length - 1].push(q); x += q.w + 0.07 })
-    rows.forEach((row, j) => { const w = row.reduce((a, q) => a + q.w + 0.07, -0.07); let px = this.X - w / 2; if (!this.phone) px = this.X - this.half + 0.2; row.forEach((q, i) => { this.drop.push({ q, x: px + q.w / 2, y: 9 + (rows.length - 1 - j) * 2.2 + i * 0.5, at: this.T + (rows.length - 1 - j) * 0.42 + i * 0.09 }); px += q.w + 0.07 }) })
+    rows.forEach((row, j) => { const w = row.reduce((a, q) => a + q.w + 0.07, -0.07); let px = this.X - w / 2; if (!this.phone) px = this.X - this.half + 0.2; row.forEach((q, i) => { this.drop.push({ q: { ...q, straight: true }, x: px + q.w / 2, y: 9 + (rows.length - 1 - j) * 2.2, at: this.T + (rows.length - 1 - j) * 0.42 + i * 0.03 }); px += q.w + 0.07 }) })
   }
   /** One more thing, from high up. */
-  add(o) { const f = face(o.text, o.hot), k = Math.min(1, (this.half * 2 - 0.4) / f.w), w = f.w * k; const x = this.X + (rnd(this.words.length, 3) - 0.5) * Math.max(0, this.half * 2 - w - 0.6) * 0.8; this.drop.push({ q: { ...o, ...f, w }, x: this.phone ? x : Math.min(x, this.X + this.half - w / 2 - 0.2), y: 12, at: (this.last = Math.max(this.T, (this.last || 0) + 0.7)) }) }
+  add(o) { this.loose(); const f = face(o.text, o.hot), k = Math.min(1, (this.half * 2 - 0.4) / f.w), w = f.w * k; const x = this.X + (rnd(this.words.length, 3) - 0.5) * Math.max(0, this.half * 2 - w - 0.6) * 0.8; this.drop.push({ q: { ...o, ...f, w }, x: this.phone ? x : Math.min(x, this.X + this.half - w / 2 - 0.2), y: 12, at: (this.last = Math.max(this.T, (this.last || 0) + 0.7)) }) }
   spawn({ q, x, y }) {
     const m = new MeshStandardMaterial({ color: q.hot ? '#FF501E' : '#cfcfca', roughness: 0.82, envMapIntensity: 0.5 }), fr = new MeshStandardMaterial({ map: q.t, roughness: 0.82, envMapIntensity: 0.5 }), mesh = new Mesh(this.box, [m, m, m, m, fr, m]); mesh.scale.set(q.w, HI, DEEP); mesh.castShadow = mesh.receiveShadow = true; this.s.add(mesh)
-    const b = this.w.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, this.Z).enabledRotations(false, false, true).enabledTranslations(true, true, false).setAngularDamping(1.2).setCcdEnabled(true)); this.w.createCollider(RAPIER.ColliderDesc.cuboid(q.w / 2, HI / 2, DEEP / 2).setDensity(q.heavy ? 4 : 0.7).setRestitution(q.heavy ? 0.03 : 0.16).setFriction(0.9), b)
+    const b = this.w.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, this.Z).enabledRotations(false, false, !q.straight).enabledTranslations(true, true, false).setAngularDamping(1.2).setCcdEnabled(true)); this.w.createCollider(RAPIER.ColliderDesc.cuboid(q.w / 2, HI / 2, DEEP / 2).setDensity(q.heavy ? 4 : 0.7).setRestitution(q.heavy ? 0.03 : 0.16).setFriction(0.9), b)
     const o = { ...q, m, fr, mesh, b, vy: 0, hit: false, off: false }; mesh.userData.o = o; this.words.push(o); if (q.feather) { b.setGravityScale(0.12, true); b.setLinvel({ x: 0, y: -4.5, z: 0 }, true); o.fly = this.T + 1.25 }
   }
   /** It weighs nothing, so off it goes. */
-  lift(o) { if (o.off) return; o.off = true; const b = o.b; b.setEnabledTranslations(true, true, true, true); b.setEnabledRotations(true, true, true, true); b.setGravityScale(-0.16, true); b.setLinearDamping(0.5); for (let i = 0; i < b.numColliders(); i++) b.collider(i).setSensor(true); const s = rnd(this.words.indexOf(o), 8) - 0.5; b.setLinvel({ x: s * 1.4, y: 1.5, z: 0.8 }, true); b.setAngvel({ x: 0.3 + s * 0.5, y: s * 0.9, z: s * 0.8 }, true); this.words.forEach((q) => q.b.wakeUp()) }
+  lift(o) { if (o.off) return; o.off = true; this.loose(); const b = o.b; b.setEnabledTranslations(true, true, true, true); b.setEnabledRotations(true, true, true, true); b.setGravityScale(-0.16, true); b.setLinearDamping(0.5); for (let i = 0; i < b.numColliders(); i++) b.collider(i).setSensor(true); const s = rnd(this.words.indexOf(o), 8) - 0.5; b.setLinvel({ x: s * 1.4, y: 1.5, z: 0.8 }, true); b.setAngvel({ x: 0.3 + s * 0.5, y: s * 0.9, z: s * 0.8 }, true); this.words.forEach((q) => q.b.wakeUp()) }
+  // words that landed in line may tumble once something moves
+  loose() { this.words.forEach((q) => { if (q.straight && !q.off) { q.straight = false; q.b.setEnabledRotations(false, false, true, true) } }) }
   nudge(o) { o.b.applyImpulse({ x: 0, y: o.b.mass() * 2.6, z: 0 }, true) }
   gone(o) { this.w.removeRigidBody(o.b); this.s.remove(o.mesh); o.t.dispose(); o.m.dispose(); o.fr.dispose() }
   clear() { this.drop = []; this.words.forEach((o) => this.gone(o)); this.words = [] }
@@ -79,7 +81,7 @@ export class Northgate {
       if (lit && !p.in && ((p.x - end.x) ** 2 + (p.z - end.z) ** 2 < R * R || (this.done && rnd(i, 4) < this.T % 1))) { p.in = 1; const k = this.seen++, ring = Math.floor(k / 17), a = -2.7 + ((k % 17) + (ring % 2) * 0.5) / 17 * 2.3 + (this.phone ? 0 : 0.35), q = this.base + 0.9 + ring * 0.95 + rnd(i, 12) * 0.3; p.tx = H.x - Math.cos(a) * q * -1; p.tz = H.z - Math.sin(a) * q; this.onCrowd?.(this.seen, this.n) }
       let e = 0
       if (p.in) { const x = p.tx - p.x, z = p.tz - p.z, m = Math.hypot(x, z); if (m > 0.08) { const s = Math.min(m, p.sp * dt * (still ? 99 : 1)); p.x += x / m * s; p.z += z / m * s; e = 0.75; p.turn = Math.atan2(x, z) } else p.turn += (((Math.atan2(H.x - p.x, H.z - p.z) - p.turn + 9.4248) % 6.2832) - 3.1416) * Math.min(1, dt * 5) }
-      else if (!still) { p.x += p.v * dt * (scare ? 1.9 : 1); if (Math.abs(p.x) > p.W) p.x = -Math.sign(p.v) * p.W; e = scare ? 1 : 0.55; p.turn = p.v > 0 ? 1.57 : -1.57 }
+      else if (!still) { if (!lit && this.mode !== 'intro' && p.z > 3) { const q = this.half + 0.7, u = p.x - this.X; if (Math.abs(u) < q) p.v = Math.abs(p.v) * (this.phone ? (rnd(i, 1) < 0.5 ? -1 : 1) : Math.sign(u || 1)) } const run = !lit && this.mode !== 'intro' && p.z > 3 && Math.abs(p.x - this.X) < this.half + 0.6; p.x += p.v * dt * (scare || run ? 2.6 : 1); if (Math.abs(p.x) > p.W) p.x = -Math.sign(p.v) * p.W; e = scare || run ? 1 : 0.55; p.turn = p.v > 0 ? 1.57 : -1.57 }
       p.ph += dt * (e ? 1.25 * (0.7 + p.sp * 0.3) : 0); this.P.set(i, p.x, 0, p.z, p.turn, p.h, p.ph, e || 0.03, this.done && p.in === 1 && i % 6 === 0 ? 2 : 0)
     }); this.P.flush(); if (lit && !this.done && this.seen >= this.n * 0.72) this.done = true
     // camera

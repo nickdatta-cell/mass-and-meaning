@@ -87,3 +87,8 @@ Upload a file under the same name to replace it, then deploy. `src/three/hall.js
 - Every 3D object is its own file, `/cms/t-<name>.glb`, unpacked from the newest `things.tar` in Sanity. The hall fetches what is near and lets go of what is far (`src/three/hall.js`).
 - Good objects come from Tripo H3.1 (9 credits, `face_limit` 120000, PBR on). The first set was made with sam_3_3d (1 credit) and is too rough for close-ups; replace the rest when there are credits.
 - Films, also of the people behind the client marks (`bg-people.mp4`, `bg-people-tall.mp4`), come from the newest `films.tar`.
+
+## Machines without 3D
+- `src/ui/gl.js` decides once per visit. Without fast 3D, every scene shows a still of itself (`/cms/st-*.webp`, from `stills.tar` in Sanity) and films play as plain video. Try it: start Chrome with `--disable-3d-apis`.
+- Make the stills again with `tools/3d/stills.cjs` after changing a scene, then upload a new `stills.tar`.
+- Add `?3d` to an address to force 3D on a slow machine.

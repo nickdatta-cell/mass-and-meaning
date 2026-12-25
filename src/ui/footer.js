@@ -9,7 +9,7 @@ export function footerHTML() {
     <a class="foot__go" href="/contact" data-link><span>Tell us what you\u2019re making.</span><b>Start a project</b></a>
     <canvas class="foot__3d" aria-hidden="true"></canvas>
     <div class="foot__row"><p>A global design, creative and consultancy agency.<br>US, Europe and Asia.</p>
-      <nav aria-label="Footer">${nav.map((n) => `<a href="${n.href}" data-link>${n.label}</a>`).join('')}<a href="/contact" data-link>Contact</a><a href="/northgate" data-link>Play Northgate</a></nav>
+      <nav aria-label="Footer">${nav.map((n) => `<a href="${n.href}" data-link>${n.label}</a>`).join('')}<a href="/contact" data-link>Contact</a><a href="/test-your-line" data-link>Test your first line</a></nav>
       <div>${site.email ? `<a href="mailto:${site.email}">${site.email}</a>` : ''}${ext(site.linkedin, 'LinkedIn')}${ext(site.instagram, 'Instagram')}<button type="button" id="footUp">Back to top</button></div></div>
     <a class="foot__logo" href="/" data-link aria-label="Mass &amp; Meaning, home">${lockup}</a>
     <p class="foot__c">\u00a9 ${new Date().getFullYear()} Mass &amp; Meaning. Some pictures on this site are generated studies.</p></footer>`

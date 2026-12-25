@@ -19,14 +19,15 @@ export default {
     <div class="cap cap--end" data-k="end"><h2><a href="/work" data-link>More<br>projects</a></h2></div>
     <div class="wd__hud"><button type="button" id="snd" aria-pressed="false">Sound off</button><button type="button" class="wd__map" id="map" aria-label="Back to the start"><svg viewBox="-14 -14 156 146" aria-hidden="true">${MARK}<g class="wd__fill">${MARK}</g><circle r="7" cx="64" cy="56"/></svg></button></div>
     <p class="wd__cue" aria-hidden="true">Scroll to go in</p>
-  </div></section>${whatHTML()}${thingsHTML()}${clientsHTML()}
-    <a class="nd on-dark" href="/northgate" data-link data-tone="light"><img src="/img/northgate.webp" alt="A lighthouse in a dark hall. A crowd looks up at large orange blocks with words on them" loading="lazy" width="1800" height="1012"><div class="nd__t"><h2>Northgate</h2><div><p>A small game about how we work. One made-up company, one sentence, three moves.</p><span class="btn">Play</span></div></div></a>
+  </div></section>${whatHTML()}${thingsHTML()}
+    <section class="nd on-dark" data-tone="light"><img src="/img/line.webp" alt="A dark hall. Most blocks of a sentence float away, one orange block stays on the floor" loading="lazy" width="1800" height="1012"><form class="nd__t" id="line"><h2>What does your first line weigh?</h2><p>Type the first sentence of your website. See which words stay down, and leave with a better one.</p><label class="ng__i"><span class="vh">Your first line</span><input name="line" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="We help…"></label><button type="submit" class="btn">Drop it</button></form></section>${clientsHTML()}
     <section class="ask" data-tone="dark"><form id="ask"><label for="askIn" data-up>What are you trying to explain?</label><div class="ask__in"><input id="askIn" name="q" autocomplete="off" maxlength="240" placeholder="Write it here"><button type="submit">Start a project</button></div></form></section>`,
 
   async mount({ root }) {
     const $ = (q) => root.querySelector(q), wd = $('.wd'), cv = $('.wd canvas'), caps = [...root.querySelectorAll('.cap')], red = reduced(), phone = innerWidth < 760, off = []
     const input = $('#askIn'), form = $('#ask')
     form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value.trim(); if (v) try { const d = JSON.parse(sessionStorage.getItem('mm-draft') || '{}'); d.message = [v]; sessionStorage.setItem('mm-draft', JSON.stringify(d)) } catch (_) {} navigate('/contact') })
+    $('#line').addEventListener('submit', (e) => { e.preventDefault(); const v = e.target.line.value.trim(); if (v) try { sessionStorage.setItem('mm-line-go', v) } catch (_) {} navigate('/test-your-line') })
     const flat = () => { wd.classList.add('is-flat'); return { destroy: () => off.forEach((f) => f()) } }
     off.push(mountWhat(root), mountThings(root), mountClients(root)); rise(root)
     if (red) return flat()

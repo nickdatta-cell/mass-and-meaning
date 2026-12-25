@@ -1,4 +1,4 @@
-// Northgate: words with weight, one lighthouse and a hall full of people who haven't heard of it yet.
+// The first-line test in 3D: a sentence as blocks, one lighthouse and a hall full of people who haven't heard of you yet.
 import { WebGLRenderer, Scene, PerspectiveCamera, SRGBColorSpace, NeutralToneMapping, Mesh, PlaneGeometry, BoxGeometry, CylinderGeometry, MeshStandardMaterial, ShaderMaterial, AdditiveBlending, DoubleSide, SpotLight, Vector2, Vector3, Box3, Color, Fog, CanvasTexture, Raycaster, Plane, Group } from 'three'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { wall, dim, thing } from './hall.js'
@@ -7,15 +7,15 @@ import { cast } from '../world/world.js'
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (i, k = 0) => { const x = Math.sin(i * 47.3 + k * 13.1) * 7351.9; return x - Math.floor(x) }, UP = new Vector3(0, 1, 0)
 const TOWER = 9.4, HI = 0.94, DEEP = 0.62 // how high the tower is; how tall and thick a word is
 // where the camera stands: x, y, z, then what it looks at
-const CAM = { intro: [[-2.4, 1.6, 13.6], [-2.1, 4.5, -7]], words: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]], light: [[-3, 8.6, 21], [-2.4, 2.6, -2]], own: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]] }
-const CAMP = { intro: [[0.6, 1.5, 18], [0.1, 4.1, -7]], words: [[0, 2.4, 25], [0, 3.2, 0]], facts: [[0, 2.6, 26], [0, 1.7, 0]], light: [[0, 9.5, 26], [0, 2.6, -2]], own: [[0, 2.6, 26], [0, 1.7, 0]] }
+const CAM = { intro: [[-2.4, 1.6, 13.6], [-2.1, 4.5, -7]], words: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]], light: [[-3, 8.6, 21], [-2.4, 2.6, -2]], own: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]], dark: [[-1.4, 1.7, 17], [0.6, 2.6, 0]] }
+const CAMP = { intro: [[0.6, 1.5, 18], [0.1, 4.1, -7]], words: [[0, 2.4, 25], [0, 3.2, 0]], facts: [[0, 2.6, 26], [0, 1.7, 0]], light: [[0, 9.5, 26], [0, 2.6, -2]], own: [[0, 2.6, 26], [0, 1.7, 0]], dark: [[0, 2.4, 24], [0, 2.4, 0]] }
 function face(text, hot) { // the word, cast on the front of its block
   const S = 200, c = document.createElement('canvas'), x = c.getContext('2d'), f = `900 ${S * 0.72}px "Söhne", Helvetica, Arial, sans-serif`; x.font = f; x.letterSpacing = `${-S * 0.72 * 0.045}px`; const w = Math.ceil(x.measureText(text).width + S * 0.5); c.width = Math.min(2048, w); c.height = S
   x.fillStyle = hot ? '#FF501E' : '#dcdcd8'; x.fillRect(0, 0, c.width, S); x.font = f; x.letterSpacing = `${-S * 0.72 * 0.045}px`; x.fillStyle = '#121211'; x.textBaseline = 'alphabetic'; x.fillText(text, S * 0.23, S * 0.74, c.width - S * 0.4)
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return { t, w: c.width / S * HI }
 }
-export class Northgate {
-  static async make(canvas, o) { const [m] = await Promise.all([thing('lighthouse'), RAPIER.init(), document.fonts?.load?.('900 100px "Söhne"')]); return new Northgate(canvas, m.src, o) }
+export class Words {
+  static async make(canvas, o) { const [m] = await Promise.all([thing('lighthouse'), RAPIER.init(), document.fonts?.load?.('900 100px "Söhne"')]); return new Words(canvas, m.src, o) }
   constructor(canvas, tower, { phone, onWord, onLand, onCrowd }) {
     Object.assign(this, { canvas, phone, onWord, onLand, onCrowd, T: 0, acc: 0, mode: 'intro', words: [], shake: 0, glow: 0, beam: 0, seen: 0, auto: false, aim: new Vector3(6, 0, 6), to: new Vector3(6, 0, 6), mm: new Vector2(), mouse: new Vector2(), drop: [] })
     const r = (this.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true
@@ -37,8 +37,8 @@ export class Northgate {
   }
   /** Build a line as a wall of words, top row first. `list` = [{ text, heavy, hot }] */
   say(list) {
-    this.clear(); const max = this.half * 2 - 0.4, rows = [[]]; let x = 0
-    list.forEach((o) => { const f = face(o.text, o.hot), k = Math.min(this.sz, max / f.w), q = { ...o, ...f, w: f.w * k, h: HI * k }; if (x + q.w > max && rows[rows.length - 1].length) { rows.push([]); x = 0 } rows[rows.length - 1].push(q); x += q.w + 0.07 })
+    this.clear(); const max = this.half * 2 - 0.4, top = this.phone ? 5 : 5, F = list.map((o) => face(o.text, o.hot)); let rows, x, z = this.sz
+    for (; ; z *= 0.92) { rows = [[]]; x = 0; list.forEach((o, i) => { const f = F[i], k = Math.min(z, max / f.w), q = { ...o, ...f, w: f.w * k, h: HI * k }; if (x + q.w > max && rows[rows.length - 1].length) { rows.push([]); x = 0 } rows[rows.length - 1].push(q); x += q.w + 0.07 }); if (rows.length <= top || z < 0.45) break }
     rows.forEach((row, j) => { const w = row.reduce((a, q) => a + q.w + 0.07, -0.07); let px = this.X - w / 2; if (!this.phone) px = this.X - this.half + 0.2; row.forEach((q, i) => { this.drop.push({ q: { ...q, straight: true }, x: px + q.w / 2, y: 9 + (rows.length - 1 - j) * 2.2, at: this.T + (rows.length - 1 - j) * 0.42 + i * 0.03 }); px += q.w + 0.07 }) })
   }
   /** One more thing, from high up. */
@@ -55,7 +55,9 @@ export class Northgate {
   nudge(o) { o.b.applyImpulse({ x: 0, y: o.b.mass() * 2.6, z: 0 }, true) }
   gone(o) { this.w.removeRigidBody(o.b); this.s.remove(o.mesh); o.t.dispose(); o.m.dispose(); o.fr.dispose() }
   clear() { this.drop = []; this.words.forEach((o) => this.gone(o)); this.words = [] }
-  step(mode) { this.mode = mode; if (mode === 'light') { this.seen = 0; this.done = false; this.folk.forEach((p) => { p.in = 0 }) } }
+  /** Drive past the words once, at night. Calls back when they are out of sight. */
+  pass(sec, then) { this.go = { t: 0, sec, then }; this.mode = 'pass' }
+  step(mode) { this.go = null; this.mode = mode; if (mode === 'light') { this.seen = 0; this.done = false; this.folk.forEach((p) => { p.in = 0 }) } }
   bind() {
     const c = this.canvas, xy = (e) => { const r = c.getBoundingClientRect(); this.mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)) }
     const pick = () => { this.rc.setFromCamera(this.mouse, this.cam); return this.rc.intersectObjects(this.words.filter((o) => !o.off).map((o) => o.mesh))[0]?.object.userData.o }
@@ -72,9 +74,9 @@ export class Northgate {
     for (const o of [...this.words]) { const t = o.b.translation(), q = o.b.rotation(); o.mesh.position.set(t.x, t.y, t.z); o.mesh.quaternion.set(q.x, q.y, q.z, q.w); if (o.fly && this.T > o.fly) { o.fly = 0; this.lift(o) } const h = o === this.over && !o.off ? 1.035 : 1; o.mesh.scale.set(o.w * h, o.h * h, DEEP); if (o.off && t.y > 13) { this.gone(o); this.words.splice(this.words.indexOf(o), 1) } }
     // the light
     if (lit && this.auto) { const a = this.T * 0.55, R = this.phone ? 6 : 9; this.to.set(Math.sin(a) * R, 0, 2.6 + Math.cos(a * 1.31) * 5.4) }
-    this.aim.x = L(this.aim.x, this.to.x, 5); this.aim.z = L(this.aim.z, this.to.z, 5); this.beam = L(this.beam, lit ? 1 : this.mode === 'own' ? 0.55 : 0, 2.2); if (this.mode === 'own') this.to.set(Math.sin(this.T * 0.4) * 9, 0, 7)
+    this.aim.x = L(this.aim.x, this.to.x, 5); this.aim.z = L(this.aim.z, this.to.z, 5); this.beam = L(this.beam, lit ? 1 : this.mode === 'own' ? 0.55 : 0, this.go ? 9 : 2.2); if (this.mode === 'own') this.to.set(Math.sin(this.T * 0.4) * 9, 0, 7)
     const end = this.aim, d = this.lamp.distanceTo(end), R = 1.9; this.ray.intensity = this.beam * 1500; this.ray.target.position.copy(end); this.ray.target.updateMatrixWorld(); this.ray.angle = Math.atan(R * 1.25 / d); this.ray.visible = this.beam > 0.01; this.cone.visible = this.bulb.visible = this.beam > 0.01; this.cone.position.copy(this.lamp); this.cone.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), end.clone().sub(this.lamp).normalize()); this.cone.scale.set(R, d, R); this.cone.material.uniforms.k.value = this.beam; this.bulb.material.uniforms.k.value = this.beam
-    this.glow = L(this.glow, this.done ? 1 : 0, 1.2); this.key.intensity = L(this.key.intensity, this.mode === 'intro' ? 380 : lit ? 150 + this.glow * 900 : 900, 1.8); this.rim.intensity = L(this.rim.intensity, lit && !this.done ? 160 : 420, 1.8)
+    this.glow = L(this.glow, this.done ? 1 : 0, 1.2); this.key.intensity = L(this.key.intensity, this.mode === 'intro' ? 380 : this.mode === 'dark' ? 0 : this.mode === 'pass' ? 1300 : lit ? 150 + this.glow * 900 : 900, this.mode === 'dark' || this.go ? 7 : 1.8); this.rim.intensity = L(this.rim.intensity, this.mode === 'dark' ? 30 : lit && !this.done ? 160 : 420, 1.8)
     // people: they walk past until the light finds them
     const scare = this.scare && this.T - this.scare < 0.7
     this.folk.forEach((p, i) => {
@@ -85,8 +87,14 @@ export class Northgate {
       p.ph += dt * (e ? 1.25 * (0.7 + p.sp * 0.3) : 0); this.P.set(i, p.x, 0, p.z, p.turn, p.h, p.ph, e || 0.03, this.done && p.in === 1 && i % 6 === 0 ? 2 : 0)
     }); this.P.flush(); if (lit && !this.done && this.seen >= this.n * 0.6) this.done = true
     // camera
-    const [p, l] = (this.phone ? CAMP[this.mode] : CAM[this.mode === 'facts' ? 'words' : this.mode]); this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 2.5)); this.cp.set(L(this.cp.x, p[0], 1.7), L(this.cp.y, p[1], 1.7), L(this.cp.z, p[2], 1.7)); this.cl.set(L(this.cl.x, l[0], 1.7), L(this.cl.y, l[1], 1.7), L(this.cl.z, l[2], 1.7)); this.shake *= Math.exp(-dt * 7); const j = this.shake * 0.16
+    let [p, l] = (this.phone ? CAMP[this.mode] : CAM[this.mode === 'facts' ? 'words' : this.mode]) || [[0, 2, 20], [0, 2, 0]], K = 1.7
+    if (this.go) { const g = this.go; g.t += dt; const u = Math.min(1, g.t / g.sec), e = u < 0.5 ? 0.5 - Math.pow(1 - 2 * u, 1.6) / 2 : 0.5 + Math.pow(2 * u - 1, 1.6) / 2, D = this.phone ? 13.5 : 11.5, q = (e * 2 - 1) * (this.phone ? 7.5 : 11.5), y = this.phone ? 0.5 : 2.1; p = [this.X + q, 1.9, this.Z + D]; l = [this.X + q * (this.phone ? 0.86 : 0.6), y, this.Z]; K = g.t < 0.05 || still ? 999 : 14; if (still) { p[0] = l[0] = this.X }; if (u >= 1) { const f = g.then; this.go = null; this.step('dark'); f?.() } } this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 2.5)); this.cp.set(L(this.cp.x, p[0], K), L(this.cp.y, p[1], K), L(this.cp.z, p[2], K)); this.cl.set(L(this.cl.x, l[0], K), L(this.cl.y, l[1], K), L(this.cl.z, l[2], K)); this.shake *= Math.exp(-dt * 7); const j = this.shake * 0.16
     this.cam.position.set(this.cp.x + this.mm.x * (lit ? 0.2 : 0.6), this.cp.y + this.mm.y * 0.25 + Math.sin(this.T * 71) * j, this.cp.z); this.cam.lookAt(this.cl.x + Math.sin(this.T * 53) * j * 0.5, this.cl.y, this.cl.z); this.r.render(this.s, this.cam)
+  }
+  /** A portrait of the line, to take home. */
+  photo(w = 1200, h = 1500) {
+    const r = this.r, c = this.cam, [W, H, pr, fov] = [this.W, this.H, r.getPixelRatio(), c.fov], b = [this.key.intensity, this.beam]; r.setPixelRatio(1); r.setSize(w, h, false); c.clearViewOffset(); c.aspect = w / h; c.fov = 34; c.position.set(this.X + (this.phone ? 0 : 0.4), 5.6, 27); c.lookAt(this.X + (this.phone ? 0 : 0.4), 3.7, -1); c.updateProjectionMatrix(); this.key.intensity = 1050
+    r.render(this.s, c); const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(this.canvas, 0, 0, w, h); this.key.intensity = b[0]; c.fov = fov; r.setPixelRatio(pr); this.W = 0; this.fit(); return o
   }
   destroy() { this.clear(); this.w.free(); this.s.environment?.dispose(); this.s.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { [m.map, m.normalMap, m.roughnessMap].forEach((t) => t?.dispose()); m.dispose() }) }); this.r.dispose(); this.r.forceContextLoss() }
 }

@@ -18,7 +18,12 @@
     },
     {
       "source": "/lab",
-      "destination": "/northgate",
+      "destination": "/test-your-line",
+      "permanent": false
+    },
+    {
+      "source": "/northgate",
+      "destination": "/test-your-line",
       "permanent": false
     }
   ],

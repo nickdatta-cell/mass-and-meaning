@@ -7,7 +7,7 @@ import { footerHTML, mountFooter } from './ui/footer.js'
 import { tidyText } from './ui/fx.js'
 import { cases, site, industries } from './data/content.js'
 
-const MOVED = { '/services': '/expertise', '/about': '/studio', '/lab': '/northgate', '/sectors': '/industries', '/sectors/defense': '/industries/defense', '/sectors/technology': '/industries/technology', '/sectors/fintech': '/industries/finance' }
+const MOVED = { '/services': '/expertise', '/about': '/studio', '/lab': '/test-your-line', '/northgate': '/test-your-line', '/sectors': '/industries', '/sectors/defense': '/industries/defense', '/sectors/technology': '/industries/technology', '/sectors/fintech': '/industries/finance' }
 const routes = [
   { re: /^\/$/, load: () => import('./pages/home.js') },
   { re: /^\/work$/, load: () => import('./pages/work.js') },
@@ -16,7 +16,7 @@ const routes = [
   { re: /^\/industries$/, load: () => import('./pages/industries.js') },
   { re: /^\/industries\/([\w-]+)$/, load: () => import('./pages/industry.js'), meta: (m) => { const d = industries.find((x) => x.id === m[1]); return d && { title: d.name, description: d.line } } },
   { re: /^\/studio$/, load: () => import('./pages/studio.js') },
-  { re: /^\/northgate$/, load: () => import('./pages/northgate.js') },
+  { re: /^\/test-your-line$/, load: () => import('./pages/line.js') },
   { re: /^\/contact$/, load: () => import('./pages/contact.js') },
 ]
 const notFound = { load: () => import('./pages/notfound.js') }

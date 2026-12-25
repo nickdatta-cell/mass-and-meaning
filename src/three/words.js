@@ -63,7 +63,7 @@ export class Words {
   clear() { this.drop = []; this.words.forEach((o) => this.gone(o)); this.words = [] }
   /** Drive past the words once, at night. Calls back when they are out of sight. */
   pass(sec, then) { this.go = { t: 0, sec, then }; this.mode = 'pass' }
-  step(mode) { this.go = null; this.mode = mode; if (mode === 'light') { this.seen = 0; this.done = false; this.folk.forEach((p) => { p.in = 0 }) } }
+  step(mode) { this.go = null; this.low = false; this.mode = mode; if (mode === 'light') { this.seen = 0; this.done = false; this.folk.forEach((p) => { p.in = 0 }) } }
   bind() {
     const c = this.canvas, xy = (e) => { const r = c.getBoundingClientRect(); this.mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)) }
     const pick = () => { this.rc.setFromCamera(this.mouse, this.cam); return this.rc.intersectObjects(this.words.filter((o) => !o.off).map((o) => o.mesh))[0]?.object.userData.o }
@@ -89,11 +89,12 @@ export class Words {
       if (lit && !p.in && ((p.x - end.x) ** 2 + (p.z - end.z) ** 2 < R * R || (this.done && rnd(i, 4) < this.T % 1))) { p.in = 1; const k = this.seen++, per = this.phone ? 11 : 17, ring = Math.floor(k / per), a = 0.42 + ((k % per) + (ring % 2) * 0.5) / per * 2.3, q = this.half + 0.9 + ring * 0.92 + rnd(i, 12) * 0.35; p.tx = this.X - Math.cos(a) * q; p.tz = this.Z - 0.6 + Math.sin(a) * q * 0.72; this.onCrowd?.(this.seen, this.n) }
       let e = 0
       if (p.in) { const x = p.tx - p.x, z = p.tz - p.z, m = Math.hypot(x, z); if (m > 0.08) { const s = Math.min(m, p.sp * dt * (still ? 99 : 1)); p.x += x / m * s; p.z += z / m * s; e = 0.75; p.turn = Math.atan2(x, z) } else p.turn += (((Math.atan2(this.X - p.x, this.Z - 1 - p.z) - p.turn + 9.4248) % 6.2832) - 3.1416) * Math.min(1, dt * 5) }
-      else if (!still) { if (!lit && this.mode !== 'intro' && p.z > 3) { const q = this.half + 0.7, u = p.x - this.X; if (Math.abs(u) < q) p.v = Math.abs(p.v) * (this.phone ? (rnd(i, 1) < 0.5 ? -1 : 1) : Math.sign(u || 1)) } const run = !lit && this.mode !== 'intro' && p.z > 3 && Math.abs(p.x - this.X) < this.half + 0.6; p.x += p.v * dt * (scare || run ? 2.6 : 1); if (Math.abs(p.x) > p.W) p.x = -Math.sign(p.v) * p.W; e = scare || run ? 1 : 0.55; p.turn = p.v > 0 ? 1.57 : -1.57 }
+      else if (!still) { if (!lit && this.mode !== 'intro' && p.z > 3) { const q = this.half + 0.7, u = p.x - this.X; if (Math.abs(u) < q) p.v = Math.abs(p.v) * Math.sign(u || 1) } const run = !lit && this.mode !== 'intro' && p.z > 3 && Math.abs(p.x - this.X) < this.half + 0.6; p.x += p.v * dt * (scare || run ? 2.6 : 1); if (Math.abs(p.x) > p.W) p.x = -Math.sign(p.v) * p.W; e = scare || run ? 1 : 0.55; p.turn = p.v > 0 ? 1.57 : -1.57 }
       p.ph += dt * (e ? 1.25 * (0.7 + p.sp * 0.3) : 0); this.P.set(i, p.x, 0, p.z, p.turn, p.h, p.ph, e || 0.03, this.done && p.in === 1 && i % 6 === 0 ? 2 : 0)
     }); this.P.flush(); if (lit && !this.done && this.seen >= this.n * 0.6) this.done = true
     // camera
     let [p, l] = (this.phone ? CAMP[this.mode] : CAM[this.mode === 'facts' ? 'words' : this.mode]) || [[0, 2, 20], [0, 2, 0]], K = 1.7
+    if (this.low && this.phone) { p = [p[0], p[1], p[2] + 3]; l = [l[0], l[1] - 3.4, l[2]] }
     if (this.go) { const g = this.go; g.t += dt; const u = Math.min(1, g.t / g.sec), e = u < 0.5 ? 0.5 - Math.pow(1 - 2 * u, 1.6) / 2 : 0.5 + Math.pow(2 * u - 1, 1.6) / 2, D = this.phone ? 13.5 : 11.5, q = (e * 2 - 1) * (this.phone ? 7.5 : 11.5), y = this.phone ? 0.5 : 2.1; p = [this.X + q, 1.9, this.Z + D]; l = [this.X + q * (this.phone ? 0.86 : 0.6), y, this.Z]; K = g.t < 0.05 || still ? 999 : 14; if (still) { p[0] = l[0] = this.X }; if (u >= 1) { const f = g.then; this.go = null; this.step('dark'); f?.() } } this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 2.5)); this.cp.set(L(this.cp.x, p[0], K), L(this.cp.y, p[1], K), L(this.cp.z, p[2], K)); this.cl.set(L(this.cl.x, l[0], K), L(this.cl.y, l[1], K), L(this.cl.z, l[2], K)); this.shake *= Math.exp(-dt * 7); const j = this.shake * 0.16
     this.cam.position.set(this.cp.x + this.mm.x * (lit ? 0.2 : 0.6), this.cp.y + this.mm.y * 0.25 + Math.sin(this.T * 71) * j, this.cp.z); this.cam.lookAt(this.cl.x + Math.sin(this.T * 53) * j * 0.5, this.cl.y, this.cl.z); this.r.render(this.s, this.cam)
   }

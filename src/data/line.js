@@ -31,7 +31,7 @@ export function verdict(l) {
   const f = l.filter((w) => w.kind === 'float').length, p = l.filter((w) => w.kind === 'proof').length, n = l.length
   if (f === n) return ['All of it floats off.', 'Any company could say this, so nobody will remember it was you. That\u2019s fixable, and we\u2019ll do it in a minute.']
   if (f && p) return [`${f} of ${n} blocks float off.`, 'What\u2019s left can be checked, and that\u2019s the good part. Read the line again without the words that went.']
-  if (f) return [`${f} of ${n} blocks float off.`, 'What stays is true, but there\u2019s no number, name or place that someone could check.']
+  if (f) return [`${f} of ${n} blocks float off.`, 'What stays says something, but there\u2019s no number, name or place that someone could check.']
   if (p) return ['It all stays down.', 'No empty words, and there\u2019s something in it people can check. The next two tests are harder.']
   return ['Nothing floats off.', 'It doesn\u2019t stand out either. There\u2019s no number, name or place that someone could check.']
 }

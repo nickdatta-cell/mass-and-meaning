@@ -38,7 +38,7 @@ export default {
       build() { const p = pane('build'); p.reset(); show($('[data-fill]', p), sample); scene()?.step('facts'); scene()?.clear() },
       pick() { const box = $('.ng__v'), p = pane('pick'), v = lines(answers()); box.innerHTML = ''; v.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.v = i; b.setAttribute('aria-pressed', i === 0); box.append(b) }); p.fresh.value = v[0]; show($('[data-kept]', p), false) },
       light() { lit = false; $('.ng__n b').textContent = '0'; const c = scene(); head('Point it at the right people.', 'Move the light over the floor. Whoever sees it comes to read.'); if (!c) return T(() => go('take'), 900); c.step('words'); c.say(weigh(fresh, { proof: true }).map((w) => ({ ...w, heavy: true, hot: true }))); T(() => { if (step === 'light') c.step('light') }, red ? 100 : 1900) },
-      take() { $('[data-old]').textContent = line; $('[data-new]').textContent = fresh; const k = $('[data-kept]', pane('take')); show(k, false); const c = scene(); if (c) { c.done = true; c.mode = 'light'; c.auto = true } },
+      take() { $('[data-old]').textContent = line; $('[data-new]').textContent = fresh; const k = $('[data-kept]', pane('take')); show(k, false); const c = scene(); if (c) { c.done = c.low = true; c.mode = 'light'; c.auto = true } },
     }
     const act = (s) => acts[s]?.()
     function go(s) {

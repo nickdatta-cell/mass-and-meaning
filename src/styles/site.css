@@ -44,8 +44,17 @@ main{outline:0}[data-fit]{display:inline-block;white-space:nowrap;font-weight:90
 .nav__links a:hover::after,.nav__links a[aria-current]::after{transform:none;transform-origin:0 0}
 .nav-off .nav__links{transform:translateY(-70px);opacity:0;visibility:hidden}
 .nav__burger{display:none;font-weight:700;padding:8px 0}
-.menu{position:fixed;inset:0;z-index:45;background:var(--ember);color:var(--ink);visibility:hidden;display:flex;align-items:flex-end;padding:90px var(--pad) 34px}
-.menu a{display:block;overflow:hidden;font-weight:900;font-size:min(17vw,11svh);letter-spacing:-.045em;line-height:1.02}.menu a span{display:block}
+.menu{position:fixed;inset:0;z-index:45;background:var(--ember);color:var(--ink);visibility:hidden;overflow:hidden;--floor:max(88px,calc(env(safe-area-inset-bottom) + 72px));--d:min(3.4vw,15px)}
+.menu::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--floor) + var(--d)*2.2);background:#e2430f}
+.menu nav{position:absolute;left:var(--pad);right:calc(var(--pad) + var(--d));bottom:var(--floor)}
+.menu a{--f:var(--ink);--t:#3b3a36;--r:#000;position:relative;display:block;width:max-content;max-width:100%;background:var(--f);color:#fff;font-weight:900;font-size:min(15.6vw,8.7svh);letter-spacing:-.05em;line-height:1;padding:.1em .27em .2em .2em;white-space:nowrap;will-change:transform;box-shadow:inset 0 2px 0 var(--t),inset 2px 0 0 var(--t)}
+.menu a:nth-child(1){z-index:6}.menu a:nth-child(2){z-index:5}.menu a:nth-child(3){z-index:4}.menu a:nth-child(4){z-index:3}.menu a:nth-child(5){z-index:2}.menu a:nth-child(6){z-index:1}
+.menu a::before,.menu a::after{content:"";position:absolute;pointer-events:none}
+.menu a::before{left:0;bottom:100%;width:100%;height:var(--d);background:var(--t);transform:skewX(-45deg);transform-origin:0 100%}
+.menu a::after{left:100%;top:0;width:var(--d);height:100%;background:var(--r);transform:skewY(-45deg);transform-origin:0 0}
+.menu a:last-of-type{--f:#fff;--t:#ffd8cb;--r:#c9c9c4;color:var(--ink)}.menu a.menu__g{font-size:min(7vw,4svh);letter-spacing:-.035em;padding:.42em .6em .52em;--f:#E9EAE6;--t:#fff;--r:#a9aaa3;color:var(--ink)}
+.menu a:active{--f:var(--oxide);color:#fff}.menu a[aria-current]{color:var(--ember)}.menu a.menu__g[aria-current],.menu a:last-of-type[aria-current]{color:var(--ember)}
+.menu canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---- between pages ---- */
 .curtain{position:fixed;inset:0;z-index:80;visibility:hidden;pointer-events:none;overflow:hidden}
@@ -186,14 +195,14 @@ html:not(.js) .loader{display:none}
 .dr{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--e))}
 .rl__dim{font-family:var(--monof);font-weight:700}
 .rl__words{position:absolute;inset:0;color:#121211;font-size:clamp(25px,4.1vw,74px);line-height:1.12;letter-spacing:-.035em}
-.rl__col{position:absolute;top:50%;list-style:none;margin:0;padding:0;white-space:nowrap;will-change:transform}
+.rl__col{position:absolute;top:50%;list-style:none;margin:0;padding:0;white-space:nowrap;will-change:transform;box-shadow:inset 0 2px 0 var(--t),inset 2px 0 0 var(--t)}
 .rl__col.l{right:calc(50% + var(--M)*.72);text-align:right}.rl__col.r{left:calc(50% + var(--M)*.72)}
 .rl__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.22 - var(--e)*.2))}
 .rl__pts{position:absolute;inset:0;width:100%;height:100%}
-.rl__sizes{position:absolute;left:50%;top:50%;height:calc(var(--M)*.875);display:flex;align-items:flex-end;gap:calc(var(--M)*.42);transform:translate(calc(var(--M)*-2.885 + (1 - var(--e))*var(--M)*1.4),-50%);color:#121211}
+.rl__sizes{position:absolute;left:50%;top:50%;height:calc(var(--M)*.875);display:flex;align-items:flex-end;gap:calc(var(--M)*.42);transform:translate(calc(var(--M)*-2.635),-50%);color:#121211}
 .rl__sizes>*{position:relative;flex:none;width:calc(var(--M)*var(--s)/128)}
 .rl__sizes>b{width:var(--M);height:100%}
-.rl__sizes svg{display:block;width:100%;height:auto}
+.rl__sizes svg{display:block;width:100%;height:auto;transform:scale(var(--e));transform-origin:0 100%}.rl__sizes path{fill:currentColor}
 .rl__sizes i{position:absolute;left:0;top:calc(100% + 14px);font:400 13px/1 var(--monof)}
 .rl__wide{position:absolute;inset:0;font-family:var(--breit);font-weight:900;color:#121211;font-size:min(50svh,40vw);line-height:.86;letter-spacing:-.05em;white-space:nowrap}
 .rl__wide p{position:absolute;margin:0;color:#121211!important}

@@ -16,7 +16,7 @@ export function pictureLum(im, u, v) {
 }
 function behind(x, y) {
   for (const el of document.elementsFromPoint(x, y)) {
-    if (el.closest('.nav,.menu,.curtain,.loader,.skip')) continue
+    if (el.closest('.nav,.menu,.curtain,.loader,.skip,.up')) continue
     let l = null
     if (el.lumAt || el.tagName === 'IMG') {
       const r = el.getBoundingClientRect(), px = x - r.left, py = y - r.top
@@ -29,7 +29,7 @@ function behind(x, y) {
   return 1
 }
 export function initInk() {
-  const root = document.documentElement, logo = document.querySelector('.nav__logo'), items = [logo, ...document.querySelectorAll('.nav__links a,.nav__burger')], CAP = Math.log(4.5)
+  const root = document.documentElement, logo = document.querySelector('.nav__logo'), items = [logo, ...document.querySelectorAll('.nav__links a,.nav__burger,.up')], CAP = Math.log(4.5)
   const look = () => {
     if (root.classList.contains('menu-open')) return
     for (const el of items) {

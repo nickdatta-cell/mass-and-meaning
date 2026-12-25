@@ -10,6 +10,7 @@ export const site = {
   email: live.settings?.email || '',             // CONFIRM: shown on Contact and in the footer once filled in.
   linkedin: live.settings?.linkedin || '',          // CONFIRM: company page. The footer link appears once filled in.
   instagram: live.settings?.instagram || '',
+  facebook: live.settings?.facebook || '',
   // Paste a form endpoint (Formspree, Getform or your own) to receive messages.
   formEndpoint: import.meta.env?.VITE_FORM_ENDPOINT || '',
   intro: 'Mass & Meaning is a global design, creative and consultancy agency based in the US, Europe and Asia. We take things that are hard to explain and make them easy to see, hold and remember.',

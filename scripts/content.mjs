@@ -12,7 +12,7 @@ const q = `{
   "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png","tr-film.png","tr-consumer.png","tr-digital.png","tr-defense.png"] || originalFilename match "in-*" || originalFilename match "ex-*"] | order(_createdAt asc) { "name": originalFilename, url },
   "films": *[_type == "sanity.fileAsset" && (originalFilename match "ex-*" || originalFilename match "in-*")] | order(_createdAt asc) { "name": originalFilename, url },
   "packs": [*[_type == "sanity.fileAsset" && originalFilename == "things.tar"] | order(_createdAt desc)[0].url, *[_type == "sanity.fileAsset" && originalFilename == "things-2.tar"] | order(_createdAt desc)[0].url, *[_type == "sanity.fileAsset" && originalFilename == "films.tar"] | order(_createdAt desc)[0].url, *[_type == "sanity.fileAsset" && originalFilename == "stills.tar"] | order(_createdAt desc)[0].url],
-  "settings": *[_type == "settings"][0] { email, linkedin, instagram }
+  "settings": *[_type == "settings"][0] { email, linkedin, instagram, facebook }
 }`
 const save = async (url, name) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); fs.writeFileSync(path.join(dir, name), Buffer.from(await r.arrayBuffer())); return `/cms/${name}` }
 // a 16:9 cut around the point chosen in the studio

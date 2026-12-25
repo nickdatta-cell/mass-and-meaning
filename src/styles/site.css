@@ -545,3 +545,4 @@ video.plain{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.x
 .rm.is-flat{background:var(--ink)}.rm.is-flat .cap,.rm.is-flat .rm__all{color:#fff!important}.rm.is-flat .btn{background:var(--ember);color:var(--ink)}
 @media(max-width:820px){.wd.is-flat .wd__st{display:block}.wd.is-flat .cap{margin-bottom:9vh}.wd.is-flat .cap--hero{margin-bottom:0}.wd.is-flat .cap--work h2{font-size:12vw!important}}
 .scrolled:not(.world):not(.menu-open) .nav__logo{clip-path:inset(calc(var(--b)*-1) calc(89.8% - var(--b)) calc(var(--b)*-1) calc(var(--b)*-1))}.nav__logo path:not(.lg-mark){transition:opacity .25s}.scrolled:not(.world):not(.menu-open) .nav__logo:not(:hover):not(:focus-visible) path:not(.lg-mark){opacity:0}
+@media(max-width:820px){.th__top ul{font-size:min(3.3vw,18px)}}

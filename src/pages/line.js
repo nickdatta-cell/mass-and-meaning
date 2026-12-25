@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import { navigate } from '../router.js'
 import { weigh, verdict, recall, lines, words, pack, unpack, SAMPLE } from '../data/line.js'
 import { rise, reduced } from '../ui/fx.js'
 import { live } from '../ui/live.js'
@@ -19,7 +20,7 @@ export default {
       <div class="ng__a" data-s="guest" hidden><h1>You get<br>five seconds</h1><p class="ng__p">A colleague wants to know what sticks. You\u2019ll drive past one line. Then you tell us what it said.</p><button type="button" class="btn" data-guest>I\u2019m ready</button></div>
       <p class="vh" aria-live="polite" data-say></p></section>
     <section class="ng__e ash" data-tone="dark"><h2 data-up>How the test works</h2><div data-up><p>There\u2019s no score and no AI. The blocks come from lists of words that turn up on everybody\u2019s website. A number, a name or a place weighs more, because people can check it.</p><p>It gets things wrong. A famous slogan would float off too: years of advertising hold it down. If you have those years, ignore us.</p><p>The other tests are ones we use at the start of a project. Whose name fits on this? What does a stranger remember? What can they check?</p><p><a class="btn" href="/expertise" data-link>What we do after that</a></p></div></section>`,
-  mount({ root, navigate }) {
+  mount({ root }) {
     const sec = root.querySelector('.ng'), cv = sec.querySelector('canvas'), $ = (q, el = sec) => el.querySelector(q), red = reduced(), phone = innerWidth <= 820, panes = [...sec.querySelectorAll('[data-s]')], say = $('[data-say]'), pane = (s) => panes.find((p) => p.dataset.s === s), sleep = []
     let step = 'ask', line = '', fresh = '', sample = false, guest = false, L = [], url = ''
     const T = (f, ms) => sleep.push(setTimeout(f, ms)), calm = () => { sleep.splice(0).forEach(clearTimeout) }, scene = () => lv.scene, show = (el, on = true) => { if (el) el.hidden = !on }

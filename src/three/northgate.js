@@ -8,7 +8,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (i, k = 0)
 const TOWER = 9.4, HI = 0.94, DEEP = 0.62 // how high the tower is; how tall and thick a word is
 // where the camera stands: x, y, z, then what it looks at
 const CAM = { intro: [[-2.4, 1.6, 13.6], [-2.1, 4.5, -7]], words: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]], light: [[-3, 8.6, 21], [-2.4, 2.6, -2]], own: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]] }
-const CAMP = { intro: [[0.6, 1.5, 18], [0.1, 4.1, -7]], words: [[0, 2.4, 25], [0, 3.2, 0]], light: [[0, 9.5, 26], [0, 2.6, -2]], own: [[0, 2.4, 25], [0, 3.2, 0]] }
+const CAMP = { intro: [[0.6, 1.5, 18], [0.1, 4.1, -7]], words: [[0, 2.4, 25], [0, 3.2, 0]], facts: [[0, 2.6, 26], [0, 1.7, 0]], light: [[0, 9.5, 26], [0, 2.6, -2]], own: [[0, 2.6, 26], [0, 1.7, 0]] }
 function face(text, hot) { // the word, cast on the front of its block
   const S = 200, c = document.createElement('canvas'), x = c.getContext('2d'), f = `900 ${S * 0.72}px "Söhne", Helvetica, Arial, sans-serif`; x.font = f; x.letterSpacing = `${-S * 0.72 * 0.045}px`; const w = Math.ceil(x.measureText(text).width + S * 0.5); c.width = Math.min(2048, w); c.height = S
   x.fillStyle = hot ? '#FF501E' : '#dcdcd8'; x.fillRect(0, 0, c.width, S); x.font = f; x.letterSpacing = `${-S * 0.72 * 0.045}px`; x.fillStyle = '#121211'; x.textBaseline = 'alphabetic'; x.fillText(text, S * 0.23, S * 0.74, c.width - S * 0.4)
@@ -85,7 +85,7 @@ export class Northgate {
       p.ph += dt * (e ? 1.25 * (0.7 + p.sp * 0.3) : 0); this.P.set(i, p.x, 0, p.z, p.turn, p.h, p.ph, e || 0.03, this.done && p.in === 1 && i % 6 === 0 ? 2 : 0)
     }); this.P.flush(); if (lit && !this.done && this.seen >= this.n * 0.6) this.done = true
     // camera
-    const [p, l] = (this.phone ? CAMP : CAM)[this.mode === 'facts' ? 'words' : this.mode]; this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 2.5)); this.cp.set(L(this.cp.x, p[0], 1.7), L(this.cp.y, p[1], 1.7), L(this.cp.z, p[2], 1.7)); this.cl.set(L(this.cl.x, l[0], 1.7), L(this.cl.y, l[1], 1.7), L(this.cl.z, l[2], 1.7)); this.shake *= Math.exp(-dt * 7); const j = this.shake * 0.16
+    const [p, l] = (this.phone ? CAMP[this.mode] : CAM[this.mode === 'facts' ? 'words' : this.mode]); this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 2.5)); this.cp.set(L(this.cp.x, p[0], 1.7), L(this.cp.y, p[1], 1.7), L(this.cp.z, p[2], 1.7)); this.cl.set(L(this.cl.x, l[0], 1.7), L(this.cl.y, l[1], 1.7), L(this.cl.z, l[2], 1.7)); this.shake *= Math.exp(-dt * 7); const j = this.shake * 0.16
     this.cam.position.set(this.cp.x + this.mm.x * (lit ? 0.2 : 0.6), this.cp.y + this.mm.y * 0.25 + Math.sin(this.T * 71) * j, this.cp.z); this.cam.lookAt(this.cl.x + Math.sin(this.T * 53) * j * 0.5, this.cl.y, this.cl.z); this.r.render(this.s, this.cam)
   }
   destroy() { this.clear(); this.w.free(); this.s.environment?.dispose(); this.s.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { [m.map, m.normalMap, m.roughnessMap].forEach((t) => t?.dispose()); m.dispose() }) }); this.r.dispose(); this.r.forceContextLoss() }

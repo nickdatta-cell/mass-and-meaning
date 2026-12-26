@@ -3,7 +3,7 @@ import { site } from '../data/content.js'
 import { track, reduced } from './fx.js'
 export const showreelHTML = () => /* html */ `<section class="shw on-dark" data-tone="light" aria-label="Showreel"><div class="shw__st"><h2>Showreel</h2>
     <div class="shw__v"><video src="${site.showreel || '/cms/reel.mp4'}" poster="/cms/in-travel.webp" muted loop playsinline preload="none" aria-label="Showreel"></video></div>
-    <div class="shw__b">${site.showreel ? '<button type="button" class="btn" data-snd aria-pressed="false">Sound on</button>' : '<p>Placeholder. The real one is in the edit.</p>'}<button type="button" class="btn" data-stop>Pause</button></div></div></section>`
+    <div class="shw__b">${site.showreel ? '<button type="button" class="btn" data-snd aria-pressed="false">Sound on</button>' : '<p>Placeholder. Our showreel is on its way.</p>'}<button type="button" class="btn" data-stop>Pause</button></div></div></section>`
 const mix = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k)
 export function mountShowreel(root) {
   const sec = root.querySelector('.shw'), st = sec.querySelector('.shw__st'), box = sec.querySelector('.shw__v'), v = sec.querySelector('video'), h = sec.querySelector('h2'), bar = sec.querySelector('.shw__b'), snd = sec.querySelector('[data-snd]'), stop = sec.querySelector('[data-stop]'), red = reduced(); let on = false, held = red, p = 0

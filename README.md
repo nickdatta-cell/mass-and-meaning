@@ -60,7 +60,7 @@ Add `?dbg` to the address to reach the scene as `window.__w`. Without WebGL or w
 
 ## Live 3D
 `src/three/` holds two real-time scenes, loaded only when they come near the screen.
-- `pieces.js`: small folded pieces that build shapes. Used in What we do (home) and on Contact, where the mark gathers with each answer and a bigger budget makes it thicker.
+- `machine.js`: the logo as a gray device on Contact. Each answer adds a part. The model comes from `render/devices.py machine`; backup pictures from `tools/3d/shots.py contact`.
 - `sheets.js`: the folded sheets in the footer.
 
 `src/ui/ink.js` lets the header read what is behind it, so the logo and links switch between white and ink one by one.

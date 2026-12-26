@@ -14,6 +14,13 @@ with sync_playwright() as p:
                 g.evaluate("([q,k])=>{const s=S(q).sc,t=s.tick;s.__t||=t;s.tick=()=>{};s.to=s.at=k;for(let i=0;i<3;i++)s.__t.call(s,1/30)}",[q,k]); g.wait_for_timeout(2500)
                 d=g.evaluate("([q,k])=>{const s=S(q).sc;s.to=s.at=k;s.tick=s.__t;F(s,1.2);s.q.forEach(o=>{o.a=-0.45});const d=G(q);s.tick=()=>{};return d}",[q,k]); open(f'public/things/st-ix-{i}.webp','wb').write(base64.b64decode(d.split(',')[1]))
             print('overview',flush=True); g.close(); continue
+        if a=='line':
+            g=b.new_page(viewport=dict(width=1600,height=900)); g.add_init_script(HELP); g.goto(f'http://127.0.0.1:{srv.server_port}/expertise/?dbg'); g.wait_for_timeout(2500); q='.way canvas'; g.evaluate("document.querySelector('.way').scrollIntoView()"); g.wait_for_function('(s)=>S(s)',arg=q,timeout=90000)
+            for kid,th in (('brand','bag'),('website','computer'),('film','camera'),('stand','shop')):
+                g.evaluate("async([q,t])=>{const s=S(q).sc;s.__t||=s.tick;s.tick=()=>{};await s.kind(t)}",[q,th]); g.wait_for_timeout(1500)
+                for k,u in enumerate((.05,1.2,2.06,3.24,4.24)):
+                    d=g.evaluate("([q,u])=>{const s=S(q).sc;s.tick=s.__t;s.at=s.to=u;F(s,4);const r=[s.at=s.to=u,G(q)][1];s.tick=()=>{};return r}",[q,u]); open(f'public/things/st-ln-{kid}-{k}.webp','wb').write(base64.b64decode(d.split(',')[1]))
+            print('line'); g.close(); continue
         if a=='contact':
             g=b.new_page(viewport=dict(width=1700,height=950)); g.add_init_script(HELP); g.goto(f'http://127.0.0.1:{srv.server_port}/contact/?dbg'); q='.ct__3d canvas'; g.wait_for_function('(s)=>S(s)',arg=q,timeout=90000); g.evaluate("()=>document.fonts.load('900 100px Söhne')")
             for k in range(8):

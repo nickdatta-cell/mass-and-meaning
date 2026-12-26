@@ -142,12 +142,19 @@ export const principles = [
   { h: 'Keep one group accountable.', p: 'The people who decide the positioning are in the room when the first screen is designed and when the film is cut.' },
   { h: 'Plan for review from the start.', p: 'We agree early which details can be shown, who can check them and who can stop a release.' },
 ]
+/* How a project runs: the line on Expertise. CONFIRM the weeks in `kinds`: they are typical plans, not promises. One number per step, in weeks. */
 export const process = [
-  { h: 'Audit', p: 'Put the current materials next to the product. Listen to the people selling it and the people using it. Agree on the problem and what can be disclosed.' },
-  { h: 'Position', p: 'Choose the audience and the decision they face. Write the core idea in one sentence, and list the evidence.' },
-  { h: 'Build', p: 'Start with the most demanding format: the smallest icon, the most confusing screen or the film with the sound off.' },
-  { h: 'Place', p: 'Choose the setting and the timing. Give each channel its own edit. Name who publishes and who can stop it.' },
-  { h: 'Measure', p: 'Compare with the baseline we agreed. Look at what people understand and what they do next. Decide the next change together.' },
+  { h: 'Audit', say: 'Show us everything.', hit: 'everything.', p: 'We put your current material next to the product and listen to the people who sell it and use it. Then we agree on the problem, and on what can be shown in public.', get: ['The problem on one page', 'A list of what can be shown', 'A starting point to measure against'], need: 'Whatever you have today, and time with the people who know it best.' },
+  { h: 'Position', say: 'It all becomes one idea.', hit: 'one idea.', p: 'We choose the audience and the decision they face, and write the idea in one sentence. Every claim gets its evidence next to it.', get: ['The idea in one sentence', 'Evidence for each claim', 'Who approves what'], need: 'One person who can say yes.' },
+  { h: 'Build', say: 'You see it while it\u2019s still rough.', hit: 'still rough.', p: 'We start with the hardest part: the smallest icon, the most confusing screen or the film with the sound off. What we learn there goes into everything else.', need: 'Honest reactions, early. That\u2019s when changes are cheap.' },
+  { h: 'Place', say: 'Now it meets people.', hit: 'people.', p: 'We choose the setting and the timing, and give each channel its own edit. Everyone knows who publishes, and who can stop it.', get: ['A launch plan with names', 'An edit for each channel', 'Files your team can use'], need: 'Your date, and the people who press publish.' },
+  { h: 'Measure', say: 'Then we see what it weighs.', hit: 'what it weighs.', p: 'We compare with the starting point from week one: what people understand now, and what they do next. Then we pick the next change together.', get: ['Before and after, side by side', 'What people understood', 'The next change to make'], need: 'The numbers you already keep, such as inquiries or sales calls.' },
+]
+export const kinds = [
+  { id: 'brand', name: 'Brand', thing: 'bag', weeks: [1, 2, 6, 1, 2], get: ['Name, logo and type', 'Templates your team can use', 'Guidelines people read'] },
+  { id: 'website', name: 'Website', thing: 'computer', weeks: [1, 2, 8, 1, 2], get: ['A prototype you can click', 'The website itself', 'An editor your team can use'] },
+  { id: 'film', name: 'Film', thing: 'camera', weeks: [1, 1, 5, 1, 2], get: ['A storyboard', 'The main film', 'Short cuts for every channel'] },
+  { id: 'stand', name: 'Trade show', thing: 'shop', weeks: [1, 2, 7, 1, 1], get: ['The stand', 'What plays on the screens', 'What visitors take home'] },
 ]
 export const regions = ['US', 'Europe', 'Asia']
 export const story = [

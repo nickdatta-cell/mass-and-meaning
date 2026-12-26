@@ -61,6 +61,7 @@ Add `?dbg` to the address to reach the scene as `window.__w`. Without WebGL or w
 ## Live 3D
 `src/three/` holds two real-time scenes, loaded only when they come near the screen.
 - `machine.js`: the logo as a gray device on Contact. Each answer adds a part. The model comes from `render/devices.py machine`; backup pictures from `tools/3d/shots.py contact`.
+- `line.js`: How a project runs, on Expertise: one belt past five machines. Text, weeks and project types are `process` and `kinds` in `src/data/content.js`. The model comes from `render/devices.py line_`; backup pictures from `tools/3d/shots.py line`.
 - `sheets.js`: the folded sheets in the footer.
 
 `src/ui/ink.js` lets the header read what is behind it, so the logo and links switch between white and ink one by one.

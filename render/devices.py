@@ -848,7 +848,53 @@ def machine():
     for i in range(5): G(f'led{i}'); f=seg(0,3); slab(lambda a,c,o:f((i-2)*.054+a,c,o),.030,.138,.009,.007,'ember',.002)
     G('pole'); top=112*k+z0; x=32*k; cyl(.009,.46,'alu',(x,0,top+.19),None,.002,24); sph(.020,'ember',(x,0,top+.43)); cyl(.026,.03,'slate',(x,0,top-.004),None,.006,32)
 
-ALL=['machine','menu','helmet','radar','car','steering','seat','carkey','headphones','robot','computer','camera','stethoscope','monitor','pillbottle','heart','fries','tractor','cup','burger','engine','radio','terminal','safe','piggy','letter','robotarm','gearbox','drill','hardhat','turbine','meter','charger','solar','cart','gift','shop','register','spray','can','perfume','parcel','heel','glasses','bag','sewing','suitcase','plane','backpack','compass','mask','projector','gramophone','piano','bear','joystick','train','abacus','globe','bus','megaphone','microscope','bee','pump','plant','lighthouse']
+# ---------------------------------------------------------------- the line: how a project runs, five stations along one belt. Every moving part is its own piece.
+LINE=[0,4.2,8.4,12.6,16.3]; TOP=.46
+def line_():
+    GROUPS.clear(); G=lambda n:GROUPS.append((n,len(parts))); feet=lambda x,y,w,d:[cyl(.07,.06,'dark',(x+sx*w,y+sy*d,.03),None,.01,36) for sx in(-1,1) for sy in(-1,1)]
+    # one length of belt, 1.4 long
+    G('belt'); x=-6
+    for s in(-1,1):
+        block(1.388,.11,.24,.05,'shell',(x,s*.565,.39),.022,4); f=(lambda a,b,o:(x+a,-.62-o,.39+b)) if s<0 else (lambda a,b,o:(x-a,.62+o,.39+b))
+        slab(f,1.22,.085,.02,.008,'slate',.003); [slab(lambda a,b,o,i=i:f(-.52+i*.04+a,b,o+.008),.014,.05,.005,.003,'dark',.001) for i in range(27)]
+        cyl(.045,.30,'slate',(x,s*.47,.15),None,.006,40); cyl(.10,.03,'dark',(x,s*.47,.015),None,.008,48)
+    cyl(.03,.92,'alu',(x,0,.17),X9,.004,32); box((1.38,1.0,.10),'dark',(x,0,.33),.01)
+    G('end'); cyl(.075,1.02,'slate',(-8,0,.385),X9,.01,72); [cyl(.085,.05,'alu',(-8,s*.64,.385),X9,.01,72) for s in(-1,1)]
+    # 1 audit: the reader
+    X=LINE[0]; G('reader'); block(1.5,.62,2.62,.16,'shell',(X,1.12,1.31+.05),.06,6); feet(X,1.12,.58,.2); F=flat(X,.81,1.80); f=glass(F,0,.0,1.22,.62,.06); seam(F,outline(1.26,.66,.07),.006,cyc=True)
+    grid(F,-.30,-.60,.62,.30); dial(F,.38,-.60,.13); [key(F,-.52+i*.17,-.98,.13,.11,'ember' if i==0 else 'shell') for i in range(4)]; seam(F,line((-.72,.46),(.72,.46)),.005); F2=flat(X,.81,2.44); [slab(lambda a,b,o,i=i:F2((i-9)*.06+a,b,o),.024,.12,.011,.003,'dark',.001) for i in range(19)]
+    [block(.16,1.2,.16,.05,'slate',(X+s*.62,.42,2.62),.03,4) for s in(-1,1)]; block(2.3,.26,.20,.08,'shell',(X,-.12,2.62),.04,5); [cyl(.032,2.2,'alu',(X,-.12+dy,2.49),YR,.004,32) for dy in(-.07,.07)]
+    G('scan'); block(.26,.98,.17,.07,'shell',(X,-.05,2.38),.04,5); block(.12,.90,.07,.03,'slate',(X,-.05,2.275),.012,3); block(.05,.84,.03,.012,'ember',(X,-.05,2.235),.006,3); H=flat(X,-.54,2.38); led(H,.07,0,.018); slab(lambda a,b,o:H(-.04+a,b,o),.09,.05,.012,.004,'glass',.002)
+    # 2 position: the press
+    X=LINE[1]; G('press'); [block(.40,1.86,.30,.10,'shell',(X+s*.98,.12,.17),.05,5) for s in(-1,1)]; feet(X,.12,.98,.72)
+    for s in(-1,1):
+        cyl(.095,2.4,'alu',(X+s*.98,.72,1.40),None,.01,72); cyl(.15,.14,'slate',(X+s*.98,.72,.37),None,.02,72); cyl(.15,.12,'slate',(X+s*.98,.72,2.26),None,.02,72)
+    block(2.44,1.50,.62,.20,'shell',(X,.12,2.62),.07,6); cyl(.30,.50,'slate',(X,.0,3.12),None,.03,120); cyl(.235,.06,'alu',(X,.0,3.38),None,.012,96); [cyl(.306,.012,'dark',(X,.0,3.02+i*.07),None,.002,120) for i in range(4)]
+    F=flat(X,-.63,2.62); seam(F,line((-1.12,-.21),(1.12,-.21)),.005); cyl(.215,.06,'slate',tuple(F(-.62,.04,.01)),X9,.014,120); cyl(.19,.08,'glass',tuple(F(-.62,.04,.015)),X9,.006,120); g=lambda a,b,o:F(-.62+a,.04+b,o+.055); dots(g,[(.155*cos(R(a)),.155*sin(R(a))) for a in range(-40,221,20)],.0075,'ember',.0015,12)
+    grid(F,.02,.04,.52,.32); [key(F,.52+i*.19,.04,.15,.22,'ember' if i==2 else 'shell') for i in range(3)]; [screw(F,sx*1.10,.24,.022) for sx in(-1,1)]
+    G('needle1'); slab(lambda a,b,o:g(a,.055+b,o+.002),.012,.13,.005,.005,'paper' if False else 'ember',.002)
+    G('ram'); cyl(.135,1.80,'alu',(X,.0,2.89),None,.01,96); cyl(.21,.10,'slate',(X,.0,2.05),None,.02,96); block(1.12,.98,.17,.12,'slate',(X,.0,1.93),.05,6); block(1.02,.88,.05,.10,'dark',(X,.0,1.835),.015,4); H=flat(X,-.49,1.93); [slab(lambda a,b,o,i=i:H((i-7)*.06+a,b,o),.03,.06,.008,.003,'ember',.001) for i in range(15)]
+    # 3 build: one arm, standing straight up; there are two of them on the line
+    X=22; Z=0; G('arm0'); block(.92,.92,.24,.22,'shell',(X,0,.17),.06,6); feet(X,0,.30,.30); cyl(.33,.12,'slate',(X,0,.34),None,.02,120); H=flat(X,-.46,.17); wave(glass(H,-.10,0,.42,.10,.02),0,0,.36,24,.07); led(H,.28,0,.022)
+    def joint(z,r,w): cyl(r,w,'slate',(X,0,z),X9,.02,120); cyl(r*.86,w+.05,'shell',(X,0,z),X9,.018,120); f=lambda a,b,o:(X+a,-w/2-.025-o,z+b); cyl(r*.6,w+.075,'alu',(X,0,z),X9,.01,96); spun(r*.52,f,o0=.017); seam(f,circ(0,0,r*.73),.005,cyc=True)
+    G('arm1'); cyl(.27,.16,'shell',(X,0,.47),None,.03,120); [block(.34,.09,.42,.04,'shell',(X,s*.20,.70),.03,4) for s in(-1,1)]; joint(.86,.20,.46)
+    G('arm2'); block(.23,.26,.96,.10,'shell',(X,0,1.34),.045,5); joint(1.82,.165,.38); H=flat(X,-.13,1.36); slab(H,.10,.44,.03,.008,'glass',.003); wave(lambda a,b,o:H(-b,a,o+.008),0,0,.36,26,.07); hose([(X+.10,.17,.98),(X+.24,.19,1.2),(X+.24,.19,1.6),(X+.10,.17,1.84)],.032,'slate',.03)
+    G('arm3'); block(.18,.22,.80,.08,'shell',(X,0,2.24),.04,5); joint(2.62,.115,.29); H=flat(X,-.11,2.22); seam(H,outline(.10,.42,.03),.005,cyc=True)
+    G('arm4'); cyl(.085,.16,'slate',(X,0,2.78),None,.015,72); cyl(.10,.05,'alu',(X,0,2.86),None,.01,72); ring([(.0,2.88),(.085,2.88),(.07,2.96),(.028,3.05),(.0,3.05)],'slate',loc=(X,0,0)); cyl(.022,.05,'ember',(X,0,3.07),None,.004,32)
+    # 4 place: the stage
+    X=LINE[3]; G('stage'); cyl(1.40,.22,'shell',(X,0,.11),None,.04,180,seg=5); cyl(1.12,.24,'shell',(X,0,.31),None,.03,180,seg=5); cyl(1.405,.02,'dark',(X,0,.05),None,.003,180); cyl(1.125,.022,'ember',(X,0,.345),None,.004,180)
+    block(2.5,.26,2.30,.10,'shell',(X,1.42,1.20),.05,6); F=flat(X,1.29,1.30); dots(F,[((i-17)*.062,(j-13)*.062) for i in range(35) for j in range(27)],.017,'dark',.0022,12); seam(F,outline(2.24,1.76,.07),.006,cyc=True); [cyl(.09,.10,'dark',(X+s*1.05,1.42,.05),None,.01,36) for s in(-1,1)]
+    for s in(-1,1): cyl(.035,2.7,'slate',(X+s*1.62,.75,1.35),None,.006,40); cyl(.24,.06,'dark',(X+s*1.62,.75,.03),None,.015,96)
+    G('turn'); cyl(.72,.045,'slate',(X,0,.4425),None,.01,150); cyl(.66,.05,'alu',(X,0,.4445),None,.006,150); [slab(lambda a,b,o,i=i:(X+(.69)*cos(2*pi*i/24)+a,.69*sin(2*pi*i/24)+b,.465+o),.016,.016,.006,.003,'ember',.001) for i in range(24)]
+    for s,n in((-1,'lampL'),(1,'lampR')): G(n); lx=X+s*1.62; cyl(.17,.36,'shell',(lx,.62,2.66),X9,.04,96); cyl(.185,.05,'slate',(lx,.46,2.66),X9,.01,96); cyl(.15,.03,'glass',(lx,.435,2.66),X9,.006,96); block(.06,.10,.34,.02,'slate',(lx-.21,.66,2.66),.01,3); block(.06,.10,.34,.02,'slate',(lx+.21,.66,2.66),.01,3); block(.48,.10,.05,.02,'slate',(lx,.70,2.49),.01,3)
+    # 5 measure: the scale
+    X=LINE[4]; G('scale'); block(1.78,1.50,.34,.22,'shell',(X,.06,.21),.06,6); feet(X,.06,.66,.5); H=flat(X,-.69,.21); digits(glass(H,.0,.0,.62,.17,.03),-.215,.0,'00000',.10,.8,'dark') if False else glass(H,0,0,.62,.17,.03); [key(H,-.60+i*.16,0,.12,.12,'ember' if i==0 else 'shell') for i in range(2)]; grid(H,.56,0,.34,.13)
+    block(.44,.34,1.6,.10,'shell',(X,.86,1.1),.05,5); c=(X,.74,2.30); cyl(.84,.30,'shell',c,X9,.06,180,seg=6); cyl(.75,.34,'slate',c,X9,.016,180); cyl(.70,.36,'glass',c,X9,.006,180); f=lambda a,b,o:(c[0]+a,c[1]-.18-o,c[2]+b); A=lambda t:R(220-260*t)
+    dots(f,[(.62*cos(A(i/40)),.62*sin(A(i/40))) for i in range(41)],.007,'shell',.002,12); [slab(lambda a,b,o,i=i:f(.575*cos(A(i/8))+a*sin(A(i/8))+b*cos(A(i/8)),.575*sin(A(i/8))-a*cos(A(i/8))+b*sin(A(i/8)),o),.014,.10,.005,.003,'shell',.001) for i in range(9)]
+    G('needle'); slab(lambda a,b,o:f(a,.21+b,o+.006),.026,.52,.012,.008,'ember',.003); cyl(.06,.03,'alu',tuple(f(0,0,.014)),X9,.006,72)
+    G('plate'); block(1.38,1.06,.07,.16,'slate',(X,0,.425),.03,5); block(1.30,.98,.016,.13,'dark',(X,0,.455),.004,2)
+
+ALL=['line_','machine','menu','helmet','radar','car','steering','seat','carkey','headphones','robot','computer','camera','stethoscope','monitor','pillbottle','heart','fries','tractor','cup','burger','engine','radio','terminal','safe','piggy','letter','robotarm','gearbox','drill','hardhat','turbine','meter','charger','solar','cart','gift','shop','register','spray','can','perfume','parcel','heel','glasses','bag','sewing','suitcase','plane','backpack','compass','mask','projector','gramophone','piano','bear','joystick','train','abacus','globe','bus','megaphone','microscope','bee','pump','plant','lighthouse']
 if __name__=='__main__':
     import traceback
     for n in NAMES or ALL:
@@ -859,12 +905,12 @@ if __name__=='__main__':
         for o in parts:
             k=o.data.materials[0].name; o.data.materials[0]=M['paper' if k=='ash' and n not in('radio','engine') else DEV.get(k,k)]
             b=bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(o.data); b.free()
-        if n=='machine':
+        if n in('machine','line_'):
             ob=[]
             for (g,i),(_,j) in zip(GROUPS,GROUPS[1:]+[('',len(parts))]):
                 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in parts[i:j]]; bpy.context.view_layer.objects.active=parts[i]; j-i>1 and bpy.ops.object.join(); o=bpy.context.view_layer.objects.active; o.name=g; o.data.name=g; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); ob.append(o)
             bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ob]; print('OK',n,len(ob),sum(len(o.data.polygons) for o in ob),flush=True)
-            bpy.ops.export_scene.gltf(filepath='/home/claude/obj/d-machine.glb',export_format='GLB',use_selection=True,export_apply=True,export_yup=True,export_texcoords=False); continue
+            bpy.ops.export_scene.gltf(filepath='/home/claude/obj/d-%s.glb'%n.strip('_'),export_format='GLB',use_selection=True,export_apply=True,export_yup=True,export_texcoords=False); continue
         bpy.ops.object.select_all(action='DESELECT')
         for o in parts: o.select_set(True)
         bpy.context.view_layer.objects.active=parts[0]; bpy.ops.object.join(); o=bpy.context.object; o.name=n; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); o.rotation_euler=(0,0,R(ROT.get(n,0))); bpy.ops.object.transform_apply(location=False,rotation=True,scale=False)

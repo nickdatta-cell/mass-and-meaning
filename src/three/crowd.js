@@ -5,10 +5,10 @@ const rnd = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x 
 // spread n people evenly inside a shape
 const fill = (test, n, w, h) => { let lo = 0.02, hi = 2, out = []; for (let k = 0; k < 24; k++) { const g = (lo + hi) / 2, q = []; let r = 0; for (let z = -h / 2; z <= h / 2; z += g * 0.87, r++) for (let x = -w / 2 + (r % 2) * g / 2; x <= w / 2; x += g) if (test(x, z)) q.push([x, z]); if (q.length > n) lo = g; else { hi = g; out = q } } return out }
 export class Crowd {
-  constructor(canvas, { phone, lands }) {
+  constructor(canvas, { lead = '#ffffff', phone, lands }) {
     this.lands = lands; this.canvas = canvas; this.phone = phone; const n = (this.n = phone ? 360 : 760), r = (this.r = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = NoToneMapping; r.shadowMap.enabled = true
     this.s = new Scene(); this.cam = new PerspectiveCamera(30, 1, 0.5, 80); const l = new DirectionalLight('#fff', 2.6); l.position.set(-7, 8, -3); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); Object.assign(l.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 30 }); l.shadow.bias = -0.0008; l.shadow.normalBias = 0.02; this.s.add(l, new HemisphereLight('#ffd9cb', '#ff501e', 1.5)); const f = new Mesh(new PlaneGeometry(80, 80), new ShadowMaterial({ opacity: 0.42 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; this.s.add(f)
-    this.p = new People(n, '#121211'); this.s.add(this.p.mesh); this.p.color(0, new Color('#ffffff')); this.a = Array.from({ length: n }, (_, i) => ({ x: (rnd(i) - 0.5) * 22, z: (rnd(i + 900) - 0.5) * 16, vx: 0, vz: 0, t: rnd(i) * 6.3, ph: rnd(i + 50), k: 0.88 + rnd(i + 7) * 0.24, tx: 0, tz: 0, face: null, wait: 0 })); this.size = phone ? 0.34 : 0.37
+    this.p = new People(n, '#121211'); this.s.add(this.p.mesh); this.p.color(0, new Color(lead)); this.a = Array.from({ length: n }, (_, i) => ({ x: (rnd(i) - 0.5) * 22, z: (rnd(i + 900) - 0.5) * 16, vx: 0, vz: 0, t: rnd(i) * 6.3, ph: rnd(i + 50), k: 0.88 + rnd(i + 7) * 0.24, tx: 0, tz: 0, face: null, wait: 0 })); this.size = phone ? 0.34 : 0.37
     this.mouse = new Vector3(99, 0, 99); this.ray = new Raycaster(); this.fl = new Plane(new Vector3(0, 1, 0), 0); this.k = -1; this.big = 1; this.T = 0; this.form(0); this.fit()
   }
   spots(k) {

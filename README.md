@@ -97,6 +97,11 @@ Upload a file under the same name to replace it, then deploy. `src/three/hall.js
 ## Showreel
 - `src/ui/showreel.js`. Upload the film in Sanity under Site settings, Showreel (16:9 mp4, under 25 MB). Until then the homepage plays `reel-placeholder.mp4`.
 
+## Type and color
+- Names and titles are heavy (900). Sentences and questions are light (200) with the part that matters in `<strong>`: put class `mm` on the heading, or use `mm(text, hit)` from `src/ui/fx.js`.
+- One full orange surface per page. The homepage has two: the opening and the closing question.
+- Expertise texts: `src/data/practices.js`.
+
 ## Footer
 - `src/ui/footer.js`: folded walls with people (`src/three/sheets.js`), the menu as big type, local times, social icons. An icon becomes a link once its address is in Sanity under Site settings.
 - `src/ui/up.js`: the square back-to-top button. It stays away from places that already use that corner.

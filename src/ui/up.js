@@ -2,7 +2,7 @@
 import gsap from 'gsap'
 import { scroll } from '../scroll.js'
 // places that already use that corner
-const BUSY = '.wd.is-live,.rm,.dr,.ix,.ng'
+const BUSY = '.wd.is-live,.rm,.dr,.sr,.ix,.ng'
 export function initUp() {
   const b = document.getElementById('up'); let n = 0
   const set = () => {

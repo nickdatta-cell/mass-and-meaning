@@ -7,6 +7,7 @@ import { clientsHTML, mountClients } from '../ui/clients.js'
 import { scroll, stopScroll, startScroll } from '../scroll.js'
 import { reduced, clamp, rise } from '../ui/fx.js'
 import { navigate } from '../router.js'
+import { showreelHTML, mountShowreel } from '../ui/showreel.js'
 import { need3d } from '../ui/gl.js'
 const ORDER = featured
 const MARK = '<path d="M0 24L32 0L64 24L96 0L128 24L128 48L96 24L64 48L32 24L0 48Z"/><path d="M0 56L32 32L64 56L96 32L128 56L128 80L96 56L64 80L32 56L0 80Z"/><path d="M0 88L32 64L64 88L96 64L128 88L128 112L96 88L64 112L32 88L0 112Z"/>'
@@ -20,7 +21,7 @@ export default {
     <div class="cap cap--end" data-k="end"><h2><a href="/work" data-link>More<br>projects</a></h2></div>
     <div class="wd__hud"><button type="button" id="snd" aria-pressed="false">Sound off</button><button type="button" class="wd__map" id="map" aria-label="Back to the start"><svg viewBox="-14 -14 156 146" aria-hidden="true">${MARK}<g class="wd__fill">${MARK}</g><circle r="7" cx="64" cy="56"/></svg></button></div>
     <p class="wd__cue" aria-hidden="true">Scroll to go in</p>
-  </div></section>${whatHTML()}${thingsHTML()}
+  </div></section>${showreelHTML()}${whatHTML()}${thingsHTML()}
     <section class="nd on-dark" data-tone="light"><img src="/img/line.webp" alt="A dark hall. The blocks “Trusted”, “partner” and “for innovative” float away. The orange block “since 1987” stays on the floor" loading="lazy" width="1800" height="1012"><form class="nd__t" id="line"><h2>What does your first line weigh?</h2><p>Type the first sentence of your website. See which words stay down, and leave with a better one.</p><label class="ng__i"><span class="vh">Your first line</span><input name="line" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="We help…"></label><button type="submit" class="btn">Drop it</button></form></section>${clientsHTML()}
     <section class="ask" data-tone="dark"><h2 data-up>What are you trying to explain?</h2><a class="btn" href="/contact" data-link>Start a project</a></section>`,
 
@@ -28,7 +29,7 @@ export default {
     const $ = (q) => root.querySelector(q), wd = $('.wd'), cv = $('.wd canvas'), caps = [...root.querySelectorAll('.cap')], red = reduced(), phone = innerWidth < 760, off = []
         $('#line').addEventListener('submit', (e) => { e.preventDefault(); const v = e.target.line.value.trim(); if (v) try { sessionStorage.setItem('mm-line-go', v) } catch (_) {} navigate('/test-your-line') })
     const flat = () => { wd.classList.add('is-flat'); return { destroy: () => off.forEach((f) => f()) } }
-    off.push(mountWhat(root), mountThings(root), mountClients(root)); rise(root)
+    off.push(mountShowreel(root), mountWhat(root), mountThings(root), mountClients(root)); rise(root)
     if (red) return flat()
     let W, sound; try { need3d(); const m = await import('../world/world.js'); sound = await import('../world/sound.js'); await document.fonts.load('900 100px "Söhne"'); W = new m.World(cv, { projects: ORDER, phone, onArrive: (n) => arrive(n) }) } catch (e) { console.warn(e); return flat() }
     wd.classList.add('is-live'); wd.style.height = `${W.total * (phone ? 74 : 88) + 100}vh`

@@ -12,7 +12,8 @@ const q = `{
   "backs": *[_type == "sanity.imageAsset" && originalFilename in ["bg-people.png","bg-people-tall.png","tr-film.png","tr-consumer.png","tr-digital.png","tr-defense.png"] || originalFilename match "in-*" || originalFilename match "ex-*"] | order(_createdAt asc) { "name": originalFilename, url },
   "films": *[_type == "sanity.fileAsset" && (originalFilename match "ex-*" || originalFilename match "in-*")] | order(_createdAt asc) { "name": originalFilename, url },
   "packs": [*[_type == "sanity.fileAsset" && originalFilename == "things.tar"] | order(_createdAt desc)[0].url, *[_type == "sanity.fileAsset" && originalFilename == "things-2.tar"] | order(_createdAt desc)[0].url, *[_type == "sanity.fileAsset" && originalFilename == "films.tar"] | order(_createdAt desc)[0].url, *[_type == "sanity.fileAsset" && originalFilename == "stills.tar"] | order(_createdAt desc)[0].url],
-  "settings": *[_type == "settings"][0] { email, linkedin, instagram, facebook }
+  "settings": *[_type == "settings"][0] { email, linkedin, instagram, facebook, "showreel": showreel.asset->url },
+  "hold": *[_type == "sanity.fileAsset" && originalFilename == "reel-placeholder.mp4"] | order(_createdAt desc)[0].url
 }`
 const save = async (url, name) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); fs.writeFileSync(path.join(dir, name), Buffer.from(await r.arrayBuffer())); return `/cms/${name}` }
 // a 16:9 cut around the point chosen in the studio
@@ -38,5 +39,6 @@ try {
   const { execFileSync } = await import('node:child_process'), packs = (d.packs || []).filter(Boolean)
   for (const [i, u] of packs.entries()) { const f = path.join(dir, `pack${i}.tar`); await save(u, `pack${i}.tar`); execFileSync('tar', ['-xf', f, '-C', dir]); fs.unlinkSync(f) }
   console.log(`content: ${packs.length} archives unpacked`); delete d.packs
+  if (d.hold && !d.settings?.showreel) await save(d.hold, 'reel.mp4'); delete d.hold
   d.featured = (d.featured || []).filter(Boolean); fs.writeFileSync(out, JSON.stringify(d)); console.log(`content: ${d.projects.length} projects and ${d.clients.length} clients from Sanity`)
 } catch (e) { if (!fs.existsSync(out)) fs.writeFileSync(out, '{}'); console.warn('content: using the built-in projects.', e.message) }

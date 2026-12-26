@@ -1,10 +1,11 @@
-// The five finishes every object is made in, and the studio light they sit in.
+// The six finishes every object is made in, and the studio light they sit in.
 import { MeshPhysicalMaterial, Scene, Mesh, BoxGeometry, MeshBasicMaterial, PMREMGenerator, BackSide, FrontSide } from 'three'
 export const finishes = () => ({
   ember: new MeshPhysicalMaterial({ color: '#ff4a16', roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.22 }),
   ink: new MeshPhysicalMaterial({ color: '#171716', roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
   ash: new MeshPhysicalMaterial({ color: '#efeee9', roughness: 0.62 }),
   steel: new MeshPhysicalMaterial({ color: '#c9cacb', roughness: 0.2, metalness: 1 }),
+  mist: new MeshPhysicalMaterial({ color: '#aeadaa', roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.5 }),
   glass: new MeshPhysicalMaterial({ color: '#0a0b0d', roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03 }),
 })
 export function studio(r) {

@@ -26,6 +26,8 @@ const THINGS = {
   healthcare: 'stethoscope bed pillbottle heart', food: 'fries tractor cup burger', cpg: 'spray can perfume parcel', retail: 'cart gift mannequin register', fashion: 'heel glasses bag sewing', travel: 'van plane backpack compass',
   arts: 'mask projector bust piano', family: 'bear joystick train horse', public: 'globe bus megaphone microscope', impact: 'bee pump plant lighthouse',
 }
+// industries whose objects we drew ourselves (render/hall.py, public/things/h-*.glb) instead of the realistic ones
+const DRAWN = ['defense']
 // the one that stands for the whole industry in the overview
 const HERO = { defense: 'helmet', automotive: 'car', technology: 'robot', finance: 'safe', manufacturing: 'gearbox', energy: 'turbine', healthcare: 'heart', food: 'menu', cpg: 'perfume', retail: 'cart', fashion: 'heel', travel: 'plane', arts: 'bust', family: 'bear', public: 'globe', impact: 'lighthouse' }
 // the heavy part of each line
@@ -47,4 +49,4 @@ export const industries = [
   { id: 'family', name: 'Family & Kids', bg: '#E0DBD9', line: 'Made for children, chosen by adults.', body: 'You have two audiences and one of them can\u2019t read yet. We design for small hands and tired parents at the same time.', make: ['Characters and worlds', 'Apps and games', 'Packaging', 'Learning material'], work: [] },
   { id: 'public', name: 'Public Service & Education', bg: '#D9D9D9', line: 'It belongs to everyone, so everyone has to get it.', body: 'Policy and learning material often speaks to the people who wrote it. We rewrite, restructure and test it with the people who need it.', make: ['Information design', 'Accessible websites', 'Campaigns', 'Learning tools'], work: ['cop28', 'boyd-institute'] },
   { id: 'impact', name: 'Impact', bg: '#0A0A09', line: 'Good intentions still need a good story.', body: 'Donors ask where it goes, partners ask what it changes. We show both, with evidence people can check.', make: ['Campaigns', 'Impact reports', 'Brand identity', 'Films'], work: ['cop28'] },
-].map((d) => ({ ...d, hit: HIT[d.id], about: makes[d.id].items.map(([what, helps, get]) => ({ what, helps, get: get.split(/, (?=[A-Z0-9])/) })), stuck: makes[d.id].stuck, x: MORE[d.id][0], alt: MORE[d.id][1], hero: HERO[d.id], things: THINGS[d.id].split(' '), picks: [...d.work, ...MORE[d.id][2]], tone: DARK.includes(d.id) ? 'light' : 'dark' }))
+].map((d) => ({ ...d, hit: HIT[d.id], about: makes[d.id].items.map(([what, helps, get]) => ({ what, helps, get: get.split(/, (?=[A-Z0-9])/) })), stuck: makes[d.id].stuck, x: MORE[d.id][0], alt: MORE[d.id][1], hero: HERO[d.id], things: THINGS[d.id].split(' '), drawn: DRAWN.includes(d.id), picks: [...d.work, ...MORE[d.id][2]], tone: DARK.includes(d.id) ? 'light' : 'dark' }))

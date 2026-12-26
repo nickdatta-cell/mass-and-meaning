@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { People } from './people.js'
 import { cast } from '../world/world.js'
+import { finishes } from './finish.js'
 const GAP = 13, H = 5.2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (i, k) => { const x = Math.sin(i * 47.3 + k * 13.1) * 7351.9; return x - Math.floor(x) }
 export function wall(n, w, d, h) { // the same pleats as everywhere else, run out along the whole row
   const pos = [], nor = [], uv = [], ix = [], l = Math.hypot(w, d)
@@ -18,8 +19,14 @@ export function dim(r) { // what the steel sees: a dark room with a few long lam
 // a few things lie flat by nature; here they stand up so you can see what they are
 const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0] }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+/** One we drew ourselves (render/hall.py), in our own finishes: public/things/h-<name>.glb, asked for as `h-<name>`. */
+async function drawn(n) {
+  const src = (await loader.loadAsync(`/things/${n}.glb`)).scene, F = finishes(); F.ink.color.set('#262625'); F.steel.roughness = 0.26; F.ember.envMapIntensity = 0.7
+  src.traverse((m) => { if (!m.isMesh) return; m.material = F[m.material.name] || F.ink; m.castShadow = m.receiveShadow = true }); return { n, src }
+}
 /** One object, standing up, with its own surface: /cms/t-<name>.glb */
 export async function thing(n) {
+  if (n.startsWith('h-')) return drawn(n)
   const src = (await loader.loadAsync(`/cms/t-${n}.glb`)).scene
   src.traverse((m) => { if (!m.isMesh) return; const o = m.material, real = !!o.roughnessMap; m.material = new MeshStandardMaterial({ map: o.map, normalMap: o.normalMap, roughnessMap: o.roughnessMap, metalnessMap: o.metalnessMap, vertexColors: !!m.geometry.attributes.color && !o.map, roughness: real ? 1 : 0.5, metalness: real ? 0.85 : 0.22, side: o.side ?? 0 }); if (o.normalMap) m.material.normalScale.copy(o.normalScale); for (const t of [o.map, o.normalMap, o.roughnessMap]) if (t) t.anisotropy = 8; m.castShadow = m.receiveShadow = true })
   if (!POSE[n]) return { n, src }; const turn = new Group(), hold = new Group(); turn.add(src); turn.rotation.set(...POSE[n]); hold.add(turn); hold.updateMatrixWorld(true); return { n, src: hold }

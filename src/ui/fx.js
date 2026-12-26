@@ -36,3 +36,6 @@ export function fit(root) {
 export function tidyText(root) {   // no single word left alone on a last line
   root.querySelectorAll('h2,h3,p').forEach((p) => { if (p.children.length || p.textContent.length < 30) return; p.textContent = p.textContent.replace(/\s+(\S{1,12})\s*$/, '\u00a0$1') })
 }
+
+/** Mass and meaning: a sentence is light, the part that matters is heavy. `hit` is that part, word for word. */
+export const mm = (text, hit) => (hit && text.includes(hit) ? text.replace(hit, `<strong>${hit}</strong>`) : text)

@@ -3,7 +3,7 @@ import { industries } from '../data/content.js'
 import { Pleat } from '../ui/pleat.js'
 import { pick } from '../ui/picks.js'
 import { scroll } from '../scroll.js'
-import { rise, reduced, clamp, ease, track } from '../ui/fx.js'
+import { rise, reduced, clamp, ease, track, mm } from '../ui/fx.js'
 import { live } from '../ui/live.js'
 import { big, spot } from './industries.js'
 import nf from './notfound.js'
@@ -35,12 +35,12 @@ const FIELD = { cpg: 'consumer goods', family: 'products for kids', public: 'pub
 export default {
   render({ params }) {
     const i = at(params); if (i < 0) return nf.render({}); const d = industries[i], nx = industries[(i + 1) % industries.length], rows = d.picks.map(pick).join('')
-    return /* html */ `<section class="iv" data-tone="light"><div class="iv__p"><canvas role="img" aria-label="${d.alt}"></canvas></div><div class="iv__t"><p>${d.name}</p><h1 data-up>${d.line}</h1></div></section>
-    <section class="id__b ash" data-tone="dark"><p class="p" data-up>${d.body}</p></section>
+    return /* html */ `<section class="iv" data-tone="light"><div class="iv__p"><canvas role="img" aria-label="${d.alt}"></canvas></div><div class="iv__t"><p>${d.name}</p><h1 class="mm" data-up>${mm(d.line, d.hit)}</h1></div></section>
+    <section class="id__b ash" data-tone="dark"><p class="p mm" data-up>${d.body}</p></section>
     <section class="hl" data-tone="light" aria-label="What we can make"><div class="hl__st"><canvas aria-hidden="true"></canvas><h2>What we can make</h2><ol>${d.make.map((m, k) => `<li${k ? '' : ' class="is-on"'}><button type="button" aria-expanded="${!k}" aria-controls="mk${k}">${m}</button><div class="hl__d" id="mk${k}"><div><p><b>What it is</b>${d.about[k].what}</p><p><b>How it helps</b>${d.about[k].helps}</p></div><ul aria-label="What you get">${d.about[k].get.map((g) => `<li>${g}</li>`).join('')}</ul></div></li>`).join('')}</ol></div></section>
-    <section class="st ash ik" data-tone="dark"><h2 class="h" data-up>Where it gets stuck</h2><ol class="rows">${d.stuck.map(([h, p]) => `<li><h3 data-up>${h}</h3><p data-up>${p}</p></li>`).join('')}</ol></section>
-    ${rows ? `<section class="iw ash" data-tone="dark"><h2 data-up>Who we did it for</h2><div><ul class="pks">${rows}</ul><p class="note">Work by people on our team, before Mass &amp; Meaning.</p></div></section>` : ''}
-    <section class="ask iq" data-tone="dark"><canvas aria-hidden="true"></canvas><p data-up>Working on something in ${FIELD[d.id] || d.name.split(' &')[0].toLowerCase()}?</p><a class="btn" href="/contact?about=${d.id}" data-link>Tell us about it</a></section>
+    <section class="st ash ik" data-tone="dark"><h2 class="h mm" data-up>Where it gets <strong>stuck</strong></h2><ol class="rows">${d.stuck.map(([h, p]) => `<li><h3 class="mm" data-up>${h}</h3><p data-up>${p}</p></li>`).join('')}</ol></section>
+    ${rows ? `<section class="iw ash" data-tone="dark"><h2 class="mm" data-up>Who we <strong>did it for</strong></h2><div><ul class="pks">${rows}</ul><p class="note">Work by people on our team, before Mass &amp; Meaning.</p></div></section>` : ''}
+    <section class="ask iq" data-tone="dark"><canvas aria-hidden="true"></canvas><p class="mm" data-up>Working on something in <strong>${FIELD[d.id] || d.name.split(' &')[0].toLowerCase()}?</strong></p><a class="btn" href="/contact?about=${d.id}" data-link>Tell us about it</a></section>
     <nav class="iv iv--n" data-tone="light" aria-label="More industries"><a href="/industries/${nx.id}" data-link><div class="iv__p"><canvas aria-hidden="true"></canvas></div><div class="iv__t"><p>Next industry</p><b>${nx.name}</b></div></a><a class="iv__all" href="/industries" data-link>All sixteen</a></nav>`
   },
   mount({ root, params }) {

@@ -51,7 +51,7 @@ export const reelHTML = () => /* html */ `
       <div class="tile tl-colors" data-from="t">${COLORS.map((c) => `<span style="background:${c[1]};color:${c[2]}"><i>${c[0]}</i><i>${c[1]}</i></span>`).join('')}</div>
       <div class="tile tl-type" data-from="r"><ul>${WEIGHTS.map((w) => `<li style="font-weight:${w[1]}">${w[0]}</li>`).join('')}</ul><span class="cap">Söhne</span></div>
       <div class="tile tl-face" data-from="r"><img src="/img/fashion.webp" alt="" loading="lazy"></div>
-      <div class="tile tl-line" data-from="b"><h2>Hold one detail still. Change everything around it.</h2></div>
+      <div class="tile tl-line" data-from="b"><h2 class="mm"><strong>Hold one detail still.</strong> Change everything around it.</h2></div>
       <div class="tile tl-folds" data-from="b">${folds({ w: 1280, h: 480, half: 160, fill: '#121211' })}</div>
       <div class="rl__slot" aria-hidden="true"></div>
       <div class="rl__win" aria-hidden="true"><div class="rl__cam">

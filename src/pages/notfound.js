@@ -1,1 +1,1 @@
-export default { title: 'Page not found', render: () => `<section class="nf emb" data-tone="dark"><h1>Nothing here yet.</h1><p>This page doesn\u2019t exist, or it moved.</p><p><a class="btn" href="/" data-link>Go to the homepage</a></p></section>`, mount: () => ({}) }
+export default { title: 'Page not found', render: () => `<section class="nf emb" data-tone="dark"><h1 class="mm"><strong>Nothing</strong> here yet.</h1><p>This page doesn\u2019t exist, or it moved.</p><p><a class="btn" href="/" data-link>Go to the homepage</a></p></section>`, mount: () => ({}) }

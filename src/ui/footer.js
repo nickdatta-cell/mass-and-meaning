@@ -11,7 +11,7 @@ const ICON = {
 const icon = (t, h) => { const s = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>`; return `<li>${h ? `<a href="${h}" target="_blank" rel="noopener" aria-label="${t}">${s}</a>` : `<span title="${t}: address to follow">${s}</span>`}</li>` }
 export function footerHTML() {
   return /* html */ `<footer class="foot" data-tone="light" id="footer">
-    <a class="foot__go" href="/contact" data-link><span>Tell us what you\u2019re making.</span><b>Start a project</b></a>
+    <a class="foot__go" href="/contact" data-link><span class="mm">Tell us what you\u2019re <strong>making.</strong></span><b>Start a project</b></a>
     <canvas class="foot__3d" aria-hidden="true"></canvas>
     <div class="foot__row"><nav aria-label="Footer">${[...nav, { href: '/contact', label: 'Contact' }].map((n) => `<a href="${n.href}" data-link>${n.label}</a>`).join('')}</nav>
       <div class="foot__s"><p>A global design, creative and consultancy agency.</p>

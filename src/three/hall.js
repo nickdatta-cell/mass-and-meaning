@@ -21,7 +21,8 @@ const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 /** One we drew ourselves (render/hall.py), in our own finishes: public/things/h-<name>.glb, asked for as `h-<name>`. */
 async function drawn(n) {
-  const src = (await loader.loadAsync(`/things/${n}.glb`)).scene, F = finishes(); F.ink.color.set('#262625'); F.steel.roughness = 0.26; F.ember.envMapIntensity = 0.7
+  const src = (await loader.loadAsync(`/things/${n}.glb`)).scene, F = finishes(); F.ink.color.set('#242423'); F.steel.roughness = 0.26; F.ash.color.set('#c4c3bf'); F.mist.color.set('#7f7e7c')
+  Object.assign(F.ember, { toneMapped: false, envMapIntensity: 0.5, clearcoat: 0.3 }); F.ember.color.set('#ff501e') // the lamp in the hall turns orange into pink, so the orange keeps its own value
   src.traverse((m) => { if (!m.isMesh) return; m.material = F[m.material.name] || F.ink; m.castShadow = m.receiveShadow = true }); return { n, src }
 }
 /** One object, standing up, with its own surface: /cms/t-<name>.glb */
@@ -43,7 +44,7 @@ export class Hall {
     const stone = new MeshStandardMaterial({ color: '#4a4947', roughness: 0.86, map: cast(), envMapIntensity: 0.22 }), w = new Mesh(wall(Math.ceil(len / 3.2) + 6, 3.2, 2.4, 19), stone); w.position.set(-GAP, 0, -10.5); w.receiveShadow = true; s.add(w)
     const f = new Mesh(new PlaneGeometry(len + 70, 60), new MeshStandardMaterial({ color: '#1c1b1b', roughness: 0.62, metalness: 0.1, envMapIntensity: 0.3 })); f.rotation.x = -Math.PI / 2; f.position.set((N - 1) * GAP / 2, 0, 4); f.receiveShadow = true; s.add(f)
     this.q = list.map((n, i) => { const g = new Group(), t = new Group(), up = fly.includes(n) ? 1.5 : 0; g.add(t); g.position.set(i * GAP, up, 0); s.add(g); return { n, i, g, t, up, a: -0.45, r: 2.6, k: 1, born: 0, state: 0 } })
-    this.key = new SpotLight('#ffffff', 900, 40, 0.5, 0.75, 1.75); this.key.castShadow = true; this.key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.04; this.key.shadow.radius = 5; this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 34
+    this.key = new SpotLight('#ffffff', 900, 40, 0.5, 0.75, 1.75); this.key.castShadow = true; this.key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.07; this.key.shadow.radius = 5; this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 34
     this.rim = new SpotLight('#ffffff', 420, 34, 0.6, 0.9, 1.8); s.add(this.key, this.key.target, this.rim, this.rim.target)
     // few people per thing, some of them just looking up
     const M = (this.M = N * (crowd || (phone ? 5 : 7))); this.P = new People(M, '#ffffff'); this.P.mesh.material.color.set('#1a1a19'); s.add(this.P.mesh)
@@ -71,11 +72,11 @@ export class Hall {
   fit() { const c = this.canvas, w = c.clientWidth, h = c.clientHeight; if (!w || (w === this.W && h === this.H)) return; this.W = w; this.H = h; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix() }
   pace(dt) { if (dt > 0.2) return; this.slow = (this.slow ?? 0.016) * 0.96 + dt * 0.04; this.beat = (this.beat || 0) + 1; if (this.beat > 60 && this.slow > 0.026 && this.r.getPixelRatio() > 1) { this.beat = 0; this.r.setPixelRatio(Math.max(1, this.r.getPixelRatio() * 0.85)); this.r.setSize(this.W, this.H, false) } }
   tick(dt, still) {
-    this.fit(); this.pace(dt); dt = Math.min(dt, 0.05); this.T += dt; const e = still ? 1 : 1 - Math.exp(-dt * 4.2), was = this.at; this.at += (this.to - this.at) * e; this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 3)); const go = clamp(Math.abs(this.to - this.at) * 1.4), a = this.cam.aspect, tall = this.center || a < 0.95, X = this.at * GAP, i = clamp(Math.round(this.at), 0, this.N - 1), q = this.q[i]
+    this.fit(); this.pace(dt); dt = Math.min(dt, 0.05); this.T += dt; const e = still ? 1 : 1 - Math.exp(-dt * 4.2), was = this.at; this.at += (this.to - this.at) * e; this.mm.lerp(this.mouse, 1 - Math.exp(-dt * 3)); const go = clamp(Math.abs(this.to - this.at) * 1.4), a = this.cam.aspect, tall = this.center || a < 1.25, X = this.at * GAP, i = clamp(Math.round(this.at), 0, this.N - 1), q = this.q[i]
     if (!this.down) { this.v *= Math.exp(-dt * 2.4); this.tilt *= Math.exp(-dt * 1.6) }
     this.feed(); this.q.forEach((o, k) => { const on = k === i, gr = still ? 1 : 1 - (1 - clamp((this.T - o.born) / 0.7)) ** 4; o.t.scale.setScalar(o.k * (0.86 + 0.14 * gr)); if (on && !this.down) o.a += this.v; if (!still) o.a += dt * (on && this.down ? 0 : 0.16); o.t.rotation.y = o.a + (k - this.at) * 0.7; o.g.rotation.x = on ? this.tilt : 0; if (o.up) o.g.position.y = o.up + Math.sin(this.T * 0.9 + k) * 0.18; o.g.visible = Math.abs(k - this.at) < 1.9 })
     // stand low, so the thing towers; step back while walking to the next one
-    const d = this.center ? 15 / Math.min(1.1, a) : tall ? 12.6 / Math.max(0.62, a) * 0.98 : 14.6, side = tall ? 0 : -d * 0.268 * a * this.aside, back = go * 2.2; this.cam.position.set(X + side + this.mm.x * 0.7, 1.35 - this.mm.y * 0.35 + go * 0.5, d + back); this.cam.lookAt(X + side + this.mm.x * 0.2, tall ? 2.35 : 2.75, 0)
+    const d = this.center ? 15 / Math.min(1.1, a) : tall ? 12.6 / Math.max(0.62, a * 0.9) * 0.98 : 14.6, side = tall ? 0 : -d * 0.268 * a * this.aside, back = go * 2.2; this.cam.position.set(X + side + this.mm.x * 0.7, 1.35 - this.mm.y * 0.35 + go * 0.5, d + back); this.cam.lookAt(X + side + this.mm.x * 0.2, tall ? 2.35 : 2.75, 0)
     this.key.position.set(X - 6.5, 15, 9.5); this.key.target.position.set(X, 1.8, 0); this.rim.position.set(X + 7, 9, -7.5); this.rim.target.position.set(X, 2.6, 0); this.key.target.updateMatrixWorld(); this.rim.target.updateMatrixWorld()
     this.folk.forEach((w, k) => { if (w.v && !still) { w.x += w.v * dt; w.ph += dt * 1.1; if (Math.abs(w.x - w.x0) > GAP / 2) w.x = w.x0 - Math.sign(w.v) * GAP / 2 } this.P.set(k, w.x, 0, w.z, w.v ? Math.PI / 2 * Math.sign(w.v) : Math.atan2(w.x0 - w.x, -w.z), w.h, w.ph, w.v ? 0.55 : 0.05) }); this.P.flush(); this.r.render(this.s, this.cam); return was
   }

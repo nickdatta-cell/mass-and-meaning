@@ -40,7 +40,7 @@ def helmet():
     def P(a,p):
         q=min(p,pi/2); e=max(0,p-pi/2); s=sin(q)**.94 if q>0 else 0; g=1+e*.1; return Vector((A*s*cos(a)*g,B*s*sin(a)*g,C*cos(q)-C*e))
     def S(a,p,o=0): d=.01; n=(P(a+d,p)-P(a-d,p)).cross(P(a,p+d)-P(a,p-d)); n=-n.normalized() if n.length>1e-9 else Vector((0,0,1)); return P(a,p)+n*o
-    K=[(0,107),(42,107),(60,106),(80,82),(112,82),(134,109),(180,113)]
+    K=[(0,111),(42,111),(60,110),(80,82),(112,82),(134,109),(180,113)]
     def edge(a):
         x=abs((math.degrees(a)+90+180)%360-180)
         for (u,p),(w,q) in zip(K,K[1:]):

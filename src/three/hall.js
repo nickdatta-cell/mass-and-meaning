@@ -44,7 +44,7 @@ export class Hall {
     const stone = new MeshStandardMaterial({ color: '#4a4947', roughness: 0.86, map: cast(), envMapIntensity: 0.22 }), w = new Mesh(wall(Math.ceil(len / 3.2) + 6, 3.2, 2.4, 19), stone); w.position.set(-GAP, 0, -10.5); w.receiveShadow = true; s.add(w)
     const f = new Mesh(new PlaneGeometry(len + 70, 60), new MeshStandardMaterial({ color: '#1c1b1b', roughness: 0.62, metalness: 0.1, envMapIntensity: 0.3 })); f.rotation.x = -Math.PI / 2; f.position.set((N - 1) * GAP / 2, 0, 4); f.receiveShadow = true; s.add(f)
     this.q = list.map((n, i) => { const g = new Group(), t = new Group(), up = fly.includes(n) ? 1.5 : 0; g.add(t); g.position.set(i * GAP, up, 0); s.add(g); return { n, i, g, t, up, a: -0.45, r: 2.6, k: 1, born: 0, state: 0 } })
-    this.key = new SpotLight('#ffffff', 900, 40, 0.5, 0.75, 1.75); this.key.castShadow = true; this.key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.07; this.key.shadow.radius = 5; this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 34
+    this.key = new SpotLight('#ffffff', 900, 40, 0.5, 0.75, 1.75); this.key.castShadow = true; this.key.shadow.mapSize.set(phone ? 1536 : 2048, phone ? 1536 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.07; this.key.shadow.radius = 5; this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 34
     this.rim = new SpotLight('#ffffff', 420, 34, 0.6, 0.9, 1.8); s.add(this.key, this.key.target, this.rim, this.rim.target)
     // few people per thing, some of them just looking up
     const M = (this.M = N * (crowd || (phone ? 5 : 7))); this.P = new People(M, '#ffffff'); this.P.mesh.material.color.set('#1a1a19'); s.add(this.P.mesh)

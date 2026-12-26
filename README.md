@@ -25,6 +25,7 @@ npm run preview
 | The held mark and the mosaic (Studio page) | `src/ui/reel.js` |
 | All styling | `src/styles/site.css` |
 | Rendered frames | `public/film/` |
+| Industry objects drawn in our own style (Defense so far) | `render/hall.py` makes them, `tools/3d/drawn.mjs` packs them to `public/things/h-*.glb`; switch an industry over with `DRAWN` in `src/data/industries.js`; add `?before` to the address to see the realistic ones |
 | Blender scenes that made them | `render/` (Blender as a Python module, `bpy` 5.3) |
 
 ## Films

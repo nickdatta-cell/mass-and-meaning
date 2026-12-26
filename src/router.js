@@ -62,9 +62,23 @@ async function teardown() {
   current = null
 }
 
-export async function navigate(url, { push = true, initial = false, instant = false } = {}) {
+// A tap is never lost. Still opening the first page: let the browser go there. Busy between pages: go there next.
+// A page that can't be opened here (an old tab after an update, a dropped connection) is loaded the normal way.
+let next = null
+const leave = (url) => { try { const t = +sessionStorage.getItem('mm-leave') || 0; if (Date.now() - t < 8000) return false; sessionStorage.setItem('mm-leave', Date.now()) } catch (_) {} location.assign(url); return true }
+export async function navigate(url, o = {}) {
+  if (busy) {
+    if (HASH || o.initial) return null
+    if (!current) { location.assign(url); return null }
+    next = { url, o }; setTimeout(() => { if (next?.url === url && busy) location.assign(url) }, 2500); return null
+  }
+  let out = null
+  try { out = await go(url, o) } catch (e) { console.warn(e); busy = false; startScroll(); if (!HASH && leave(url)) return null; const c = document.getElementById('curtain'); c.style.visibility = 'hidden'; c.style.pointerEvents = 'none' }
+  if (next) { const n = next; next = null; if (moved(norm(n.url)) !== currentPath) return navigate(n.url, n.o) }
+  return out
+}
+async function go(url, { push = true, initial = false, instant = false } = {}) {
   const path = moved(norm(url)), search = (url.split('#')[0].split('?')[1] || '')
-  if (busy) return null
   if (!initial && path === currentPath) { scrollToEl(document.body, { offset: 0 }); return null }
   busy = true
   const { r, m } = match(path)

@@ -11,7 +11,6 @@ import { showreelHTML, mountShowreel } from '../ui/showreel.js'
 import { need3d } from '../ui/gl.js'
 const ORDER = featured
 const MARK = '<path d="M0 24L32 0L64 24L96 0L128 24L128 48L96 24L64 48L32 24L0 48Z"/><path d="M0 56L32 32L64 56L96 32L128 56L128 80L96 56L64 80L32 56L0 80Z"/><path d="M0 88L32 64L64 88L96 64L128 88L128 112L96 88L64 112L32 88L0 112Z"/>'
-const FLY = { '/work': 'work0' }, BELOW = { '/industries': '#industries', '/expertise': '#what' }
 export default {
   title: '',
   render: () => /* html */ `<section class="wd" id="world" aria-label="Mass &amp; Meaning"><div class="wd__st"><canvas aria-hidden="true"></canvas>
@@ -41,8 +40,8 @@ export default {
     const to = (n) => { const v = y(n); W.fly(W.at(n)); jump(v); p = W.at(n) }
     // coming back from a project puts you where you left
     const back = history.state?.stop; if (back) p = want = W.at(back)
-    // the menu flies you over the walls instead of loading a page
-    const nav = (e) => { const a = e.target.closest('.nav__links a,.menu a,.nav__logo'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; const h = a.getAttribute('href'), n = h === '/' ? 'hero' : FLY[h], sec = BELOW[h] && root.querySelector(BELOW[h]); if (!n && !sec) return; e.preventDefault(); e.stopPropagation(); if (a.closest('.menu')) { document.getElementById('burger').click() } if (sec) { const v = sec.getBoundingClientRect().top + scrollY; if (scrollY < range() - 10) jump(v); else scroll.lenis ? scroll.lenis.scrollTo(v, { force: true, duration: 1.2 }) : scrollTo(0, v) } else to(n) }
+    // the logo flies you back to the start; every other link opens its own page, always
+    const nav = (e) => { const a = e.target.closest('.nav__logo'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); to('hero') }
     document.addEventListener('click', nav, true); off.push(() => document.removeEventListener('click', nav, true)); $('#map').addEventListener('click', () => to('hero'))
     const enter = (m, href) => { if (going) return; going = true; const k = W.lastNear; if (k) history.replaceState({ ...(history.state || {}), stop: k }, ''); stopScroll(); wd.classList.add('is-in'); window.__seam = href.split('/').pop(); W.enter(m, () => navigate(href, { instant: true }).then(() => startScroll())) }
     root.addEventListener('click', (e) => { const a = e.target.closest('[data-open]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); enter(W.work[+a.dataset.open], a.getAttribute('href')) })

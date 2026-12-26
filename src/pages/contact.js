@@ -1,7 +1,9 @@
 import gsap from 'gsap'
-import { site, work, industries } from '../data/content.js'
+import { site, work, industries, mails } from '../data/content.js'
 import { live } from '../ui/live.js'
-import { reduced } from '../ui/fx.js'
+import { reduced, rise } from '../ui/fx.js'
+import { socials } from '../ui/footer.js'
+import { scrollToEl } from '../scroll.js'
 import { thud } from '../world/sound.js'
 const topics = Object.fromEntries([...work.map((w) => [w.slug, w.title]), ...industries.map((d) => [d.id, d.name])])
 const KEY = 'mm-draft'
@@ -30,8 +32,9 @@ export default {
       <p class="chip" id="about" hidden><span></span><button type="button">Remove</button></p>
       <div class="ct__q">${STEPS.map(([q, h, body], i) => `<fieldset data-i="${i}"${i ? ' hidden' : ''}><legend tabindex="-1">${q}</legend><p class="ct__h">${h}</p>${body}</fieldset>`).join('')}</div>
       <p class="err" id="cerr" role="alert"></p>
-      <div class="ct__go"><button type="button" class="ct__back" id="cback" hidden>Back</button><button class="btn" type="submit" id="cnext">Next</button><button type="button" class="ct__back" id="ccopy" hidden>Copy my brief</button></div><p class="ct__p" id="cpriv" hidden>We only use this to answer you. Read our <a href="/privacy" data-link>Privacy Policy</a>.</p></form>
-    <div id="cdone" hidden tabindex="-1"><h2>Thank you, we have it.</h2><p>We\u2019ll reply by email.</p></div></section>`,
+      <div class="ct__go"><button type="button" class="ct__back" id="cback" hidden>Back</button><button class="btn" type="submit" id="cnext">Next</button><button type="button" class="ct__back" id="ccopy" hidden>Copy my brief</button><a class="ct__or" href="#write">Or email us</a></div><p class="ct__p" id="cpriv" hidden>We only use this to answer you. Read our <a href="/privacy" data-link>Privacy Policy</a>.</p></form>
+    <div id="cdone" hidden tabindex="-1"><h2>Thank you, we have it.</h2><p>We\u2019ll reply by email.</p></div></section>
+    <section class="st wr emb" id="write" data-tone="dark"><h2 class="h mm" data-up>Or just <strong>write to us.</strong></h2><ul>${mails.map((m) => `<li><p>${m.h}</p><a href="mailto:${m.to}">${m.to.split('@')[0]}<wbr>@massmeaning.com</a><button type="button" data-copy="${m.to}">Copy</button></li>`).join('')}</ul><div class="wr__s"><p>Follow us</p>${socials()}</div></section>`,
   mount({ root }) {
     const $ = (q) => root.querySelector(q), form = $('#cform'), el = form.elements, err = $('#cerr'), sets = [...root.querySelectorAll('fieldset')], bars = [...root.querySelectorAll('.ct__bar i')], next = $('#cnext'), back = $('#cback'), copy = $('#ccopy'), last = STEPS.length - 1, red = reduced()
     let i = 0, fromReview = false
@@ -70,13 +73,16 @@ export default {
       e.preventDefault()
       if (i < last) { if (check(i)) go(fromReview ? last : i + 1); return }
       if (!check()) return
-      if (!site.formEndpoint) { err.textContent = 'This form isn\u2019t connected to an inbox yet, so nothing was sent. Your answers are still here, and you can copy them.'; return }
+      // no form service yet: the visitor's own mail app opens with the whole brief in it
+      if (!site.formEndpoint) { const d = read(), t = LABEL.filter(([k]) => d[k]).map(([k, l]) => `${l}: ${d[k]}`).join('\n'); location.href = `mailto:${mails[1].to}?subject=${encodeURIComponent(`New project: ${d.company || d.name}`)}&body=${encodeURIComponent(about ? `About ${about}\n${t}` : t)}`; err.textContent = `Your mail app opens with everything filled in. Press send there and it reaches us. Nothing opened? Copy your brief and mail it to ${mails[1].to}.`; return }
       next.disabled = true
       try { const r = await fetch(site.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...read(), about }) }); if (!r.ok) throw 0; form.hidden = true; const done = $('#cdone'); done.hidden = false; lv.scene?.cheer(); done.focus({ preventScroll: true }); try { sessionStorage.removeItem(KEY) } catch (_) {} }
       catch { err.textContent = 'Your message didn\u2019t send. It\u2019s still here, so you can try again.' }
       next.disabled = false
     })
     go(0, true)
+    $('.ct__or').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); scrollToEl('#write', { offset: 0 }) })
+    root.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied' } catch { b.textContent = 'Couldn\u2019t copy' } setTimeout(() => { b.textContent = 'Copy' }, 1800) })); rise(root)
     return { destroy: () => { removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); lv.destroy() } }
   },
 }

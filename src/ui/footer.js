@@ -8,7 +8,8 @@ const ICON = {
   Facebook: '<path d="M13.6 21v-8.10h2.80l.45-3.30H13.60V7.60c0-.95.3-1.6 1.65-1.60H17V3.10C16.7 3.05 15.65 3 14.45 3 11.9 3 10.2 4.5 10.2 7.25V9.60H7.30v3.30h2.90V21z"/>',
 }
 // an icon without an address yet shows, but doesn't pretend to be a link
-const icon = (t, h) => { const s = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>`; return `<li>${h ? `<a href="${h}" target="_blank" rel="noopener" aria-label="${t}">${s}</a>` : `<span title="${t}: address to follow">${s}</span>`}</li>` }
+export const icon = (t, h) => { const s = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>`; return `<li>${h ? `<a href="${h}" target="_blank" rel="noopener" aria-label="${t}">${s}</a>` : `<span title="${t}: address to follow">${s}</span>`}</li>` }
+export const socials = () => `<ul class="foot__so" aria-label="Follow us">${icon('LinkedIn', site.linkedin)}${icon('Instagram', site.instagram)}${icon('Facebook', site.facebook)}</ul>`
 export function footerHTML() {
   return /* html */ `<footer class="foot" data-tone="light" id="footer">
     <a class="foot__go" href="/contact" data-link><span class="mm">Tell us what you\u2019re <strong>making.</strong></span><b>Start a project</b></a>
@@ -17,7 +18,7 @@ export function footerHTML() {
       <div class="foot__s"><p>A global design, creative and consultancy agency.</p>
         <ul class="foot__t">${continents.map((c) => `<li><span>${c.c}</span><time data-zone="${c.zone}"></time></li>`).join('')}</ul>
         ${site.email ? `<a class="foot__e" href="mailto:${site.email}">${site.email}</a>` : ''}<a class="foot__e" href="/test-your-line" data-link>Test your first line</a>
-        <ul class="foot__so" aria-label="Follow us">${icon('LinkedIn', site.linkedin)}${icon('Instagram', site.instagram)}${icon('Facebook', site.facebook)}</ul></div></div>
+        ${socials()}</div></div>
     <a class="foot__logo" href="/" data-link aria-label="Mass &amp; Meaning, home">${lockup}</a>
     <div class="foot__b"><p>\u00a9 ${new Date().getFullYear()} Mass &amp; Meaning</p><p><a href="/privacy" data-link>Privacy Policy</a><a href="/terms" data-link>Terms &amp; Conditions</a></p></div></footer>`
 }

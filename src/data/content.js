@@ -4,10 +4,16 @@ import live from './projects.json'
    Everything the site displays lives here. Items marked CONFIRM need
    a human check before the site is opened to search engines.
 ------------------------------------------------------------------- */
+/* Addresses on Contact. CONFIRM: each one must be forwarded to a real inbox (Porkbun, Email Forwarding). The second one also gets the briefs from the form. */
+export const mails = [
+  { to: 'hello@massmeaning.com', h: 'Questions, or just hello' },
+  { to: 'projects@massmeaning.com', h: 'You have a project' },
+  { to: 'join@massmeaning.com', h: 'You want to work with us' },
+]
 export const site = {
   name: 'Mass & Meaning',
   domain: '',            // CONFIRM: set once the domain is chosen. Used for canonical links and the sitemap.
-  email: live.settings?.email || '',             // CONFIRM: shown on Contact and in the footer once filled in.
+  email: live.settings?.email || 'hello@massmeaning.com', // footer, privacy and Contact
   linkedin: live.settings?.linkedin || '',          // CONFIRM: company page. The footer link appears once filled in.
   instagram: live.settings?.instagram || '',
   facebook: live.settings?.facebook || '',

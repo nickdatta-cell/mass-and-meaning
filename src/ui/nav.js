@@ -16,6 +16,8 @@ export function initNav() {
     if (open) { stopScroll(); show.timeScale(1).play(); pile.drop() } else { startScroll(); show.timeScale(1.3).reverse() }
   }
   burger.addEventListener('click', () => toggle())
+  // a tap gets an answer first, then the page goes; heard before anyone else, and passed on when the block has landed
+  let sure = false; addEventListener('click', (e) => { const a = e.target.closest?.('.menu a'); if (!a || sure || e.metaKey || e.ctrlKey || e.shiftKey || root.classList.contains('reduce')) return; e.preventDefault(); e.stopPropagation(); if (menu.inert) return; menu.inert = true; pile.choose(a); setTimeout(() => { sure = true; a.click(); sure = false }, 330) }, true)
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false) })
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { toggle(false); burger.focus() } })
 }

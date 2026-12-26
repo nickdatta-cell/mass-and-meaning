@@ -2,7 +2,7 @@ import { industries } from '../data/content.js'
 import { live } from './live.js'
 import { reduced } from './fx.js'
 import { has3d } from './gl.js'
-export const thingsHTML = () => /* html */ `<section class="th" id="industries" data-tone="dark" aria-label="Industries"><div class="th__st">
+export const thingsHTML = () => /* html */ `<section class="th" id="industries" data-tone="light" aria-label="Industries"><div class="th__st">
   <h2 class="th__big" aria-live="polite"><span>Pick one up.</span></h2><canvas aria-hidden="true"></canvas>
   <div class="th__top"><p class="lab">Industries</p><ul>${industries.map((d) => `<li><a href="/industries/${d.id}" data-link data-id="${d.id}">${d.name}</a></li>`).join('')}</ul></div>
   <div class="th__info" inert><p></p><a class="btn" data-link href="/industries">See what we do</a><button type="button">Put it back</button></div>
@@ -14,7 +14,7 @@ export function mountThings(root) {
   // as large as the words allow, on one or two lines
   const say = (t) => { const s = document.createElement('span'); s.textContent = t; big.replaceChildren(s); const held = !t.startsWith('Pick one'), W = sec.clientWidth * (held && !phone ? 0.56 : 0.92); s.style.fontSize = '100px'; const one = s.scrollWidth; let size = W / one * 100; if (held && t.includes(' ')) { const ws = t.split(' '); let best = 1e9, cut = 1; const m = document.createElement('canvas').getContext('2d'); m.font = '900 100px "Söhne"'; for (let i = 1; i < ws.length; i++) { const w = Math.max(m.measureText(ws.slice(0, i).join(' ')).width, m.measureText(ws.slice(i).join(' ')).width); if (w < best) { best = w; cut = i } } s.replaceChildren(ws.slice(0, cut).join(' '), document.createElement('br'), ws.slice(cut).join(' ')); size = W / best * 98 } s.style.fontSize = `${Math.min(size, sec.clientHeight * (phone ? 0.13 : held ? 0.27 : 0.42))}px` }
   const picked = (id) => { const d = industries.find((x) => x.id === id); sec.classList.toggle('is-held', !!d); info.inert = !d; links.forEach((a) => a.classList.toggle('is-on', a.dataset.id === id)); say(d ? d.name : 'Pick one up.'); if (d) { info.querySelector('p').textContent = d.line; const a = info.querySelector('a'); a.href = `/industries/${d.id}`; a.textContent = 'See what we make' } }
-  const lv = live(cv, async () => { const { Pile } = await import('../three/pile.js'); P = await Pile.make(cv, industries.map((d) => d.id), { phone, onPick: picked }); return P }, { still: () => '/cms/st-pile.webp', margin: '150% 0px' })
+  const lv = live(cv, async () => { const { Pile } = await import('../three/pile.js'); P = await Pile.make(cv, industries.map((d) => [d.id, d.hero === 'menu' ? 'burger' : d.hero]), { phone, onPick: picked }); return P }, { still: () => '/things/st-pile.webp', margin: '150% 0px' })
   document.fonts?.ready.then(() => say(has3d() ? 'Pick one up.' : 'Pick one.')); say('Pick one up.')
   if (!has3d()) { sec.classList.add('is-still'); say('Pick one.') }
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { const go = () => (P ? P.drop() : has3d() && setTimeout(go, 120)); go(); io.disconnect() } }, { threshold: 0.4 }); io.observe(sec); off.push(() => io.disconnect())

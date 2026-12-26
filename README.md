@@ -73,7 +73,7 @@ Edit at https://mass-and-meaning.sanity.studio (project `jxk2v0ui`, dataset `pro
 ## Homepage sections
 - World: opening and highlighted projects, ends on More projects.
 - `src/three/crowd.js`: What we do, acted out by the crowd.
-- `src/three/pile.js`: sixteen industries as objects with real physics. Models: `public/things/things.glb`, made by `render/things.py`.
+- `src/three/pile.js`: one gray device per industry with real physics, in the dark. Light models: `node tools/3d/clay.mjs --light /home/claude/obj <name ...>` makes `public/things/l-<name>.glb`. Backup picture: `tools/3d/shots.py pile`.
 - `src/ui/clients.js`: client marks in the restless grid.
 
 ## Industry and expertise pictures, films and 3D objects

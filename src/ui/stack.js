@@ -24,10 +24,16 @@ export function stack(menu) {
   addEventListener('resize', () => { if (run) { lay(); folk.forEach((p) => { p.on = 1 }) } })
   return {
     drop() {
-      tl?.kill(); T = 0; lay(); if (!run) gsap.ticker.add(tick); run = true; if (still) { gsap.set(as, { y: 0, rotation: (i) => TILT[i] }); return }
+      tl?.kill(); T = 0; as.forEach((a) => { a.style.zIndex = '' }); gsap.set(as, { x: 0, scaleY: 1 }); lay(); if (!run) gsap.ticker.add(tick); run = true; if (still) { gsap.set(as, { y: 0, rotation: (i) => TILT[i] }); return }
       tl = gsap.timeline({ delay: 0.16 }); gsap.set(as, { y: -H - 120 }); const N = as.length
       as.forEach((a, i) => { const k = N - 1 - i, at = k * 0.105, from = i % 2 ? 7 : -6; tl.fromTo(a, { y: -H - 60, rotation: from }, { y: 0, rotation: TILT[i] + from * 0.12, duration: 0.42, ease: 'power2.in', onComplete: () => bump(i ? 1 : 0.5) }, at).to(a, { rotation: TILT[i], duration: 0.4, ease: 'elastic.out(1,.45)' }, at + 0.42) })
       folk.forEach((p, i) => { p.t = p.q.floor ? 0.1 + i * 0.05 : 0.9 + (N - p.q.at) * 0.07 + (i % 3) * 0.09 })
+    },
+    // you picked one: it hops and lands, the others are knocked off
+    choose(a) {
+      if (still || !run) return; tl?.kill(); const n = as.indexOf(a); gsap.set(as, { y: 0 }); a.style.zIndex = 9; navigator.vibrate?.(10)
+      tl = gsap.timeline().to(a, { y: -20, rotation: 0, duration: 0.09, ease: 'power2.out' }).to(a, { y: 0, scaleY: 0.9, transformOrigin: '50% 100%', duration: 0.07, ease: 'power3.in', onComplete: () => folk.forEach((p) => { p.vy = 210 + 90 * Math.abs(Math.sin(p.ph * 3 + 1)); p.hop = 1 }) }).to(a, { scaleY: 1, duration: 0.3, ease: 'elastic.out(1.2,.4)' })
+      as.forEach((o, i) => { if (i === n) return; const s = i % 2 ? 1 : -1; tl.to(o, { x: s * W * 1.15, rotation: s * (14 + i * 3), duration: 0.36, ease: 'power2.in' }, 0.13 + Math.abs(i - n) * 0.02).to(o, { y: i < n ? 70 : 30, duration: 0.36, ease: 'power1.in' }, '<') })
     },
     stop() { gsap.ticker.remove(tick); run = false; tl?.kill() },
   }

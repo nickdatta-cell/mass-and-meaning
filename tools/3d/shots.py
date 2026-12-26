@@ -21,6 +21,9 @@ with sync_playwright() as p:
                 for k,u in enumerate((.05,1.2,2.06,3.24,4.24)):
                     d=g.evaluate("([q,u])=>{const s=S(q).sc;s.tick=s.__t;s.at=s.to=u;F(s,4);const r=[s.at=s.to=u,G(q)][1];s.tick=()=>{};return r}",[q,u]); open(f'public/things/st-ln-{kid}-{k}.webp','wb').write(base64.b64decode(d.split(',')[1]))
             print('line'); g.close(); continue
+        if a=='pile':
+            g=b.new_page(viewport=dict(width=1600,height=900)); g.add_init_script(HELP); g.goto(f'http://127.0.0.1:{srv.server_port}/?dbg'); g.wait_for_timeout(3000); q='.th canvas'; g.evaluate("document.querySelector('.th').scrollIntoView()"); g.wait_for_function('(s)=>S(s)',arg=q,timeout=90000)
+            d=g.evaluate("(q)=>{const s=S(q).sc;s.tick=s.tick.bind(s);s.drop();F(s,9);const d=G(q);s.tick=()=>{};return d}",q); open('public/things/st-pile.webp','wb').write(base64.b64decode(d.split(',')[1])); print('pile'); g.close(); continue
         if a=='contact':
             g=b.new_page(viewport=dict(width=1700,height=950)); g.add_init_script(HELP); g.goto(f'http://127.0.0.1:{srv.server_port}/contact/?dbg'); q='.ct__3d canvas'; g.wait_for_function('(s)=>S(s)',arg=q,timeout=90000); g.evaluate("()=>document.fonts.load('900 100px Söhne')")
             for k in range(8):

@@ -22,12 +22,12 @@ const MORE = {
 }
 // four 3D objects per industry, in the order of `make`; they live together in /cms/in-<id>.glb (packed as things.tar in Sanity)
 const THINGS = {
-  defense: 'helmet radar engine radio', automotive: 'car steering seat key', technology: 'headphones robot satdish camera', finance: 'terminal safe bars letter', manufacturing: 'robotarm gearbox drill hardhat', energy: 'turbine pylon charger solar',
-  healthcare: 'stethoscope bed pillbottle heart', food: 'fries tractor cup burger', cpg: 'spray can perfume parcel', retail: 'cart gift mannequin register', fashion: 'heel glasses bag sewing', travel: 'van plane backpack compass',
+  defense: 'helmet radar engine radio', automotive: 'car steering seat carkey', technology: 'headphones robot computer camera', finance: 'terminal safe bars letter', manufacturing: 'robotarm gearbox drill hardhat', energy: 'turbine pylon charger solar',
+  healthcare: 'stethoscope monitor pillbottle heart', food: 'fries tractor cup burger', cpg: 'spray can perfume parcel', retail: 'cart gift mannequin register', fashion: 'heel glasses bag sewing', travel: 'van plane backpack compass',
   arts: 'mask projector bust piano', family: 'bear joystick train horse', public: 'globe bus megaphone microscope', impact: 'bee pump plant lighthouse',
 }
-// industries whose objects we drew ourselves (render/hall.py, public/things/h-*.glb) instead of the realistic ones
-const DRAWN = ['defense']
+// industries whose objects we drew ourselves as gray devices (render/devices.py, public/things/c-*.glb) instead of the realistic ones
+const DRAWN = ['defense', 'automotive', 'technology', 'healthcare', 'food']
 // the one that stands for the whole industry in the overview
 const HERO = { defense: 'helmet', automotive: 'car', technology: 'robot', finance: 'safe', manufacturing: 'gearbox', energy: 'turbine', healthcare: 'heart', food: 'menu', cpg: 'perfume', retail: 'cart', fashion: 'heel', travel: 'plane', arts: 'bust', family: 'bear', public: 'globe', impact: 'lighthouse' }
 // the heavy part of each line

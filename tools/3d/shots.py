@@ -1,0 +1,18 @@
+# Stills of the drawn halls, for devices without 3D: npm run build; python3 tools/3d/shots.py defense food ...  ->  public/things/st-<industry>-<n>.webp   (add ?phone to look at phone screens in .t/r)
+import http.server,threading,functools,base64,sys
+from playwright.sync_api import sync_playwright
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a): pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='dist')); threading.Thread(target=srv.serve_forever,daemon=True).start()
+HELP=[l for l in open('tools/3d/stills.cjs') if l.startswith('const HELP')][0].split('`')[1]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+    for a in sys.argv[1:]:
+        ph=a.endswith('?phone'); i=a.split('?')[0]; g=b.new_page(viewport=dict(width=390,height=844) if ph else dict(width=1600,height=900),is_mobile=ph,has_touch=ph); g.on('pageerror',lambda e:print('ERR',i,e)); g.add_init_script(HELP); q='.hl canvas'
+        g.goto(f'http://127.0.0.1:{srv.server_port}/industries/{i}/?dbg'); g.wait_for_timeout(2500); g.evaluate("document.querySelector('.hl').scrollIntoView()"); g.wait_for_function('(s)=>S(s)',arg=q,timeout=90000)
+        for k in range(4):
+            g.evaluate("([q,k])=>{const s=S(q).sc,t=s.tick;s.__t||=t;s.tick=()=>{};s.to=s.at=k;for(let i=0;i<3;i++)s.__t.call(s,1/30)}",[q,k]); g.wait_for_timeout(2500)
+            d=g.evaluate("([q,k])=>{const s=S(q).sc;s.to=s.at=k;s.tick=s.__t;F(s,1.2);s.q.forEach(o=>{o.a=-0.45});const d=G(q);s.tick=()=>{};return d}",[q,k])
+            if ph: g.screenshot(path=f'.t/r/p-{i}-{k}.png')
+            else: open(f'public/things/st-{i}-{k}.webp','wb').write(base64.b64decode(d.split(',')[1]))
+        print(i,'phone' if ph else '',flush=True); g.close()

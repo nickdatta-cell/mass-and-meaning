@@ -38,8 +38,8 @@ flat=lambda ox,oy,oz:(lambda x,y,o:(ox+x,oy-o,oz+y)) # a wall that faces you
 def bar(a,b,r,mat,v=20): a,b=Vector(a),Vector(b); d=b-a; return cyl(r,d.length,mat,tuple((a+b)/2),[math.degrees(q) for q in d.to_track_quat('Z','Y').to_euler()],min(.008,r*.4),v)
 
 BK='dark' if D else 'ink'
-def spun(r,f,mat='alu',o0=0): # a turned metal cap: the light runs round it in rays
-    N=96;R0=[.02,.3,.6,.85,1]; vs=[f(0,0,o0)]+[f(r*q*cos(2*pi*i/N),r*q*sin(2*pi*i/N),o0+r*q*.02*sin(4*2*pi*i/N+.6)) for q in R0 for i in range(N)]
+def spun(r,f,mat='alu',o0=0,k=.02): # a turned metal cap: the light runs round it in rays
+    N=96;R0=[.02,.3,.6,.85,1]; vs=[f(0,0,o0)]+[f(r*q*cos(2*pi*i/N),r*q*sin(2*pi*i/N),o0+r*q*k*sin(4*2*pi*i/N+.6)) for q in R0 for i in range(N)]
     return mesh(vs,[(0,1+i,1+(i+1)%N) for i in range(N)]+[(1+(k-1)*N+i,1+k*N+i,1+k*N+(i+1)%N,1+(k-1)*N+(i+1)%N) for k in range(1,5) for i in range(N)],mat)
 def dots(f,pts,r,mat='dark',o=.0022,v=12): return mesh([f(x+r*cos(2*pi*i/v),y+r*sin(2*pi*i/v),o) for x,y in pts for i in range(v)],[tuple(k*v+i for i in range(v)) for k in range(len(pts))],mat,smooth=False)
 def seam(f,pts,w=.0045,mat='dark',o=.0018,cyc=False): # a hair line between two parts

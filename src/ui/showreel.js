@@ -1,12 +1,12 @@
 // The showreel: starts as a small picture folded like the mark, opens flat while you scroll and ends up filling the screen (the full width on a phone).
 import { site } from '../data/content.js'
 import { track, reduced } from './fx.js'
-export const showreelHTML = () => /* html */ `<section class="sr on-dark" data-tone="light" aria-label="Showreel"><div class="sr__st"><h2>Showreel</h2>
-    <div class="sr__v"><video src="${site.showreel || '/cms/reel.mp4'}" poster="/cms/in-travel.webp" muted loop playsinline preload="none" aria-label="Showreel"></video></div>
-    <div class="sr__b">${site.showreel ? '<button type="button" class="btn" data-snd aria-pressed="false">Sound on</button>' : '<p>Placeholder. The real one is in the edit.</p>'}<button type="button" class="btn" data-stop>Pause</button></div></div></section>`
+export const showreelHTML = () => /* html */ `<section class="shw on-dark" data-tone="light" aria-label="Showreel"><div class="shw__st"><h2>Showreel</h2>
+    <div class="shw__v"><video src="${site.showreel || '/cms/reel.mp4'}" poster="/cms/in-travel.webp" muted loop playsinline preload="none" aria-label="Showreel"></video></div>
+    <div class="shw__b">${site.showreel ? '<button type="button" class="btn" data-snd aria-pressed="false">Sound on</button>' : '<p>Placeholder. The real one is in the edit.</p>'}<button type="button" class="btn" data-stop>Pause</button></div></div></section>`
 const mix = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k)
 export function mountShowreel(root) {
-  const sec = root.querySelector('.sr'), st = sec.querySelector('.sr__st'), box = sec.querySelector('.sr__v'), v = sec.querySelector('video'), h = sec.querySelector('h2'), bar = sec.querySelector('.sr__b'), snd = sec.querySelector('[data-snd]'), stop = sec.querySelector('[data-stop]'), red = reduced(); let on = false, held = red, p = 0
+  const sec = root.querySelector('.shw'), st = sec.querySelector('.shw__st'), box = sec.querySelector('.shw__v'), v = sec.querySelector('video'), h = sec.querySelector('h2'), bar = sec.querySelector('.shw__b'), snd = sec.querySelector('[data-snd]'), stop = sec.querySelector('[data-stop]'), red = reduced(); let on = false, held = red, p = 0
   const play = () => { if (on && !held) v.play().catch(() => {}); else v.pause(); stop.textContent = v.paused && held ? 'Play' : 'Pause' }
   const put = () => {
     const W = st.clientWidth, H = st.clientHeight, phone = W <= 820, pad = parseFloat(getComputedStyle(h).left) || 20, k = ease(Math.min(1, p / 0.8)), R = 16 / 9

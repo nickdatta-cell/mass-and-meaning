@@ -38,4 +38,4 @@ export function tidyText(root) {   // no single word left alone on a last line
 }
 
 /** Mass and meaning: a sentence is light, the part that matters is heavy. `hit` is that part, word for word. */
-export const mm = (text, hit) => (hit && text.includes(hit) ? text.replace(hit, `<strong>${hit}</strong>`) : text)
+export const mm = (text, hit) => { const i = hit ? text.indexOf(hit) : -1; if (i < 0) return text; const e = i + hit.length, end = /[.?!]/.test(text[e] || '') ? e + 1 : e; return `${text.slice(0, i)}<strong>${text.slice(i, end)}</strong>${text.slice(end)}` }

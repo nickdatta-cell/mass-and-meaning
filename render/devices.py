@@ -815,7 +815,40 @@ def menu(): # burger, fries and a drink on one tray
         for o in parts[k:]: o.matrix_world=T@o.matrix_world
     block(2.0,1.42,.07,.22,'slate',(0,.02,.06),.025); block(1.86,1.28,.012,.18,'shell',(0,.02,.098),.004); tr=[(x,y+.02,.11) for x,y in rr(1.98,1.40,.21,10)]; sweep(tr+tr[:1],lambda k,L:.028,'shell',14)
 
-ALL=['menu','helmet','radar','car','steering','seat','carkey','headphones','robot','computer','camera','stethoscope','monitor','pillbottle','heart','fries','tractor','cup','burger','engine','radio','terminal','safe','piggy','letter','robotarm','gearbox','drill','hardhat','turbine','meter','charger','solar','cart','gift','shop','register','spray','can','perfume','parcel','heel','glasses','bag','sewing','suitcase','plane','backpack','compass','mask','projector','gramophone','piano','bear','joystick','train','abacus','globe','bus','megaphone','microscope','bee','pump','plant','lighthouse']
+# ---------------------------------------------------------------- the logo as a machine, for the contact page: every part is its own piece
+GROUPS=[]
+def machine():
+    k=1.3/128; D_=.30; z0=.05; GROUPS.clear(); G=lambda n:GROUPS.append((n,len(parts))); W=32*k; H=24*k
+    def seg(b,q,back_=False): # one slope of one fold: a along, c up, o out
+        xc=(q*32+16-64)*k; zc=(112-(24+32*b))*k+z0; sl=.75 if q%2==0 else -.75
+        return (lambda a,c,o:(xc-a,D_/2+o,zc+c-sl*a)) if back_ else (lambda a,c,o:(xc+a,-(D_/2+o),zc+c+sl*a))
+    def body(b,p):
+        x0=p*64; P=[(x0,48),(x0,24),(x0+32,0),(x0+64,24),(x0+64,48),(x0+32,24)]; ext([((x-64)*k,(112-(y+32*b))*k+z0) for x,y in P],D_,'shell',(0,0,0),X9,.016,4)
+        for q in(2*p,2*p+1):
+            B=seg(b,q,True); slab(B,W*.80,H*.66,.03,.012,'slate',.005); [slab(lambda a,c,o,j=j:B(a,(j-1)*.045+c,o+.012),W*.64,.014,.007,.006,'slate',.0025) for j in range(3)]
+            xc=(q*32+16-64)*k; zc=(112-(24+32*b))*k+z0
+            if b<2: [cyl(.026,8*k+.05,'slate',(xc+dx,dy,zc+(.75 if q%2==0 else -.75)*dx-H/2-4*k),None,.004,28) for dx in(-.07,.07) for dy in(-.08,.08)]
+        if b==2: [box((.075,.24,.05),'dark',((x-64)*k,0,.022),.01) for x in((4,58) if p==0 else (70,124))]
+    for p in(0,1): # eight keys
+        G(f'b{p}'); body(2,p)
+        for q in(2*p,2*p+1): f=seg(2,q); [slab(lambda a,c,o,a0=a0:f(a0+a,c,o),.132,.150,.030,.002,'dark',.0006) for a0 in(-.076,.076)]
+    G('m0'); body(1,0) # the screen follows the fold
+    P=[(0,48),(0,24),(32,0),(64,24),(64,48),(32,24)]; ins=[(3.0,42.6),(3.0,25.6),(32,3.85),(61,25.6),(61,42.6),(32,20.85)]; ext([((x-64)*k,(112-(y+32))*k+z0) for x,y in ins],.012,'glass',(0,-(D_/2+.002),0),X9,.005,3)
+    G('m1'); body(1,1) # the speaker
+    for q in(2,3): f=seg(1,q); dots(f,[((i-4.5)*.029,(j-2.5)*.029) for i in range(10) for j in range(6)],.0088,v=14)
+    G('t0'); body(0,0) # six switches
+    for q in(0,1): f=seg(0,q); [slab(lambda a,c,o,a0=a0:f(a0+a,c,o),.058,.158,.029,.002,'dark',.0006) for a0 in(-.095,0,.095)]
+    G('t1'); body(0,1) # the dial and five lights
+    f=seg(0,2); c0=f(0,0,0); FL=lambda x,y,o:(c0[0]+x,c0[1]-o,c0[2]+y); dots(FL,[(.112*cos(R(a)),.112*sin(R(a))) for a in range(-40,221,65)],.0065,'ember',.0022,16); seam(FL,circ(0,0,.094),.006,cyc=True)
+    f=seg(0,3); [slab(lambda a,c,o,i=i:f((i-2)*.054+a,c,o),.040,.150,.012,.003,'dark',.001) for i in range(5)]
+    for i in range(8): # movable from here on
+        G(f'key{i}'); f=seg(2,i//2); a0=(-.076,.076)[i%2]; dish(lambda a,c,o:f(a0+a,c,o),.118,.136,.028,.034,'shell',.010)
+    for i in range(6): G(f'sw{i}'); f=seg(0,i//3); a0=(-.095,0,.095)[i%3]; dish(lambda a,c,o:f(a0+a,c-.046,o),.050,.056,.022,.034,'shell',.006)
+    G('dial'); cyl(.086,.052,'alu',tuple(FL(0,0,.024)),X9,.010,120); spun(.078,FL,o0=.0465); slab(lambda x,y,o:FL(x,.056+y,o+.047),.010,.040,.004,.004,'dark',.001)
+    for i in range(5): G(f'led{i}'); f=seg(0,3); slab(lambda a,c,o:f((i-2)*.054+a,c,o),.030,.138,.009,.007,'ember',.002)
+    G('pole'); top=112*k+z0; x=32*k; cyl(.009,.46,'alu',(x,0,top+.19),None,.002,24); sph(.020,'ember',(x,0,top+.43)); cyl(.026,.03,'slate',(x,0,top-.004),None,.006,32)
+
+ALL=['machine','menu','helmet','radar','car','steering','seat','carkey','headphones','robot','computer','camera','stethoscope','monitor','pillbottle','heart','fries','tractor','cup','burger','engine','radio','terminal','safe','piggy','letter','robotarm','gearbox','drill','hardhat','turbine','meter','charger','solar','cart','gift','shop','register','spray','can','perfume','parcel','heel','glasses','bag','sewing','suitcase','plane','backpack','compass','mask','projector','gramophone','piano','bear','joystick','train','abacus','globe','bus','megaphone','microscope','bee','pump','plant','lighthouse']
 if __name__=='__main__':
     import traceback
     for n in NAMES or ALL:
@@ -826,6 +859,12 @@ if __name__=='__main__':
         for o in parts:
             k=o.data.materials[0].name; o.data.materials[0]=M['paper' if k=='ash' and n not in('radio','engine') else DEV.get(k,k)]
             b=bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(o.data); b.free()
+        if n=='machine':
+            ob=[]
+            for (g,i),(_,j) in zip(GROUPS,GROUPS[1:]+[('',len(parts))]):
+                bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in parts[i:j]]; bpy.context.view_layer.objects.active=parts[i]; j-i>1 and bpy.ops.object.join(); o=bpy.context.view_layer.objects.active; o.name=g; o.data.name=g; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); ob.append(o)
+            bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ob]; print('OK',n,len(ob),sum(len(o.data.polygons) for o in ob),flush=True)
+            bpy.ops.export_scene.gltf(filepath='/home/claude/obj/d-machine.glb',export_format='GLB',use_selection=True,export_apply=True,export_yup=True,export_texcoords=False); continue
         bpy.ops.object.select_all(action='DESELECT')
         for o in parts: o.select_set(True)
         bpy.context.view_layer.objects.active=parts[0]; bpy.ops.object.join(); o=bpy.context.object; o.name=n; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); o.rotation_euler=(0,0,R(ROT.get(n,0))); bpy.ops.object.transform_apply(location=False,rotation=True,scale=False)

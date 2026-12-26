@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { site, work, industries } from '../data/content.js'
 import { live } from '../ui/live.js'
 import { reduced } from '../ui/fx.js'
+import { thud } from '../world/sound.js'
 const topics = Object.fromEntries([...work.map((w) => [w.slug, w.title]), ...industries.map((d) => [d.id, d.name])])
 const KEY = 'mm-draft'
 // CONFIRM the budget ranges with the partners.
@@ -42,10 +43,13 @@ export default {
     if (about) { chip.hidden = false; chip.firstElementChild.textContent = `About ${about}` }
     chip.querySelector('button').addEventListener('click', () => { about = ''; chip.hidden = true })
 
-    // the mark gathers with every answer, and a bigger budget gives it more mass
-    const cv = $('.ct__3d canvas'), lv = live(cv, async () => { const { Pieces } = await import('../three/pieces.js'); const p = new Pieces(cv, { shapes: ['cloud', 'mark'], n: innerWidth < 760 ? 700 : 1300, stagger: 1.6, dark: '#0d0d0c', bright: '#0d0d0c', zoom: 0.94 }); mass(p); p.t = p.to; return p }, { still: (k) => `/cms/st-ct-${k}.webp` })
-    const mass = (p = lv.scene) => { lv.pose(i); if (!p) return; p.to = 0.16 + 0.84 * (i / last); const b = BUDGET.indexOf(form.querySelector('[name=budget]:checked')?.value); gsap.to(p, { deep: b < 0 || b === 5 ? 1 : 0.6 + b * 0.42, duration: red ? 0 : 1.1, ease: 'back.out(1.6)' }) }
-    const mv = (e) => { if (e.pointerType === 'mouse') lv.scene?.point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) }; $('.ct').addEventListener('pointermove', mv)
+    // the logo is a machine here: every answer adds a part that shows what you said
+    const cv = $('.ct__3d canvas'), phone = innerWidth <= 820, vals = (n, list) => { const on = [...form.querySelectorAll(`[name=${n}]:checked`)].map((e) => e.value); return list.map((v) => on.includes(v)) }
+    const state = () => ({ step: i, need: vals('need', NEED), have: vals('have', HAVE), text: el.message.value.trim(), out: el.outcome.value.trim(), aud: el.audience.value.trim(), budget: vals('budget', BUDGET).indexOf(true), timing: vals('timing', WHEN).indexOf(true), name: el.name.value.trim(), thing: industries.find((d) => d.name === el.industry.value)?.hero || (el.industry.value ? 'robot' : '') })
+    const lv = live(cv, async () => { const { Machine } = await import('../three/machine.js'); const m = await Machine.make(cv, { phone, onLand: (k) => thud(k * 0.6) }); m.set(state()); return m }, { still: (k) => `/things/st-ct-${k}.webp` })
+    const mass = () => { lv.pose(i); lv.scene?.set(state()) }
+    const mv = (e) => { if (e.pointerType === 'mouse') lv.scene?.point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); if (hold !== null) { lv.scene?.turn((e.clientX - hold) / innerWidth); hold = e.clientX } }; let hold = null
+    $('.ct').addEventListener('pointermove', mv); cv.addEventListener('pointerdown', (e) => { hold = e.clientX }); const drop = () => { hold = null }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop)
 
     const sum = () => { const d = read(); $('.sum').replaceChildren(...LABEL.filter(([k]) => d[k]).map(([k, l, s]) => { const w = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'), b = document.createElement('button'); t.textContent = l; v.textContent = d[k]; b.type = 'button'; b.textContent = 'Edit'; b.setAttribute('aria-label', `Edit ${l.toLowerCase()}`); b.addEventListener('click', () => { fromReview = true; go(s) }); w.append(t, v, b); return w })) }
     const go = (n, quiet) => {
@@ -59,7 +63,7 @@ export default {
     }
     const RULE = { message: [1, (v) => !!v, 'Tell us what you\u2019re working on, in a sentence or two.'], name: [6, (v) => !!v, 'Add your name.'], email: [6, (v) => /^\S+@\S+\.\S+$/.test(v), 'Check the email address so we can reply.'] }
     const check = (step) => { for (const [k, [s, ok, msg]] of Object.entries(RULE)) { if (step !== undefined && s !== step) continue; const bad = !ok(el[k].value.trim()); el[k].setAttribute('aria-invalid', String(bad)); if (bad) { if (s !== i) go(s); err.textContent = msg; el[k].focus(); return false } } return true }
-    form.addEventListener('input', (e) => { save(); err.textContent = ''; e.target.removeAttribute('aria-invalid') }); form.addEventListener('change', (e) => { if (e.target.name === 'budget') mass() })
+    form.addEventListener('input', (e) => { save(); mass(); err.textContent = ''; e.target.removeAttribute('aria-invalid') }); form.addEventListener('change', mass)
     back.addEventListener('click', () => go(i - 1))
     copy.addEventListener('click', async () => { const d = read(), t = LABEL.filter(([k]) => d[k]).map(([k, l]) => `${l}: ${d[k]}`).join('\n'); try { await navigator.clipboard.writeText(t); copy.textContent = 'Copied' } catch { copy.textContent = 'Couldn\u2019t copy' } setTimeout(() => { copy.textContent = 'Copy my brief' }, 2000) })
     form.addEventListener('submit', async (e) => {
@@ -68,11 +72,11 @@ export default {
       if (!check()) return
       if (!site.formEndpoint) { err.textContent = 'This form isn\u2019t connected to an inbox yet, so nothing was sent. Your answers are still here, and you can copy them.'; return }
       next.disabled = true
-      try { const r = await fetch(site.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...read(), about }) }); if (!r.ok) throw 0; form.hidden = true; const done = $('#cdone'); done.hidden = false; done.focus({ preventScroll: true }); try { sessionStorage.removeItem(KEY) } catch (_) {} }
+      try { const r = await fetch(site.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...read(), about }) }); if (!r.ok) throw 0; form.hidden = true; const done = $('#cdone'); done.hidden = false; lv.scene?.cheer(); done.focus({ preventScroll: true }); try { sessionStorage.removeItem(KEY) } catch (_) {} }
       catch { err.textContent = 'Your message didn\u2019t send. It\u2019s still here, so you can try again.' }
       next.disabled = false
     })
     go(0, true)
-    return { destroy: () => lv.destroy() }
+    return { destroy: () => { removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); lv.destroy() } }
   },
 }

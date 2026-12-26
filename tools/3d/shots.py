@@ -14,6 +14,11 @@ with sync_playwright() as p:
                 g.evaluate("([q,k])=>{const s=S(q).sc,t=s.tick;s.__t||=t;s.tick=()=>{};s.to=s.at=k;for(let i=0;i<3;i++)s.__t.call(s,1/30)}",[q,k]); g.wait_for_timeout(2500)
                 d=g.evaluate("([q,k])=>{const s=S(q).sc;s.to=s.at=k;s.tick=s.__t;F(s,1.2);s.q.forEach(o=>{o.a=-0.45});const d=G(q);s.tick=()=>{};return d}",[q,k]); open(f'public/things/st-ix-{i}.webp','wb').write(base64.b64decode(d.split(',')[1]))
             print('overview',flush=True); g.close(); continue
+        if a=='contact':
+            g=b.new_page(viewport=dict(width=1700,height=950)); g.add_init_script(HELP); g.goto(f'http://127.0.0.1:{srv.server_port}/contact/?dbg'); q='.ct__3d canvas'; g.wait_for_function('(s)=>S(s)',arg=q,timeout=90000); g.evaluate("()=>document.fonts.load('900 100px Söhne')")
+            for k in range(8):
+                d=g.evaluate("([q,k])=>{const s=S(q).sc,t=s.tick;s.__t||=t;s.tick=()=>{};s.set({step:k,need:k?[1,0,1]:[],have:k>3?[0,1,0,1]:[],text:k?'Say what you do in one line that people repeat.':'',out:'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',aud:'xxxxxxxxxxxxxxxxx',budget:k>4?2:-1,timing:k>5?1:-1,name:''});s.__t.call(s,.016,true);return G(q)}",[q,k]); open(f'public/things/st-ct-{k}.webp','wb').write(base64.b64decode(d.split(',')[1]))
+            print('contact'); g.close(); continue
         if a=='test':
             g=b.new_page(viewport=dict(width=1600,height=900)); g.add_init_script(HELP); g.goto(f'http://127.0.0.1:{srv.server_port}/test-your-line/?dbg'); q='.ng canvas'; g.wait_for_function('(s)=>S(s)',arg=q,timeout=90000); g.wait_for_timeout(1500); d=g.evaluate("(q)=>{const s=S(q).sc;s.step('words');F(s,5);const d=G(q);s.tick=()=>{};return d}",q); open('public/things/st-test.webp','wb').write(base64.b64decode(d.split(',')[1])); print('test'); g.close(); continue
         ph=a.endswith('?phone'); i=a.split('?')[0]; g=b.new_page(viewport=dict(width=390,height=844) if ph else dict(width=1600,height=900),is_mobile=ph,has_touch=ph); g.on('pageerror',lambda e:print('ERR',i,e)); g.add_init_script(HELP); q='.hl canvas'

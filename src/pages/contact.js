@@ -34,7 +34,7 @@ export default {
       <p class="err" id="cerr" role="alert"></p>
       <div class="ct__go"><button type="button" class="ct__back" id="cback" hidden>Back</button><button class="btn" type="submit" id="cnext">Next</button><button type="button" class="ct__back" id="ccopy" hidden>Copy my brief</button><a class="ct__or" href="#write">Or email us</a></div><p class="ct__p" id="cpriv" hidden>We only use this to answer you. Read our <a href="/privacy" data-link>Privacy Policy</a>.</p></form>
     <div id="cdone" hidden tabindex="-1"><h2>Thank you, we have it.</h2><p>We\u2019ll reply by email.</p></div></section>
-    <section class="st wr emb" id="write" data-tone="dark"><h2 class="h mm" data-up>Or just <strong>write to us.</strong></h2><ul>${mails.map((m) => `<li><p>${m.h}</p><a href="mailto:${m.to}">${m.to.split('@')[0]}<wbr>@massmeaning.com</a><button type="button" data-copy="${m.to}">Copy</button></li>`).join('')}</ul><div class="wr__s"><p>Follow us</p>${socials()}</div></section>`,
+    <section class="st wr emb" id="write" data-tone="dark"><h2 class="h mm" data-up>Or just <strong>write to us.</strong></h2><ul>${mails.map((m) => `<li><p>${m.h}</p><a href="mailto:${m.to}">${m.to.split('@')[0]}@massmeaning.com</a><button type="button" data-copy="${m.to}">Copy</button></li>`).join('')}</ul><div class="wr__s"><p>Follow us</p>${socials()}</div></section>`,
   mount({ root }) {
     const $ = (q) => root.querySelector(q), form = $('#cform'), el = form.elements, err = $('#cerr'), sets = [...root.querySelectorAll('fieldset')], bars = [...root.querySelectorAll('.ct__bar i')], next = $('#cnext'), back = $('#cback'), copy = $('#ccopy'), last = STEPS.length - 1, red = reduced()
     let i = 0, fromReview = false

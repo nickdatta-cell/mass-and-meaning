@@ -153,8 +153,12 @@ export const process = [
 export const kinds = [
   { id: 'brand', name: 'Brand', thing: 'bag', weeks: [1, 2, 6, 1, 2], get: ['Name, logo and type', 'Templates your team can use', 'Guidelines people read'] },
   { id: 'website', name: 'Website', thing: 'computer', weeks: [1, 2, 8, 1, 2], get: ['A prototype you can click', 'The website itself', 'An editor your team can use'] },
+  { id: 'product', name: 'Product', thing: 'terminal', weeks: [2, 2, 10, 1, 3], get: ['A prototype people have tried', 'Every screen and state', 'A design system for your developers'] },
+  { id: 'packaging', name: 'Packaging', thing: 'can', weeks: [1, 2, 6, 2, 1], get: ['Samples you can hold', 'Print-ready files', 'Rules for the next flavor or size'] },
+  { id: 'campaign', name: 'Campaign', thing: 'megaphone', weeks: [1, 2, 4, 2, 3], get: ['One idea for every channel', 'Pictures, films and lines', 'Versions for each audience'] },
   { id: 'film', name: 'Film', thing: 'camera', weeks: [1, 1, 5, 1, 2], get: ['A storyboard', 'The main film', 'Short cuts for every channel'] },
   { id: 'stand', name: 'Trade show', thing: 'shop', weeks: [1, 2, 7, 1, 1], get: ['The stand', 'What plays on the screens', 'What visitors take home'] },
+  { id: 'event', name: 'Event', thing: 'projector', weeks: [1, 1, 6, 1, 1], get: ['The program and the stage', 'Films, slides and sound', 'What guests take home'] },
 ]
 export const regions = ['US', 'Europe', 'Asia']
 export const story = [

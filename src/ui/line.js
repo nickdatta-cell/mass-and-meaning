@@ -6,7 +6,7 @@ import { scroll } from '../scroll.js'
 const K0 = 1, chips = (l) => l.map((g) => `<li>${g}</li>`).join('')
 export const lineHTML = () => `<section class="st ash way-h" data-tone="dark"><h2 class="h mm" data-up>How a project <strong>runs</strong></h2><p data-up>Pick what you need and follow it down the line. You see what happens, what you get and what we need from you.</p></section>
 <section class="way" data-tone="light" aria-label="How a project runs"><div class="way__st"><canvas aria-hidden="true"></canvas>
-  <div class="way__k" role="group" aria-label="What are we making?"><span>We\u2019re making a</span>${kinds.map((k, i) => `<button type="button" aria-pressed="${i === K0}">${k.name}</button>`).join('')}</div>
+  <div class="way__k" role="group" aria-label="What are we making?"><span>What are we making?</span><div>${kinds.map((k, i) => `<button type="button" aria-pressed="${i === K0}">${k.name}</button>`).join('')}</div></div>
   <div class="way__ps">${process.map((p, i) => `<article id="way${i}" class="way__p${i ? '' : ' is-on'}"${i ? ' aria-hidden="true"' : ''}><h3>${p.h}</h3><p class="way__s mm">${mm(p.say, p.hit)}</p><p>${p.p}</p><div><div><b>You get</b><ul>${chips(p.get || kinds[K0].get)}</ul></div><p><b>We need</b>${p.need}</p></div></article>`).join('')}</div>
   <div class="way__r"><p class="way__w"></p><button type="button" class="way__go">Next</button><div class="way__t"><ol>${process.map((p, i) => `<li><button type="button" aria-controls="way${i}"${i ? '' : ' aria-current="step"'}><i aria-hidden="true"></i><b>${p.h}</b><small></small></button></li>`).join('')}</ol><em aria-hidden="true"></em></div><p class="way__n">A typical plan. Yours gets its own dates.</p></div>
 </div></section>`
@@ -29,5 +29,7 @@ export function mountLine(sec) {
   next.addEventListener('click', () => set((cur + 1) % N)); const ro = new ResizeObserver(clock); ro.observe($('.way__t ol')); $('.way__t ol').addEventListener('transitionend', clock)
   let x = 0, y = 0; const over = (e) => { const r = cv.getBoundingClientRect(); lv.scene?.point((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1) }; if (!phone) sec.addEventListener('pointermove', over)
   if (!pin) { cv.addEventListener('pointerdown', (e) => { x = e.clientX; y = e.clientY }); cv.addEventListener('pointerup', (e) => { const d = e.clientX - x; if (Math.abs(d) > 34 && Math.abs(d) > Math.abs(e.clientY - y)) set(cur + (d < 0 ? 1 : -1)) }) }
-  plan(); return () => { ro.disconnect(); cancelAnimationFrame(raf); lv.destroy() }
+  // on a phone the button back to the top would sit on the timeline
+  const io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('at-way', e.isIntersecting)); io.observe($('.way__st'))
+  plan(); return () => { ro.disconnect(); io.disconnect(); document.documentElement.classList.remove('at-way'); cancelAnimationFrame(raf); lv.destroy() }
 }

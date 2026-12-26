@@ -157,8 +157,8 @@ export const kinds = [
   { id: 'packaging', name: 'Packaging', thing: 'can', weeks: [1, 2, 6, 2, 1], get: ['Samples you can hold', 'Print-ready files', 'Rules for the next flavor or size'] },
   { id: 'campaign', name: 'Campaign', thing: 'megaphone', weeks: [1, 2, 4, 2, 3], get: ['One idea for every channel', 'Pictures, films and lines', 'Versions for each audience'] },
   { id: 'film', name: 'Film', thing: 'camera', weeks: [1, 1, 5, 1, 2], get: ['A storyboard', 'The main film', 'Short cuts for every channel'] },
-  { id: 'stand', name: 'Trade show', thing: 'shop', weeks: [1, 2, 7, 1, 1], get: ['The stand', 'What plays on the screens', 'What visitors take home'] },
-  { id: 'event', name: 'Event', thing: 'projector', weeks: [1, 1, 6, 1, 1], get: ['The program and the stage', 'Films, slides and sound', 'What guests take home'] },
+  { id: 'stand', name: 'Events', thing: 'shop', weeks: [1, 2, 7, 1, 1], get: ['The trade show stand or the stage', 'What plays on the screens', 'What people take home'] },
+  { id: 'consultancy', name: 'Consultancy', thing: 'compass', weeks: [1, 2, 2, 1, 2], get: ['A clear recommendation', 'One important change, as a prototype', 'A roadmap with priorities'], p: 'We start with the hardest question and test our answer on something real, such as one page, one pitch or one process. What holds up goes into the plan.' },
 ]
 export const regions = ['US', 'Europe', 'Asia']
 export const story = [

@@ -2,7 +2,7 @@ import { industries } from '../data/content.js'
 import { live } from './live.js'
 import { reduced } from './fx.js'
 import { has3d } from './gl.js'
-export const thingsHTML = () => /* html */ `<section class="th" id="industries" data-tone="light" aria-label="Industries"><div class="th__st">
+export const thingsHTML = () => /* html */ `<section class="th" id="industries" data-tone="dark" aria-label="Industries"><div class="th__st">
   <h2 class="th__big" aria-live="polite"><span>Pick one up.</span></h2><canvas aria-hidden="true"></canvas>
   <div class="th__top"><p class="lab">Industries</p><ul>${industries.map((d) => `<li><a href="/industries/${d.id}" data-link data-id="${d.id}">${d.name}</a></li>`).join('')}</ul></div>
   <div class="th__info" inert><p></p><a class="btn" data-link href="/industries">See what we do</a><button type="button">Put it back</button></div>

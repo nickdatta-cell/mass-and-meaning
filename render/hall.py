@@ -5,7 +5,7 @@ SRC=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'things.py')).r
 exec(SRC)
 D='--device' in sys.argv # the same things as soft gray devices: satin shell, thin seams, small orange parts
 DEV=dict(ash='shell',mist='shell',steel='alu',ink='slate')
-for n,c in dict(mist=(.42,.42,.41),shell=(.60,.595,.575),slate=(.22,.22,.215),dark=(.012,.012,.013),alu=(.6,.6,.62)).items(): m=bpy.data.materials.new(n); m.use_nodes=True; m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*c,1); M[n]=m
+for n,c in dict(mist=(.42,.42,.41),shell=(.60,.595,.575),slate=(.22,.22,.215),dark=(.012,.012,.013),alu=(.6,.6,.62),paper=(.9,.9,.88)).items(): m=bpy.data.materials.new(n); m.use_nodes=True; m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*c,1); M[n]=m
 def mesh(vs,fs,mat,**k):
     me=bpy.data.meshes.new('m'); me.from_pydata(vs,[],fs); o=bpy.data.objects.new('m',me); bpy.context.collection.objects.link(o); return fin(o,mat,**k)
 def smooth(p,n=6,cyc=True):

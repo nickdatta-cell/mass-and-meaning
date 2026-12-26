@@ -16,20 +16,11 @@ export function dim(r) { // what the steel sees: a dark room with a few long lam
   add('#1b1b1a', 1, [24, 16, 24], [0, 0, 0], BackSide); add('#ffffff', 9, [9, 0.2, 3], [-2, 7.4, 2]); add('#ffffff', 7, [0.2, 8, 1.6], [-11, 1, 4]); add('#dfe6ee', 4, [0.2, 8, 1], [11, 1, -2]); add('#ffffff', 1.6, [6, 3, 0.2], [2, 3, 11])
   const g = new PMREMGenerator(r), t = g.fromScene(s, 0.03).texture; g.dispose(); return t
 }
-// a few things lie flat by nature; here they stand up so you can see what they are
-const POSE = { letter: [1.36, 0, 0], key: [1.1, 0, 0.5], stethoscope: [1.0, 0, 0] }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-/** One we drew ourselves (render/devices.py): public/things/c-<name>.glb, a quiet gray device in our own finishes. */
-async function drawn(n) {
-  const src = (await loader.loadAsync(`/things/${n}.glb`)).scene, F = quiet()
-  src.traverse((m) => { if (!m.isMesh) return; m.material = F[m.material.name] || F.shell; m.castShadow = m.receiveShadow = true }); return { n, src }
-}
-/** One object, standing up, with its own surface: /cms/t-<name>.glb */
+/** One of our own devices (render/devices.py), in our own finishes: public/things/c-<name>.glb */
 export async function thing(n) {
-  if (n.startsWith('c-')) return drawn(n)
-  const src = (await loader.loadAsync(`/cms/t-${n}.glb`)).scene
-  src.traverse((m) => { if (!m.isMesh) return; const o = m.material, real = !!o.roughnessMap; m.material = new MeshStandardMaterial({ map: o.map, normalMap: o.normalMap, roughnessMap: o.roughnessMap, metalnessMap: o.metalnessMap, vertexColors: !!m.geometry.attributes.color && !o.map, roughness: real ? 1 : 0.5, metalness: real ? 0.85 : 0.22, side: o.side ?? 0 }); if (o.normalMap) m.material.normalScale.copy(o.normalScale); for (const t of [o.map, o.normalMap, o.roughnessMap]) if (t) t.anisotropy = 8; m.castShadow = m.receiveShadow = true })
-  if (!POSE[n]) return { n, src }; const turn = new Group(), hold = new Group(); turn.add(src); turn.rotation.set(...POSE[n]); hold.add(turn); hold.updateMatrixWorld(true); return { n, src: hold }
+  const src = (await loader.loadAsync(`/things/c-${n}.glb`)).scene, F = quiet()
+  src.traverse((m) => { if (!m.isMesh) return; m.material = F[m.material.name] || F.shell; m.castShadow = m.receiveShadow = true }); return { n, src }
 }
 export const things = async (names) => (await Promise.all(names.map((n) => thing(n).catch(() => null)))).filter(Boolean)
 const free = (o) => o.traverse((m) => { m.geometry?.dispose(); [].concat(m.material || []).forEach((k) => { [k.map, k.normalMap, k.roughnessMap, k.metalnessMap].forEach((t) => t?.dispose()); k.dispose() }) })
@@ -43,7 +34,7 @@ export class Hall {
     const stone = new MeshStandardMaterial({ color: '#4a4947', roughness: 0.86, map: cast(), envMapIntensity: 0.22 }), w = new Mesh(wall(Math.ceil(len / 3.2) + 6, 3.2, 2.4, 19), stone); w.position.set(-GAP, 0, -10.5); w.receiveShadow = true; s.add(w)
     const f = new Mesh(new PlaneGeometry(len + 70, 60), new MeshStandardMaterial({ color: '#1c1b1b', roughness: 0.62, metalness: 0.1, envMapIntensity: 0.3 })); f.rotation.x = -Math.PI / 2; f.position.set((N - 1) * GAP / 2, 0, 4); f.receiveShadow = true; s.add(f)
     this.q = list.map((n, i) => { const g = new Group(), t = new Group(), up = fly.includes(n) ? 1.5 : 0; g.add(t); g.position.set(i * GAP, up, 0); s.add(g); return { n, i, g, t, up, a: -0.45, r: 2.6, k: 1, born: 0, state: 0 } })
-    this.key = new SpotLight('#ffffff', list[0].startsWith('c-') ? 450 : 900, 40, 0.5, 0.75, 1.75); this.key.castShadow = true; this.key.shadow.mapSize.set(phone ? 1536 : 2048, phone ? 1536 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.07; this.key.shadow.radius = 5; this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 34
+    this.key = new SpotLight('#ffffff', 450, 40, 0.5, 0.75, 1.75); this.key.castShadow = true; this.key.shadow.mapSize.set(phone ? 1536 : 2048, phone ? 1536 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.07; this.key.shadow.radius = 5; this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 34
     this.rim = new SpotLight('#ffffff', 420, 34, 0.6, 0.9, 1.8); s.add(this.key, this.key.target, this.rim, this.rim.target)
     // few people per thing, some of them just looking up
     const M = (this.M = N * (crowd || (phone ? 5 : 7))); this.P = new People(M, '#ffffff'); this.P.mesh.material.color.set('#1a1a19'); s.add(this.P.mesh)
@@ -56,7 +47,7 @@ export class Hall {
     const q = this.q[i]; if (!q || q.state) return; q.state = 1
     try {
       const { src } = await thing(q.n); if (this.dead) return free(src)
-      const b = new Box3().setFromObject(src, true), z = b.getSize(new Vector3()), c = b.getCenter(new Vector3()); q.k = Math.min(H / z.y, (q.up ? 11 : 7.4) / Math.hypot(z.x, z.z)); q.r = Math.hypot(z.x, z.z) * q.k / 2
+      const b = new Box3().setFromObject(src, true), z = b.getSize(new Vector3()), c = b.getCenter(new Vector3()); q.k = Math.min(H / z.y, (q.up ? 11 : this.aside > 0.5 ? 6.5 : 7.4) / Math.hypot(z.x, z.z)); q.r = Math.hypot(z.x, z.z) * q.k / 2
       src.position.x -= c.x; src.position.y -= b.min.y; src.position.z -= c.z; src.traverse((m) => { if (m.isMesh) [m.material.map, m.material.normalMap, m.material.roughnessMap].forEach((t) => t && this.r.initTexture(t)) }); q.src = src; q.t.add(src); q.born = this.T; q.state = 2; this.stand(q)
     } catch (e) { q.state = 3; console.warn('3D scene:', q.n, e) }
   }

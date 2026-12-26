@@ -25,7 +25,7 @@ npm run preview
 | The held mark and the mosaic (Studio page) | `src/ui/reel.js` |
 | All styling | `src/styles/site.css` |
 | Rendered frames | `public/film/` |
-| Industry objects as gray devices (Defense, Automotive, Tech, Healthcare, Food so far) | `python3 render/devices.py <name>` makes them (tools in `render/hall.py`), `node tools/3d/clay.mjs /home/claude/obj <name>` packs them to `public/things/c-*.glb`, `python3 tools/3d/shots.py <industry>` makes the stills. Switch an industry over with `DRAWN` in `src/data/industries.js`; finishes in `quiet()` in `src/three/finish.js` |
+| The 64 industry objects, all gray devices of our own | `python3 render/devices.py <name>` makes them (tools in `render/hall.py`), `node tools/3d/clay.mjs /home/claude/obj <name>` packs them to `public/things/c-*.glb`, `python3 tools/3d/shots.py overview test <industry>` makes the stills. Which object stands where: `THINGS` and `HERO` in `src/data/industries.js`; finishes in `quiet()` in `src/three/finish.js` |
 | Blender scenes that made them | `render/` (Blender as a Python module, `bpy` 5.3) |
 
 ## Films

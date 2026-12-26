@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import { weld, simplify, prune, dedup, meshopt } from '@gltf-transform/functions'
+import { weld, simplifyPrimitive, prune, dedup, meshopt } from '@gltf-transform/functions'
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'
 import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide } from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
@@ -11,9 +11,10 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const dirs = Array.from({ length: RAYS }, (_, i) => { const u = (i + 0.5) / RAYS, a = i * 2.39996, r = Math.sqrt(u); return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - u)] })
 for (const n of names) {
   const d = await io.read(`${dir}/d-${n}.glb`), prims = d.getRoot().listMeshes().flatMap((m) => m.listPrimitives()), buf = d.getRoot().listBuffers()[0]
-  await d.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, 42000 / prims.reduce((t, p) => t + p.getIndices().getCount() / 3, 0)), error: 0.0008 }))
+  await d.transform(weld()); const all = prims.reduce((t, p) => t + p.getIndices().getCount() / 3, 0)
+  for (const p of prims) if (p.getMaterial()?.getName() !== 'glass' && all > 42000) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: 42000 / all, error: 0.0008 }) // glass keeps every point, or its reflections break
   let lo = [9, 9, 9], hi = [-9, -9, -9]; const S = prims.map((p) => { const P = [...p.getAttribute('POSITION').getArray()], N = [...p.getAttribute('NORMAL').getArray()]; let I = [...p.getIndices().getArray()]; P.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v) }); return { p, P, N, I } })
-  const size = Math.hypot(...hi.map((v, i) => v - lo[i])), L = size * (n === 'fries' ? 0.09 : 0.04)
+  const size = Math.hypot(...hi.map((v, i) => v - lo[i])), L = size * (({ fries: 0.09, menu: 0.07, shop: 0.06 })[n] ? ({ fries: 0.09, menu: 0.07, shop: 0.06 })[n] : 0.04)
   // long edges are cut in half, so a shadow has somewhere to end
   for (const s of S) for (let pass = 0; pass < 6; pass++) {
     const mid = new Map(), out = [], cut = (a, b) => { const l = Math.hypot(s.P[a * 3] - s.P[b * 3], s.P[a * 3 + 1] - s.P[b * 3 + 1], s.P[a * 3 + 2] - s.P[b * 3 + 2]); if (l < L) return -1; const k = a < b ? `${a}_${b}` : `${b}_${a}`; if (!mid.has(k)) { const q = s.P.length / 3, m = [0, 1, 2].map((i) => s.N[a * 3 + i] + s.N[b * 3 + i]), h = Math.hypot(...m) || 1; for (let i = 0; i < 3; i++) { s.P.push((s.P[a * 3 + i] + s.P[b * 3 + i]) / 2); s.N.push(m[i] / h) } mid.set(k, q) } return mid.get(k) }

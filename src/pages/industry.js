@@ -8,14 +8,12 @@ import { live } from '../ui/live.js'
 import { big, spot } from './industries.js'
 import nf from './notfound.js'
 const FLY = ['plane', 'bee']
-// drawn industries use our own gray devices (render/devices.py), the others still the realistic objects
-const objs = (d) => (d.drawn ? d.things.map((n) => `c-${n}`) : d.things)
 /* the hall: scroll walks you past the four things on a computer; on a phone it is one screen you swipe or tap through */
 function mountHall(root, d) {
   const sec = root.querySelector('.hl'), cv = sec.querySelector('canvas'), bs = [...sec.querySelectorAll('button')], ls = bs.map((b) => b.parentElement), phone = innerWidth <= 820, red = reduced(), pin = !phone && !red, N = bs.length; let cur = 0
   sec.classList.toggle('is-pin', pin)
   const set = (i) => { cur = i; bs.forEach((b, k) => { ls[k].classList.toggle('is-on', k === i); b.setAttribute('aria-expanded', k === i) }); lv.pose(i); if (lv.scene && !pin) lv.scene.to = i }
-  const lv = live(cv, async () => { const { Hall } = await import('../three/hall.js'); return Hall.make(cv, objs(d), { phone, fly: FLY, start: () => cur }) }, { still: (k) => (d.drawn ? `/things/st-${d.id}-${k}.webp` : `/cms/st-hl-${d.id}-${k}.webp`), margin: '160% 0px', onReady(s) { s.to = s.at = cur; s.onSwipe = (k) => { const i = cur + k; if (i >= 0 && i < N) set(i) }; if (location.search.includes('dbg')) window.__h = s } })
+  const lv = live(cv, async () => { const { Hall } = await import('../three/hall.js'); return Hall.make(cv, d.things, { phone, fly: FLY, start: () => cur }) }, { still: (k) => `/things/st-${d.id}-${k}.webp`, margin: '160% 0px', onReady(s) { s.to = s.at = cur; s.onSwipe = (k) => { const i = cur + k; if (i >= 0 && i < N) set(i) }; if (location.search.includes('dbg')) window.__h = s } })
   if (pin) track(sec, (p) => { const x = p * (N - 1), n = Math.round(x), f = x - n, t = n + Math.sign(f) * Math.max(0, Math.abs(f) - 0.3) * 2.5; if (lv.scene) lv.scene.to = clamp(t, 0, N - 1); if (n !== cur) set(n) }, { scrub: false })
   bs.forEach((b, i) => b.addEventListener('click', () => { if (!pin) { const L = scroll.lenis, go = (y, now) => (L ? (L.resize(), L.scrollTo(y, { immediate: now, force: true, duration: 0.7 })) : scrollTo({ top: y, behavior: now || red ? 'auto' : 'smooth' })), y = b.getBoundingClientRect().top; set(i); const d = b.getBoundingClientRect().top - y; if (Math.abs(d) > 1) go(scrollY + d, true); if (phone) go(scrollY + b.getBoundingClientRect().top - cv.clientHeight - 10); return } const r = sec.getBoundingClientRect(), y = scrollY + r.top + (r.height - innerHeight) * i / (N - 1); scroll.lenis ? scroll.lenis.scrollTo(y, { duration: 1.2 }) : scrollTo(0, y) }))
   return () => lv.destroy()
@@ -24,7 +22,7 @@ function mountHall(root, d) {
 function mountFall(root, d) {
   if (reduced()) return () => {}
   const sec = root.querySelector('.iq'), cv = sec.querySelector('canvas'), phone = innerWidth <= 820; let P = null, st = null
-  const lv = live(cv, async () => { const [{ things }, { Pile }] = await Promise.all([import('../three/hall.js'), import('../three/pile.js')]); P = await Pile.of(cv, await things(objs(d)), phone ? 2 : 3, { phone }); return P }, { margin: '100% 0px' })
+  const lv = live(cv, async () => { const [{ things }, { Pile }] = await Promise.all([import('../three/hall.js'), import('../three/pile.js')]); P = await Pile.of(cv, await things(d.things), phone ? 2 : 3, { phone }); return P }, { margin: '100% 0px' })
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); let n = 0; const go = () => (P ? P.drop() : n++ < 80 && setTimeout(go, 150)); go() } }, { threshold: 0.45 }); io.observe(sec)
   const xy = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)] }
   cv.addEventListener('pointerdown', (e) => { if (!P) return; st = P.down(...xy(e)); if (st) { cv.setPointerCapture(e.pointerId); cv.classList.add('is-grab') } })

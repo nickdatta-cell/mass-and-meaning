@@ -35,8 +35,9 @@ export function initInk() {
     for (const el of items) {
       const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0) continue
       const w = el === logo && root.classList.contains('scrolled') ? r.width * 0.108 : r.width
-      let white = 0, ink = 0
-      for (const fx of [0.06, 0.35, 0.65, 0.94]) for (const fy of [0.2, 0.8]) { const l = behind(r.left + w * fx, r.top + r.height * fy); white += Math.min(CAP, Math.log(1.05 / (l + 0.05))); ink += Math.min(CAP, Math.log((l + 0.05) / 0.0556)) }
+      let white = 0, ink = 0, lw = 9, li = 9 // the worst spot counts most: a link half over a dark wall has to read there too
+      for (const fx of [0.06, 0.35, 0.65, 0.94]) for (const fy of [0.2, 0.8]) { const l = behind(r.left + w * fx, r.top + r.height * fy); const a = Math.min(CAP, Math.log(1.05 / (l + 0.05))), b = Math.min(CAP, Math.log((l + 0.05) / 0.0556)); white += a; ink += b; lw = Math.min(lw, a); li = Math.min(li, b) }
+      white = white * 0.3 + lw * 5.6; ink = ink * 0.3 + li * 5.6
       const now = el.dataset.ink, d = (ink - white) / 8 + (now === 'dark' ? 0.1 : now ? -0.1 : 0), next = d > 0 ? 'dark' : 'light'
       if (next !== now) el.dataset.ink = next
     }

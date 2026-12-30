@@ -9,7 +9,7 @@ const TOWER = 9.4, HI = 0.94, DEEP = 0.62 // how high the tower is; how tall and
 // where the camera stands: x, y, z, then what it looks at
 const CAM = { intro: [[-2.4, 1.6, 13.6], [-2.1, 4.5, -7]], words: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]], light: [[-3, 8.6, 21], [-2.4, 2.6, -2]], own: [[-3.7, 2.3, 21.5], [-3.1, 4.1, -2]], dark: [[-1.4, 1.7, 17], [0.6, 2.6, 0]] }
 const CAMP = { intro: [[0.6, 1.5, 18], [0.1, 4.1, -7]], words: [[0, 2.4, 25], [0, 3.2, 0]], facts: [[0, 2.6, 26], [0, 1.7, 0]], light: [[0, 9.5, 26], [0, 2.6, -2]], own: [[0, 2.6, 26], [0, 1.7, 0]], dark: [[0, 2.4, 24], [0, 2.4, 0]] }
-const S = 200, font = `900 ${S * 0.72}px "Söhne", Helvetica, Arial, sans-serif`, pen = (x) => { x.font = font; x.letterSpacing = `${-S * 0.72 * 0.045}px` }, ruler = () => (ruler.x ||= document.createElement('canvas').getContext('2d'))
+const S = 200, font = `900 ${S * 0.72}px "Söhne", Helvetica, Arial, sans-serif`, pen = (x) => { x.font = font; x.letterSpacing = `${-S * 0.72 * 0.03}px` }, ruler = () => (ruler.x ||= document.createElement('canvas').getContext('2d'))
 const wide = (text) => { const x = ruler(); pen(x); return Math.ceil(x.measureText(text).width + S * 0.5) / S * HI } // how wide a word's block is at full size
 function face(text, hot, w = wide(text)) { // the word, cast on the front of its block
   const c = document.createElement('canvas'), x = c.getContext('2d'), full = w / HI * S; c.width = Math.min(3072, Math.round(full)); c.height = S; const k = c.width / full

@@ -1,3 +1,4 @@
+import { lum } from '../ui/ink.js'
 import gsap from 'gsap'
 import { work } from '../data/content.js'
 import { scroll, stopScroll, startScroll } from '../scroll.js'
@@ -36,7 +37,7 @@ export default {
     on(cv, 'pointermove', (e) => { if (e.pointerType === 'mouse') { mouse = at(e); D.look.set(...mouse) } if (!held) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy); vx = vx * 0.6 + dx * 0.4; vy = vy * 0.6 + dy * 0.4; D.to -= dx * D.grip * 1.15; if (D.flat && e.pointerType === 'mouse') D.yTo += dy * D.unit / 1.333 })
     const drop = (e) => { if (!held) return; held = false; if (moved < 7 && e.type === 'pointerup') { const h = D.over(...at(e)); if (h) enter(h.object); return } D.to -= vx * D.grip * 9; if (D.flat && e.pointerType === 'mouse') D.yTo += vy * D.unit * 6 }
     on(cv, 'pointerup', drop); on(cv, 'pointercancel', drop); on(cv, 'pointerleave', () => { mouse = null; D.look.set(0, 0) })
-    const lg = document.querySelector('.nav__logo').getBoundingClientRect(); D.headY = lg.top + lg.height / 2; const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); cv.lumAt = (q, _, r) => { const h = D.header; if (!h) return null; const i = Math.min(h.length / 4 - 1, Math.max(0, Math.round(q / r.width * h.length / 4))) * 4; return 0.2126 * lin(h[i]) + 0.7152 * lin(h[i + 1]) + 0.0722 * lin(h[i + 2]) }
+    const lg = document.querySelector('.nav__logo').getBoundingClientRect(); D.headY = lg.top + lg.height / 2; cv.lumAt = (q, _, r) => { const h = D.header; if (!h) return null; const i = Math.min(h.length / 4 - 1, Math.max(0, Math.round(q / r.width * h.length / 4))) * 4; return lum(h[i], h[i + 1], h[i + 2]) }
     const st = $('.dr__st'), tick = (t, ms) => {
       const sy = scrollY, room = innerHeight * 0.75; p = clamp(sy / room); if (sy > innerHeight * 1.9) return
       if (k++ % 3 === 0) { D.hover = mouse && !held ? D.over(...mouse) : null; cv.style.cursor = held ? 'grabbing' : D.hover ? 'pointer' : 'grab' } D.tick(ms / 1000, gone ? 0 : p, held)

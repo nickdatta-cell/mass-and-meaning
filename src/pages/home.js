@@ -1,3 +1,4 @@
+import { lum } from '../ui/ink.js'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { featured } from '../data/content.js'
@@ -22,7 +23,7 @@ export default {
     <p class="wd__cue" aria-hidden="true">Scroll to go in</p>
   </div></section>
     <section class="nd on-dark" data-tone="light"><img src="/img/line.webp" alt="A dark hall. The blocks “Trusted”, “partner” and “for innovative” float away. The orange block “since 1987” stays on the floor" loading="lazy" width="1800" height="1012"><form class="nd__t" id="line"><h2 class="mm">What does your first line <strong>weigh?</strong></h2><p>Type the first sentence of your website. See which words stay down, and leave with a better one.</p><label class="ng__i"><span class="vh">Your first line</span><input name="line" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="We help…"></label><button type="submit" class="btn">Drop it</button></form></section>${whatHTML()}${showreelHTML()}${thingsHTML()}${clientsHTML()}
-    <section class="ask" data-tone="dark"><h2 class="mm" data-up>What are you trying to <strong>explain?</strong></h2><a class="btn" href="/contact" data-link>Start a project</a></section>`,
+    <section class="ask" data-tone="light"><img class="ask__o" src="/img/robot.webp" alt="" width="888" height="1174" loading="lazy"><h2 class="mm" data-up>What are you trying to <strong>explain?</strong></h2><a class="btn" href="/contact" data-link>Start a project</a></section>`,
 
   async mount({ root }) {
     const $ = (q) => root.querySelector(q), wd = $('.wd'), cv = $('.wd canvas'), caps = [...root.querySelectorAll('.cap')], red = reduced(), phone = innerWidth < 760, off = []
@@ -50,12 +51,12 @@ export default {
     cv.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY] }); cv.addEventListener('pointerup', (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; const h = W.pick(...at(e)); if (!h) { sound.thud(1); return } enter(h.object, h.object.userData.href) })
     let on = false; $('#snd').addEventListener('click', (e) => { on = !on; on ? sound.on() : sound.off(); e.currentTarget.textContent = on ? 'Sound on' : 'Sound off'; e.currentTarget.setAttribute('aria-pressed', on) }); off.push(() => sound.off())
     const head = document.querySelector('.nav__logo'), hy = () => { const r = head.getBoundingClientRect(); W.headY = r.top + r.height / 2; const m = $('#map').getBoundingClientRect(); W.hudAt = [m.left, m.width, Math.min(innerHeight - 4, m.top + m.height / 2)] }; hy(); addEventListener('resize', hy); off.push(() => removeEventListener('resize', hy))
-    const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); cv.lumAt = (x, _, r) => { const h = W.header; if (!h) return 0.27; const i = Math.min(h.length / 4 - 1, Math.max(0, Math.round(x / r.width * h.length / 4))) * 4; return 0.2126 * lin(h[i]) + 0.7152 * lin(h[i + 1]) + 0.0722 * lin(h[i + 2]) }
+    cv.lumAt = (x, _, r) => { const h = W.header; if (!h) return 0.12; const i = Math.min(h.length / 4 - 1, Math.max(0, Math.round(x / r.width * h.length / 4))) * 4; return lum(h[i], h[i + 1], h[i + 2]) }
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; document.documentElement.classList.toggle('world', seen); if (!seen) { document.body.style.backgroundColor = ''; document.documentElement.style.backgroundColor = '' } else delete wd.dataset.c }); io.observe(wd); off.push(() => { io.disconnect(); document.documentElement.classList.remove('world') })
     let k = 0; const tick = (t, ms) => {
       if (!seen && !W.open) return; if (!hold) want = clamp((scroll.lenis ? scroll.lenis.animatedScroll ?? scrollY : scrollY) / range()); if (!W.open) p += (want - p) * (1 - Math.exp(-ms / 1000 * 9)); if (Math.abs(want - p) < 1e-6) p = want
       if (k++ % 4 === 0) { const h = mouse && !W.open ? W.pick(...mouse) : null; W.hover = h; cv.style.cursor = h ? 'pointer' : '' }
-      W.tick(ms / 1000, p); if (k % 6 === 0) paint(); if (k % 12 === 0 && W.hudPx) { let l = 0; for (let i = 0; i < W.hudPx.length; i += 4) l += 0.2126 * lin(W.hudPx[i]) + 0.7152 * lin(W.hudPx[i + 1]) + 0.0722 * lin(W.hudPx[i + 2]); l /= W.hudPx.length / 4; hud.classList.toggle('is-dark', l > (hud.classList.contains('is-dark') ? 0.16 : 0.21)) } sound.wind(W.vel); const m = W.mapped, done = clamp((p - 0.07) / 0.8) * 3; hud.classList.toggle('is-up', !m && p < 0.5); dot.style.opacity = m ? 1 : 0; fills.forEach((f, i) => { const v = Math.round(clamp(done - i) * 1000) / 10; if (f.v !== v) { f.v = v; f.style.clipPath = i === 1 ? `inset(-5% -5% -5% ${100 - v}%)` : `inset(-5% ${100 - v}% -5% -5%)` } }); if (m) { dot.setAttribute('cx', clamp(m[0], -8, 136)); dot.setAttribute('cy', clamp(m[1], -8, 126)) }
+      W.tick(ms / 1000, p); if (k % 6 === 0) paint(); if (k % 12 === 0 && W.hudPx) { let l = 0; for (let i = 0; i < W.hudPx.length; i += 4) l += lum(W.hudPx[i], W.hudPx[i + 1], W.hudPx[i + 2]); l /= W.hudPx.length / 4; hud.classList.toggle('is-dark', l > (hud.classList.contains('is-dark') ? 0.16 : 0.21)) } sound.wind(W.vel); const m = W.mapped, done = clamp((p - 0.07) / 0.8) * 3; hud.classList.toggle('is-up', !m && p < 0.5); dot.style.opacity = m ? 1 : 0; fills.forEach((f, i) => { const v = Math.round(clamp(done - i) * 1000) / 10; if (f.v !== v) { f.v = v; f.style.clipPath = i === 1 ? `inset(-5% -5% -5% ${100 - v}%)` : `inset(-5% ${100 - v}% -5% -5%)` } }); if (m) { dot.setAttribute('cx', clamp(m[0], -8, 136)); dot.setAttribute('cy', clamp(m[1], -8, 126)) }
     }
     gsap.ticker.add(tick); W.tick(0.016, p); if (import.meta.env.DEV || location.search.includes('dbg')) window.__w = W
     off.push(() => { gsap.ticker.remove(tick); W.destroy() })

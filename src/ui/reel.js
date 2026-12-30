@@ -40,7 +40,7 @@ const SCENES = [
 const HOLD = 0.82
 
 const WEIGHTS = [['Extraleicht', 200], ['Leicht', 300], ['Buch', 400], ['Kräftig', 500], ['Halbfett', 600], ['Dreiviertelfett', 700], ['Fett', 800], ['Extrafett', 900]]
-const COLORS = [['Ember', '#FF501E', '#121211'], ['Ink', '#121211', '#fff'], ['Alloy', '#BDBEB8', '#121211'], ['White', '#FFFFFF', '#121211'], ['Oxide', '#3D1008', '#fff']]
+const COLORS = [['Ember', '#FF501E', '#fff'], ['Ink', '#121211', '#fff'], ['Alloy', '#BDBEB8', '#121211'], ['White', '#FFFFFF', '#121211'], ['Oxide', '#3D1008', '#fff']]
 
 export const reelHTML = () => /* html */ `
   <div data-tone="light"><section class="rl" id="rl" aria-label="The Mass & Meaning identity in use">

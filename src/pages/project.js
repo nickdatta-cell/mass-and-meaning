@@ -1,3 +1,4 @@
+import { lum } from '../ui/ink.js'
 import gsap from 'gsap'
 import { work, cases } from '../data/content.js'
 import { blocksHTML, mountBlocks } from '../ui/blocks.js'
@@ -31,7 +32,7 @@ export default {
     const goNext = () => { if (gone) return; const y = range(); caps.forEach((c) => c.classList.remove('is-on')); scroll.lenis ? scroll.lenis.scrollTo(y, { duration: 1.5, force: true, lock: true, easing: (t) => t * t * (3 - 2 * t) }) : scrollTo({ top: y, behavior: 'smooth' }) }
     root.addEventListener('click', (e) => { const a = e.target.closest('[data-next]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); goNext() })
     cv.addEventListener('click', (e) => { const h = R.over(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); if (h?.object.userData.k === 'next' && h.object.userData.r > 0.5) goNext() }); rm.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; R.look.set(...mouse) })
-    const lg = document.querySelector('.nav__logo').getBoundingClientRect(); R.headY = lg.top + lg.height / 2; const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); cv.lumAt = (x, _, r) => { const h = R.header; if (!h) return null; const i = Math.min(h.length / 4 - 1, Math.max(0, Math.round(x / r.width * h.length / 4))) * 4; return 0.2126 * lin(h[i]) + 0.7152 * lin(h[i + 1]) + 0.0722 * lin(h[i + 2]) }
+    const lg = document.querySelector('.nav__logo').getBoundingClientRect(); R.headY = lg.top + lg.height / 2; cv.lumAt = (x, _, r) => { const h = R.header; if (!h) return null; const i = Math.min(h.length / 4 - 1, Math.max(0, Math.round(x / r.width * h.length / 4))) * 4; return lum(h[i], h[i + 1], h[i + 2]) }
     const tick = (t, ms) => {
       const y = scroll.lenis ? scroll.lenis.animatedScroll ?? scrollY : scrollY, want = spot(y); if (hid) { p = want; return } if (cs && Math.abs(want - p) > 0.3) p = want; if (!gone) p += (want - p) * (1 - Math.exp(-ms / 1000 * 10)); if (Math.abs(want - p) < 1e-5) p = want
       if (k++ % 4 === 0) { R.hover = mouse ? R.over(...mouse) : null; cv.style.cursor = R.hover?.object.userData.k === 'next' ? 'pointer' : '' } R.tick(ms / 1000, p); rm.classList.toggle('is-full', !!R.whole); const q = R.near === 'go' ? '' : R.near; if (q !== near) { near = q; caps.forEach((c) => { const on = c.dataset.k === q; c.classList.toggle('is-on', on); c.inert = !on }) } if (p > 0.9985 && k > 60) leave()

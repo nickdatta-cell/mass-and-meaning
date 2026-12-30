@@ -13,8 +13,8 @@ const PART = [['b0', 0, 0.15], ['b1', 0, 0.6], ['m0', 1, 0], ['m1', 2, 0], ['t0'
 const BARS = 46, CROWD = 34, UP = 2.6, FLY = 1.15
 export class Machine {
   static async make(canvas, o) { return new Machine(canvas, await get('machine'), o) }
-  constructor(canvas, src, { phone, onLand, say } = {}) {
-    Object.assign(this, { canvas, phone, onLand, T: 0, yaw: 0, drag: 0, mx: 0, my: 0, px: 0, py: 0, hit: 0, sq: 0, sqv: 0, deep: 1, on: 0, party: 0, first: true }); this.d = { step: 0, need: [], have: [], text: '', out: '', aud: '', budget: -1, timing: -1, name: '', thing: '' }
+  constructor(canvas, src, { phone, onLand, shift, spread = 1, right, cap = CROWD } = {}) {
+    Object.assign(this, { canvas, phone, onLand, shift, cap, T: 0, yaw: 0, drag: 0, mx: 0, my: 0, px: 0, py: 0, hit: 0, sq: 0, sqv: 0, deep: 1, on: 0, party: 0, first: true }); this.d = { step: 0, need: [], have: [], text: '', out: '', aud: '', budget: -1, timing: -1, name: '', thing: '' }
     const r = (this.r = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })); r.outputColorSpace = SRGBColorSpace; r.toneMapping = NoToneMapping; r.shadowMap.enabled = true
     const s = (this.s = new Scene()); s.environment = studio(r); s.environmentIntensity = 0.62; this.cam = new PerspectiveCamera(24, 1, 0.1, 40)
     const l = new DirectionalLight('#fff', 1.7); l.position.set(-2.6, 4.6, 3.4); l.castShadow = true; l.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); Object.assign(l.shadow.camera, { left: -2.4, right: 2.4, top: 2.6, bottom: -1.8, near: 0.5, far: 12 }); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.012; l.shadow.radius = 5; s.add(l, new HemisphereLight('#ffffff', '#ff6a3a', 0.55)) // the orange floor glows back into the white
@@ -35,7 +35,7 @@ export class Machine {
     this.fc = document.createElement('canvas'); this.fc.width = 512; this.fc.height = 256; this.ft = new CanvasTexture(this.fc); this.ft.colorSpace = SRGBColorSpace; this.ft.anisotropy = 8; const fg = new PlaneGeometry(0.42, 0.21, 24, 6).translate(0.215, 0, 0); this.flag = new Mesh(fg, new MeshStandardMaterial({ map: this.ft, side: DoubleSide, roughness: 0.8 })); this.f0 = fg.attributes.position.array.slice(); this.flag.castShadow = true; const pc = this.parts.pole.c; this.flag.position.set(pc.x, 1.1875 + 0.31, 0); this.parts.pole.g.add(this.flag); this.sign('')
     // the crew, and the people who come to look
     this.pp = new People(CROWD, '#121211'); W.add(this.pp.mesh); this.pp.mesh.receiveShadow = false
-    this.crowd = Array.from({ length: CROWD }, (_, i) => { const crew = i < 7, side = i % 2 ? 1 : -1, a = crew ? side * (0.75 + rnd(i, 1) * 0.55) : (rnd(i, 1) - 0.5) * 2.5, R = crew ? 0.82 + rnd(i, 2) * 0.2 : 0.95 + rnd(i, 2) * 0.55, out = 2.6 + rnd(i, 3) * 1.2, x = Math.sin(a) * R * 1.05, z = Math.cos(a) * R * (phone ? 0.72 : 0.95) + 0.05; return { crew, x, z, fx: x + Math.sin(a) * out + (x < 0 ? -1.6 : 1.6), fz: z + 0.3 * out, k: crew ? 1 : 0, sp: 0.75 + rnd(i, 5) * 0.4, ph: rnd(i, 6), size: 0.15 + rnd(i, 7) * 0.018, hop: 0, hv: 0, wait: rnd(i, 8) * 0.18 } })
+    this.crowd = Array.from({ length: CROWD }, (_, i) => { const crew = i < 7, side = i % 2 ? 1 : -1, a = crew ? side * (0.75 + rnd(i, 1) * 0.55) : (rnd(i, 1) - 0.5) * 2.5, R = crew ? 0.82 + rnd(i, 2) * 0.2 : 0.95 + rnd(i, 2) * 0.55, out = 2.6 + rnd(i, 3) * 1.2, x = Math.sin(a) * R * 1.05 * spread, z = Math.cos(a) * R * (phone ? 0.72 : 0.95) + 0.05; return { crew, x, z, fx: right ? 2.1 + rnd(i, 3) * 1.2 : x + Math.sin(a) * out + (x < 0 ? -1.6 : 1.6), fz: right ? z * 0.5 - 0.3 : z + 0.3 * out, k: crew ? 1 : 0, sp: 0.75 + rnd(i, 5) * 0.4, ph: rnd(i, 6), size: 0.15 + rnd(i, 7) * 0.018, hop: 0, hv: 0, wait: rnd(i, 8) * 0.18 } })
     this.fit()
   }
   /** Everything the visitor has said so far. */
@@ -51,7 +51,7 @@ export class Machine {
   }
   fit() {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (!w || !h || (w === this.W && h === this.H)) return; this.W = w; this.H = h; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, w < 760 ? 2 : 1.75)); this.r.setSize(w, h, false)
-    const c = this.cam, a = w / h, tan = Math.tan(c.fov * Math.PI / 360), d = Math.max(2.02 / 2 / tan / a, (a > 1 ? 2.0 : 2.12) / 2 / tan * (this.phone ? 1.22 : 1)), e = 0.24; c.aspect = a; this.eye = new Vector3(0, Math.sin(e) * d, Math.cos(e) * d); this.look = new Vector3(0, this.phone ? 0.80 : a > 1 ? 0.74 : 0.62, 0); c.position.copy(this.eye).add(this.look); c.lookAt(this.look); c.updateProjectionMatrix()
+    const c = this.cam, a = w / h, tan = Math.tan(c.fov * Math.PI / 360), d = Math.max(2.02 / 2 / tan / a, (a > 1 ? 2.0 : 2.12) / 2 / tan * (this.phone ? 1.22 : 1)), e = 0.24; c.aspect = a; this.eye = new Vector3(0, Math.sin(e) * d, Math.cos(e) * d); this.look = new Vector3(0, this.phone ? 0.80 : a > 1 ? 0.74 : 0.62, 0); c.position.copy(this.eye).add(this.look); c.lookAt(this.look); if (this.shift) { const [x, y, z] = this.shift(w, h); c.zoom = z || 1; c.setViewOffset(w, h, -x * w, -y * h, w, h) } c.updateProjectionMatrix()
   }
   point(x, y) { this.mx = x; this.my = y }
   turn(dx) { this.drag = clamp(this.drag + dx * 3, -2.4, 2.4) }
@@ -91,9 +91,9 @@ export class Machine {
     // flag
     if (this.parts.pole.g.visible) { const p = this.flag.geometry.attributes.position, a = p.array, z = this.f0; for (let i = 0; i < a.length; i += 3) { const u = z[i] / 0.42; a[i + 2] = still ? Math.sin(u * 5) * 0.012 * u : Math.sin(u * 7 - T * 6) * 0.030 * u + Math.sin(u * 3 - T * 3.4) * 0.014 * u; a[i + 1] = z[i + 1] - 0.016 * u * u } p.needsUpdate = true; this.flag.geometry.computeVertexNormals() }
     // the crowd grows with who it's for
-    const n = 7 + (d.step >= 2 ? 5 + Math.min(16, Math.round((d.out.length + d.aud.length * 1.6) / 6)) : 0) + (end ? 8 : 0); this.party = Math.max(0, this.party - dt)
+    const n = 7 + (d.step >= 2 ? 5 + Math.min(16, Math.round((d.out.length + d.aud.length * 1.6) / 6)) : 0) + (end ? 8 : 0), top = Math.min(n, this.cap); this.party = Math.max(0, this.party - dt)
     this.crowd.forEach((p, i) => {
-      const in_ = i < n, was = p.k; if (still) p.k = in_ ? 1 : 0; else if (in_) { p.wait -= p.k ? 0 : dt; if (p.wait <= 0) p.k = Math.min(1, p.k + dt * p.sp / 3.2) } else { p.k = Math.max(0, p.k - dt * p.sp / 2.4); if (!p.k) p.wait = rnd(i, 8) * 0.18 }
+      const in_ = i < top, was = p.k; if (still) p.k = in_ ? 1 : 0; else if (in_) { p.wait -= p.k ? 0 : dt; if (p.wait <= 0) p.k = Math.min(1, p.k + dt * p.sp / 3.2) } else { p.k = Math.max(0, p.k - dt * p.sp / 2.4); if (!p.k) p.wait = rnd(i, 8) * 0.18 }
       const e = p.k, mv = was !== p.k, x = p.fx + (p.x - p.fx) * e, z = p.fz + (p.z - p.fz) * e; if (mv) p.ph += dt * p.sp * 1.5; if (this.party > 0 && e > 0.9 && p.hop <= 0 && rnd(i, (T * 4) | 0) > 0.7) p.hv = 0.75
       p.hv -= 3.4 * dt; p.hop = Math.max(0, p.hop + p.hv * dt); if (!p.hop && p.hv < 0) p.hv = 0; const back = Math.atan2(-x, -z), face = mv ? (in_ ? Math.atan2(p.x - p.fx, p.z - p.fz) : Math.atan2(p.fx - p.x, p.fz - p.z)) : back + Math.sin(T * 0.4 + i) * 0.15
       this.pp.set(i, x, e > 0 ? p.hop : -9, z, face, p.size, p.ph, mv ? 0.7 : 0.03, !mv && (end || p.hop > 0.03) && (i % 3 !== 1) ? 2 : 0) }); this.pp.flush()

@@ -42,9 +42,8 @@ Söhne for everything people read. Söhne Mono for labels and measurements. Söh
 - M-PACT: the picture in use is the MACH advertisement for the same client. Confirm the product name.
 - Confirm credits and permission for every project and client name.
 - Set `VITE_FORM_ENDPOINT` in Vercel so the contact form reaches an inbox.
-- Fill in domain, email and social links in `src/data/content.js`.
 - Confirm the three ways to start (scope, length, price).
-- Remove the noindex settings in `vercel.json`, `index.html` and `scripts/postbuild.mjs`.
+- Set `LAUNCHED` to `true` in `src/data/head.js`. That opens massmeaning.com to visitors, search engines and AI assistants. The vercel.app address stays hidden.
 
 ## The world (homepage)
 The logo is a place. Three folded walls, exactly the mark seen from 35 degrees above; the two cuts are canyons you travel through.
@@ -112,3 +111,8 @@ Upload a file under the same name to replace it, then deploy. `src/three/hall.js
 - `src/ui/gl.js` decides once per visit. Without fast 3D, every scene shows a still of itself (`/cms/st-*.webp`, from `stills.tar` in Sanity) and films play as plain video. Try it: start Chrome with `--disable-3d-apis`.
 - Make the stills again with `tools/3d/stills.cjs` after changing a scene, then upload a new `stills.tar`.
 - Add `?3d` to an address to force 3D on a slow machine.
+
+## Search and security
+- Service pages: `src/data/services.js` (texts, titles, questions) and `src/pages/service.js`. Search titles of the industries: `FOUND` in the same file.
+- `scripts/postbuild.mjs` writes titles, descriptions, canonical links, structured data, `sitemap.xml`, `robots.txt`, `llms.txt` and `security.txt`. Share pictures: `public/og/`.
+- Security headers are in `vercel.json`. A new inline script needs its fingerprint in the policy; the build stops and prints it. A new form service or outside source needs its address there too.

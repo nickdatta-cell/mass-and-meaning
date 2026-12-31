@@ -8,7 +8,7 @@ import { need3d } from '../ui/gl.js'
 const KEY = 'mm:work-view', store = (v) => { try { if (v) localStorage.setItem(KEY, v); return localStorage.getItem(KEY) } catch (e) { return null } }
 const saved = { i: 0, view: null } // where you left off, for when you come back from a project
 export default {
-  title: 'Work', description: 'Earlier work by people on our team: campaigns, identities, key art and websites.',
+  name: 'Work', title: 'Brand, campaign, film and web design work', description: 'Campaigns, identities, key art and websites for NASA, adidas, COP28, Smithsonian Channel and others, made by people on our team before Mass & Meaning.',
   render: () => /* html */ `<div class="dr" data-tone="light"><div class="dr__st"><canvas aria-hidden="true"></canvas><h1>Work</h1>
       <div class="dr__cap" aria-live="polite"><p class="lab"></p><h2><a href="/work/${work[0].slug}" data-link>${work[0].title}</a></h2><p class="dr__l"></p></div>
       <div class="dr__ui"><a class="dr__all" href="#all">List</a><div class="dr__v" role="group" aria-label="View"><button type="button" data-v="round" aria-pressed="true">Drum</button><button type="button" data-v="flat" aria-pressed="false">Wall</button></div><div class="dr__a"><button type="button" data-d="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button></div></div></div>

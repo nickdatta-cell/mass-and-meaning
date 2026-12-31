@@ -7,7 +7,7 @@ export const big = (d) => `/cms/in-${d.id}.webp`
 // where to cut the picture so its subject stays in view: 0 is the middle, 1 the right edge
 export const spot = (d, el) => { const s = Math.min(1, el.clientWidth / el.clientHeight / 1.78); return [s > 0.97 ? 0 : clamp((d.x - 0.5) * 2 / (1 - s), -1, 1), 0] }
 export default {
-  title: 'Industries', description: 'Sixteen industries, one way of working: find the thing that is hard to explain and make it easy to see.',
+  name: 'Industries', title: 'Industries we design for', description: 'Design, branding and campaigns for sixteen industries, from defense, manufacturing and healthcare to food, fashion and finance. See what we make for yours.',
   render: () => /* html */ `<section class="ix ink on-dark" data-tone="light"><header><h1 data-up>Industries</h1><p data-up>Sixteen fields, and the same problem in each: something good is hard to explain. Pick yours.</p></header>
     <div class="ix__p"><canvas aria-hidden="true"></canvas><p class="ix__l" aria-hidden="true"></p></div>
     <ol>${industries.map((d) => `<li><a href="/industries/${d.id}" data-link>${d.name}</a></li>`).join('')}</ol></section>`,

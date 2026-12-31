@@ -26,7 +26,7 @@ const STEPS = [
 ]
 const LABEL = [['need', 'You need', 0], ['message', 'To explain', 1], ['outcome', 'What should change', 2], ['audience', 'For', 2], ['have', 'You have', 3], ['industry', 'Industry', 3], ['budget', 'Budget', 4], ['timing', 'Timing', 5], ['date', 'Fixed date', 5], ['name', 'Name', 6], ['email', 'Email', 6], ['company', 'Company', 6], ['role', 'Role', 6], ['place', 'Place', 6], ['link', 'Website', 6]]
 export default { ending: true,
-  title: 'Contact', description: 'Tell us what you\u2019re trying to explain, what you want to happen, your budget and your timing.',
+  name: 'Contact', title: 'Contact and project inquiries', description: 'Tell us what you\u2019re trying to explain, what you want to happen, your budget and your timing.',
   render: () => /* html */ `<section class="ct emb" data-tone="dark"><h1 class="sr">Start a project</h1><div class="ct__3d"><canvas aria-hidden="true"></canvas></div>
     <form id="cform" novalidate><div class="ct__top"><p class="lab" id="cn" aria-live="polite">1 of ${STEPS.length}</p><div class="ct__bar" aria-hidden="true">${STEPS.map(() => '<i></i>').join('')}</div></div>
       <p class="chip" id="about" hidden><span></span><button type="button">Remove</button></p>

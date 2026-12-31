@@ -12,7 +12,6 @@ export const mails = [
 ]
 export const site = {
   name: 'Mass & Meaning',
-  domain: '',            // CONFIRM: set once the domain is chosen. Used for canonical links and the sitemap.
   email: live.settings?.email || 'hello@massmeaning.com', // footer, privacy and Contact
   linkedin: live.settings?.linkedin || 'https://www.linkedin.com/company/massmeaning',  // Site settings in Sanity win over these
   instagram: live.settings?.instagram || 'https://www.instagram.com/massmeaning',

@@ -14,7 +14,7 @@ import { need3d } from '../ui/gl.js'
 const ORDER = featured
 const MARK = '<path d="M0 24L32 0L64 24L96 0L128 24L128 48L96 24L64 48L32 24L0 48Z"/><path d="M0 56L32 32L64 56L96 32L128 56L128 80L96 56L64 80L32 56L0 80Z"/><path d="M0 88L32 64L64 88L96 64L128 88L128 112L96 88L64 112L32 88L0 112Z"/>'
 export default {
-  title: '',
+  title: '', description: 'A global design, creative and consultancy agency in the US, the Netherlands and Thailand. We make things that are hard to explain easy to see and remember.',
   render: () => /* html */ `<section class="wd" id="world" aria-label="Mass &amp; Meaning"><div class="wd__st"><canvas aria-hidden="true"></canvas>
     <div class="cap cap--hero" data-k="hero"><h1 class="mm">Giving <strong>weight</strong><br>to ideas.</h1><p>Mass &amp; Meaning is a global design, creative and consultancy agency.</p></div>
     <div class="cap cap--say" data-k="say"><p class="mm">You have something that took years to get right. Most people will give it <strong>a few seconds.</strong></p></div>

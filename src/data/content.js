@@ -14,9 +14,9 @@ export const site = {
   name: 'Mass & Meaning',
   domain: '',            // CONFIRM: set once the domain is chosen. Used for canonical links and the sitemap.
   email: live.settings?.email || 'hello@massmeaning.com', // footer, privacy and Contact
-  linkedin: live.settings?.linkedin || '',          // CONFIRM: company page. The footer link appears once filled in.
-  instagram: live.settings?.instagram || '',
-  facebook: live.settings?.facebook || '',
+  linkedin: live.settings?.linkedin || 'https://www.linkedin.com/company/massmeaning',  // Site settings in Sanity win over these
+  instagram: live.settings?.instagram || 'https://www.instagram.com/massmeaning',
+  facebook: live.settings?.facebook || 'https://www.facebook.com/profile.php?id=61598153016655',
   showreel: live.settings?.showreel || '',  // from Sanity, Site settings. Empty: the homepage plays the placeholder.
   // Paste a form endpoint (Formspree, Getform or your own) to receive messages.
   formEndpoint: import.meta.env?.VITE_FORM_ENDPOINT || '',

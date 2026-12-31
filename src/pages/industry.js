@@ -32,7 +32,7 @@ function mountFall(root, d) {
 }
 const at = (p) => industries.findIndex((d) => d.id === p[0])
 const FIELD = { cpg: 'consumer goods', family: 'products for kids', public: 'public service', technology: 'tech', finance: 'finance', arts: 'the arts', impact: 'this field' }
-export default {
+export default { ending: true,
   render({ params }) {
     const i = at(params); if (i < 0) return nf.render({}); const d = industries[i], nx = industries[(i + 1) % industries.length], rows = d.picks.map(pick).join('')
     return /* html */ `<section class="iv" data-tone="light"><div class="iv__p"><canvas role="img" aria-label="${d.alt}"></canvas></div><div class="iv__t"><p>${d.name}</p><h1 class="mm" data-up>${mm(d.line, d.hit)}</h1></div></section>

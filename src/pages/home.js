@@ -7,6 +7,7 @@ import { thingsHTML, mountThings } from '../ui/industries3d.js'
 import { clientsHTML, mountClients } from '../ui/clients.js'
 import { scroll, stopScroll, startScroll } from '../scroll.js'
 import { reduced, clamp, rise } from '../ui/fx.js'
+import { finHTML } from '../ui/fin.js'
 import { navigate } from '../router.js'
 import { showreelHTML, mountShowreel } from '../ui/showreel.js'
 import { need3d } from '../ui/gl.js'
@@ -22,8 +23,8 @@ export default {
     <div class="wd__hud"><button type="button" id="snd" aria-pressed="false">Sound off</button><button type="button" class="wd__map" id="map" aria-label="Back to the start"><svg viewBox="-14 -14 156 146" aria-hidden="true">${MARK}<g class="wd__fill">${MARK}</g><circle r="7" cx="64" cy="56"/></svg></button></div>
     <p class="wd__cue" aria-hidden="true">Scroll to go in</p>
   </div></section>
-    <section class="nd on-dark" data-tone="light"><img src="/img/line.webp" alt="A dark hall. The blocks “Trusted”, “partner” and “for innovative” float away. The orange block “since 1987” stays on the floor" loading="lazy" width="1800" height="1012"><form class="nd__t" id="line"><h2 class="mm">What does your first line <strong>weigh?</strong></h2><p>Type the first sentence of your website. See which words stay down, and leave with a better one.</p><label class="ng__i"><span class="vh">Your first line</span><input name="line" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="We help…"></label><button type="submit" class="btn">Drop it</button></form></section>${whatHTML()}${showreelHTML()}${thingsHTML()}${clientsHTML()}
-    <section class="ask" data-tone="light"><img class="ask__o" src="/img/robot.webp" alt="" width="888" height="1174" loading="lazy"><h2 class="mm" data-up>What are you trying to <strong>explain?</strong></h2><a class="btn" href="/contact" data-link>Start a project</a></section>`,
+    <section class="nd on-dark" data-tone="light"><img src="/img/line.webp" alt="A dark hall. The blocks “Trusted”, “partner” and “for innovative” float away. The orange block “since 1987” stays on the floor" loading="lazy" width="1800" height="1012"><form class="nd__t" id="line"><h2 class="mm">What does your first line <strong>weigh?</strong></h2><p>Type the first sentence of your website. See which words stay down, and leave with a better one.</p><label class="ng__i"><span class="vh">Your first line</span><input name="line" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="We help…"></label><button type="submit" class="btn">Drop it</button></form></section>${whatHTML()}${showreelHTML()}${thingsHTML()}${clientsHTML()}${finHTML('/', 'What are you trying to <strong>explain?</strong>')}`,
+  ending: true,
 
   async mount({ root }) {
     const $ = (q) => root.querySelector(q), wd = $('.wd'), cv = $('.wd canvas'), caps = [...root.querySelectorAll('.cap')], red = reduced(), phone = innerWidth < 760, off = []

@@ -91,7 +91,7 @@ async function go(url, { push = true, initial = false, instant = false } = {}) {
   scrollToTop()
   const v = view()
   if (!initial) v.focus({ preventScroll: true })
-  v.innerHTML = `<div data-page>${mod.render({ params: m.slice(1), path })}</div>${footerHTML()}`
+  v.innerHTML = `<div data-page>${mod.render({ params: m.slice(1), path })}</div>${footerHTML(path, mod.ending)}`
   tidyText(v)
   setMeta(r.meta?.(m) || mod, path)
   setActiveNav(path)

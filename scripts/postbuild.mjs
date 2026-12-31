@@ -19,21 +19,21 @@ const routes = [
   ...industries.map((d) => [`/industries/${d.id}`, '/src/pages/industry.js', [d.id], d.name, d.line]),
   ['/studio', '/src/pages/studio.js', []], ['/contact', '/src/pages/contact.js', []], ['/privacy', '/src/pages/privacy.js', []], ['/terms', '/src/pages/terms.js', []], ['/test-your-line', '/src/pages/line.js', []],
 ]
-const page = (html, title, desc, route) => {
+const page = (html, title, desc, route, own) => {
   const full = title ? `${title}. Mass & Meaning` : 'Mass & Meaning. Giving weight to ideas.'
   let h = tpl.replace(/<title>.*?<\/title>/s, () => `<title>${esc(full)}</title>`)
   for (const [k, v] of [['name="description"', desc], ['property="og:title"', full], ['property="og:description"', desc]]) h = h.replace(new RegExp(`(<meta ${k} content=")[^"]*`), (_, a) => a + esc(v))
   if (site.domain) h = h.replace('</head>', `  <link rel="canonical" href="${site.domain.replace(/\/$/, '')}${route}">\n</head>`)
-  return h.replace(/(<main id="view"[^>]*>)<\/main>/, (_, a) => `${a}<div data-page>${html}</div>${footerHTML()}</main>`)
+  return h.replace(/(<main id="view"[^>]*>)<\/main>/, (_, a) => `${a}<div data-page>${html}</div>${footerHTML(route, own)}</main>`)
 }
 for (const [route, mod, params, title, desc] of routes) {
   const m = (await load(mod)).default
   const out = path.join(dist, route.slice(1), 'index.html')
   fs.mkdirSync(path.dirname(out), { recursive: true })
-  fs.writeFileSync(out, page(m.render({ params, path: route }), title ?? m.title, desc ?? m.description ?? site.intro, route))
+  fs.writeFileSync(out, page(m.render({ params, path: route }), title ?? m.title, desc ?? m.description ?? site.intro, route, m.ending))
 }
 const nf = (await load('/src/pages/notfound.js')).default
-fs.writeFileSync(path.join(dist, '404.html'), page(nf.render({}), nf.title, site.intro, '/404'))
+fs.writeFileSync(path.join(dist, '404.html'), page(nf.render({}), nf.title, site.intro, "/404", true))
 await vite.close()
 
 // Closed to search engines until credits, permissions and contact details are confirmed.
